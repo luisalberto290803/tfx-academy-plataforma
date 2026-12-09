@@ -192,7 +192,7 @@ export default function Formulario({
             <span>
               ¿Pagaste y aún no tienes cuenta?{" "}
               <button type="button" className={s.enlace} onClick={() => cambiar("crear")}>
-                Crea tu contraseña
+                Crea tu cuenta
               </button>
             </span>
           </div>
@@ -202,7 +202,7 @@ export default function Formulario({
       {modo === "crear" && (
         <form onSubmit={crear} noValidate style={{ display: "contents" }}>
           <h2 className={s.titulo}>
-            Crea tu <span style={{ color: "var(--gold)" }}>contraseña</span>
+            Crea tu <span style={{ color: "var(--gold)" }}>cuenta</span>
           </h2>
           <p className={s.sub}>Usa el mismo correo con el que pagaste.</p>
           <div className={s.campo}>
