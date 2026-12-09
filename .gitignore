@@ -1,0 +1,20 @@
+# dependencias
+node_modules/
+
+# builds
+.next/
+.open-next/
+out/
+.wrangler/
+
+# secretos: nunca se suben
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+
+# sistema
+.DS_Store
+*.log
+next-env.d.ts
+cloudflare-env.d.ts

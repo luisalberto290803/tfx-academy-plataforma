@@ -1,0 +1,110 @@
+/* Sistema de diseño TFX. Los valores salen del tablero "Sistema de diseño" del lienzo. */
+:root,
+[data-theme="dark"] {
+  --bg: #000;
+  --surface: #111111;
+  --surface-2: #050504;
+  --ink: #f2f2f2;
+  --text-2: #c9c3b1;
+  --muted: #9e9886;
+  --faint: #6f6a58;
+  --line: #2a2418;
+  --line-soft: #1f1a10;
+  --line-strong: #3a3222;
+  --gold: #ffd248;
+  --on-gold: #000;
+  --gold-mid: #987700;
+  --gold-wash: rgba(255, 210, 72, 0.12);
+  --gold-soft: rgba(255, 210, 72, 0.08);
+  --navy-a: #13203d;
+  --navy-b: #0a1020;
+  --navy-line: #233256;
+  --navy-ink: #f2f2f2;
+  --navy-2: #a9b6d6;
+  --cold: #8ea9ff;
+  --cold-bg: rgba(142, 169, 255, 0.14);
+  --up: #4ade80;
+  --down: #f05252;
+}
+
+[data-theme="light"] {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #efede6;
+  --ink: #0f0d05;
+  --text-2: #4a4538;
+  --muted: #5c5647;
+  --faint: #6e6857;
+  --line: #e4dfd2;
+  --line-soft: #ece8de;
+  --line-strong: #d3ccba;
+  --gold: #684e00;
+  --on-gold: #ffffff;
+  --gold-mid: #987700;
+  --gold-wash: rgba(104, 78, 0, 0.08);
+  --gold-soft: rgba(104, 78, 0, 0.06);
+  --navy-a: #e8edf8;
+  --navy-b: #f4f6fb;
+  --navy-line: #c9d3ea;
+  --navy-ink: #0f1a33;
+  --navy-2: #3e4c6e;
+  --cold: #0754c1;
+  --cold-bg: rgba(7, 84, 193, 0.08);
+  --up: #15803d;
+  --down: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-schibsted), Arial, sans-serif;
+  transition:
+    background 0.32s cubic-bezier(0.65, 0, 0.35, 1),
+    color 0.32s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+a {
+  color: var(--gold);
+}
+
+.btn {
+  display: inline-block;
+  background: var(--gold);
+  color: var(--on-gold);
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 22px;
+  font: 700 16px var(--font-schibsted), Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.aviso-riesgo {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--faint);
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
