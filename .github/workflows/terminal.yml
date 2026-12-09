@@ -1,27 +1,33 @@
-name: Sincronizar terminal
+name: Publicar la terminal
 
-# Mientras la terminal y sus procesos de datos sigan en el repo tfxbasket, esto copia su página,
-# código, datos y reportes al bucket privado de R2 cada 15 minutos. La plataforma los sirve en /terminal
-# solo a quien tiene sesión y sala activa. Cuando los procesos de datos escriban directo en R2, este
-# archivo se borra.
+# Sube al bucket privado la página de la terminal, su código (assets/) y los datos que se editan a mano
+# (manual.json y tv-config.json) cada vez que cambian en main. Los demás datos los suben sus propios procesos
+# (macro.yml, markets.yml, cot.yml...). La plataforma los sirve en /terminal solo con sesión y sala activa.
+#
+# Antes del cambio (variable TERMINAL_PROPIA distinta de "si") funciona como puente: copia cada 15 minutos
+# la terminal desde el repo viejo tfxbasket. Al encender TERMINAL_PROPIA el puente se apaga solo.
 
 on:
   schedule:
     - cron: "*/15 * * * *"
-  workflow_dispatch:
-  # También corre cuando cambia la sincronización misma (y así arranca la primera vez).
   push:
     branches: [main]
     paths:
-      - .github/workflows/terminal.yml
+      - terminal/index.html
+      - terminal/assets/**
+      - terminal/data/manual.json
+      - terminal/data/tv-config.json
       - scripts/terminal/**
+      - .github/workflows/terminal.yml
+  workflow_dispatch:
 
 concurrency:
   group: terminal
   cancel-in-progress: false
 
 jobs:
-  sincronizar:
+  codigo:
+    if: vars.TERMINAL_PROPIA == 'si' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,7 +36,23 @@ jobs:
         with:
           node-version: 22
       - run: npm install -g wrangler@4
-      - name: Traer la terminal
+      - name: Subir la página y el código que cambiaron
+        run: node scripts/terminal/r2.mjs codigo
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  puente:
+    if: vars.TERMINAL_PROPIA != 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g wrangler@4
+      - name: Traer la terminal del repo viejo
         run: git clone --depth 1 https://github.com/tfxcapitalmx-cmyk/tfxbasket.git "$RUNNER_TEMP/terminal"
       - name: Bucket privado (se crea una sola vez)
         run: wrangler r2 bucket info tfx-terminal >/dev/null 2>&1 || wrangler r2 bucket create tfx-terminal

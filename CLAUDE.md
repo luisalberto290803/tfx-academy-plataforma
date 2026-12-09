@@ -7,3 +7,8 @@
 - El aviso de riesgo va completo en terminal, ideas, reportes y correos de ideas.
 - No nombrar a nadie del equipo en textos para clientes. La mentoría no muestra precio.
 - Textos en español de México, tono directo y humano.
+
+## Terminal (`terminal/`)
+- Código de la terminal macro, con su propio `terminal/CLAUDE.md` (léelo antes de tocar algo ahí). No reescribirla ni pasarla a React.
+- Los datos no van en git: viven en el bucket privado R2 `tfx-terminal`. En el repo solo `terminal/data/manual.json` y `terminal/data/tv-config.json`.
+- Procesos de datos en `.github/workflows/` (macro, carry, markets, cot, fxindex, sectors, tv, watchdog). Se encienden con la variable `TERMINAL_PROPIA = si`.

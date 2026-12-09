@@ -18,3 +18,13 @@ out/
 *.log
 next-env.d.ts
 cloudflare-env.d.ts
+
+# Terminal: los datos viven en el bucket privado de R2 (scripts/terminal/r2.mjs bajar-todo para trabajar en local).
+# En el repo solo van los que se editan a mano.
+/terminal/data/*.json
+!/terminal/data/manual.json
+!/terminal/data/tv-config.json
+/terminal/.r2-huellas.json
+/terminal/.r2-codigo.json
+/terminal/.cache/
+/terminal/watchdog-report.md

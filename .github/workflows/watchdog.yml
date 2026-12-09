@@ -1,0 +1,57 @@
+name: Vigilante de datos
+
+# Revisa todos los días que los datos de la terminal no estén atrasados. Si algo se atrasa abre (o actualiza)
+# un issue en este repo y, si hay DISCORD_WEBHOOK_URL, avisa por Discord. Lo cierra solo cuando todo vuelve a estar al día.
+# Apagado hasta el cambio (variable TERMINAL_PROPIA = si).
+
+on:
+  schedule:
+    - cron: '30 14 * * *'   # todos los días; tras la publicación de las 8:30 Nueva York
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: vars.TERMINAL_PROPIA == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g wrangler@4
+      - name: Traer los datos actuales
+        run: node scripts/terminal/r2.mjs bajar calendar.json carry.json charts.json cot.json dist.json fxindex.json macro.json mkt-live.json nowcast.json seas.json sectors.json vol.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Revisar antigüedad
+        id: check
+        working-directory: terminal
+        run: |
+          if node scripts/watchdog/check.mjs; then echo "late=0" >> "$GITHUB_OUTPUT"; else echo "late=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Abrir, actualizar o cerrar el aviso
+        working-directory: terminal
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          TITLE="Vigilante: datos atrasados en la terminal"
+          NUM=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ "${{ steps.check.outputs.late }}" = "1" ]; then
+            if [ -n "$NUM" ]; then gh issue comment "$NUM" --body-file watchdog-report.md; else gh issue create --title "$TITLE" --body-file watchdog-report.md; fi
+            if [ -n "$DISCORD_WEBHOOK_URL" ]; then
+              node -e 'const fs=require("fs");process.stdout.write(JSON.stringify({content:("**TFX terminal · datos atrasados**\n"+fs.readFileSync("watchdog-report.md","utf8")).slice(0,1900)}))' > discord.json
+              curl -sS -H "Content-Type: application/json" -d @discord.json "$DISCORD_WEBHOOK_URL" > /dev/null
+            fi
+          elif [ -n "$NUM" ]; then
+            gh issue close "$NUM" --comment "Todo al día de nuevo. $(head -1 watchdog-report.md)"
+          fi

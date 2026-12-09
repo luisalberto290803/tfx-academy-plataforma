@@ -1,0 +1,70 @@
+name: Puntaje macro (FRED)
+
+# Proceso de datos de la terminal. Baja del bucket privado los datos que necesita, los recalcula con
+# terminal/scripts y sube solo lo que cambió. Apagado hasta el cambio: se enciende con la variable
+# del repo TERMINAL_PROPIA = si (Settings → Secrets and variables → Actions → Variables).
+# cron-job.org lo lanza a la hora exacta (workflow_dispatch); los cron de abajo son el respaldo.
+
+on:
+  schedule:
+    - cron: '45 13 * * 1-5'  # tras los datos de las 8:30 Nueva York (CPI, NFP, solicitudes, PPI)
+    - cron: '30 22 * * 1-5'  # cierre: bonos, breakevens y Fed funds del día
+  push:
+    branches: [main]
+    paths: ['terminal/data/manual.json', 'terminal/scripts/macro/**', 'terminal/scripts/calendar/**', 'terminal/scripts/nowcast/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-macro
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: vars.TERMINAL_PROPIA == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g wrangler@4
+      - name: Traer los datos actuales
+        run: node scripts/terminal/r2.mjs bajar macro.json charts.json dist.json calendar.json nowcast.json markets.json mkt-live.json snapshot.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Descargar, calcular y validar
+        id: macro
+        continue-on-error: true
+        working-directory: terminal
+        run: node scripts/macro/update.mjs
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Agenda del Catalizador
+        id: agenda
+        continue-on-error: true
+        working-directory: terminal
+        run: node scripts/calendar/update.mjs
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Nowcast
+        id: nowcast
+        continue-on-error: true
+        working-directory: terminal
+        run: node scripts/nowcast/update.mjs
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Subir lo que cambió
+        run: node scripts/terminal/r2.mjs subir macro.json charts.json dist.json calendar.json nowcast.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Marcar fallo si algún paso falló
+        if: steps.macro.outcome == 'failure' || steps.agenda.outcome == 'failure' || steps.nowcast.outcome == 'failure'
+        run: |
+          echo "Puntaje: ${{ steps.macro.outcome }} · Agenda: ${{ steps.agenda.outcome }} · Nowcast: ${{ steps.nowcast.outcome }}. Se publicó lo que sí se validó."
+          exit 1

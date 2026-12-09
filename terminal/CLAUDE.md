@@ -1,5 +1,14 @@
 # TFX Macro Intelligence Terminal
 
+> **Desde diciembre de 2026 la terminal vive aquí, en `terminal/` del repo de la plataforma** (antes: repo `tfxcapitalmx-cmyk/tfxbasket`, archivado). Lo que cambió:
+> - Producción: https://tfx-academy-plataforma.tfxcapitalmx.workers.dev/terminal (después tfxmacrotrading.com/terminal), detrás del login de la plataforma y solo para quien tiene la sala activa. pages.dev y Netlify ya no se usan.
+> - Los datos **no** van en git. Viven en el bucket privado de Cloudflare R2 `tfx-terminal` (`data/*.json`). En el repo solo quedan los que se editan a mano: `data/manual.json` y `data/tv-config.json`.
+> - Los procesos de datos están en `.github/workflows/` de la raíz del repo (mismos nombres: `macro.yml`, `carry.yml`, `markets.yml`, `cot.yml`, `fxindex.yml`, `sectors.yml`, `tv.yml`, `watchdog.yml`). Bajan del bucket lo que necesitan, corren los scripts de `terminal/scripts/` y suben solo lo que cambió (`scripts/terminal/r2.mjs`).
+> - La página, `assets/` y los datos manuales se publican solos al llegar a `main` (`.github/workflows/terminal.yml`). La plataforma no se reconstruye por cambios en `terminal/`.
+> - Para trabajar en local: `npx wrangler login` (cuenta de Cloudflare de TFX) y `node scripts/terminal/r2.mjs bajar-todo` desde la raíz del repo; luego `node terminal/scripts/dev/serve.mjs`. Para cambiar a mano un dato que no está en git (por ejemplo `markets.json` después de un backfill): `node scripts/terminal/r2.mjs subir markets.json`.
+> - Reportes e ideas: ya no se suben al repo. Se publican desde el panel de la plataforma (`/admin/publicar`), con el PDF guardado en privado. La biblioteca vieja (`data/reports.json`) quedó congelada en el bucket.
+> - Las reglas de diseño de la plataforma (`CLAUDE.md` de la raíz) aplican a la vista integrada; la terminal se ve con el menú de la sala alrededor (`lib/terminal-capa.ts`).
+
 Terminal de inteligencia macro de TFX Academy (FX, EE.UU. primero). Es de uso propio y no se comercializará (decisión del propietario, 2026-11-11): se pueden usar fuentes no oficiales o con licencia para uso personal.
 
 ## Equipo
@@ -9,7 +18,7 @@ Terminal de inteligencia macro de TFX Academy (FX, EE.UU. primero). Es de uso pr
 
 ## Reglas permanentes
 - Idioma del producto y de la comunicación con el equipo: español. Propuestas con el formato Problema / Diagnóstico / Solución / Justificación / Impacto / Costo / Riesgos / Plan.
-- Producción = https://tfxmacrointelligence.pages.dev (Cloudflare Pages, plan gratuito; desde 2026-11-12), conectada a `main` del repo. Configuración en `docs/architecture.md` → Hosting. Los commits que solo tocan `data/` no se construyen (build watch paths); la página lee `data/` directamente del repo (raw.githubusercontent.com, `main`) y usa la copia publicada como respaldo. En localhost o con `?datos=local` lee solo la copia local. Netlify (tfxmacrointelligence / tfxterminal .netlify.app) quedó congelado con `netlify.toml` → `ignore = "exit 0"`: no borrar ese archivo mientras los sitios sigan conectados al repo. No contratar planes de pago sin autorización.
+- (Histórico, ya no aplica) Producción = https://tfxmacrointelligence.pages.dev (Cloudflare Pages, plan gratuito; desde 2026-11-12), conectada a `main` del repo. Configuración en `docs/architecture.md` → Hosting. Los commits que solo tocan `data/` no se construyen (build watch paths); la página lee `data/` directamente del repo (raw.githubusercontent.com, `main`) y usa la copia publicada como respaldo. En localhost o con `?datos=local` lee solo la copia local. Netlify (tfxmacrointelligence / tfxterminal .netlify.app) quedó congelado con `netlify.toml` → `ignore = "exit 0"`: no borrar ese archivo mientras los sitios sigan conectados al repo. No contratar planes de pago sin autorización.
 - La interfaz no muestra de dónde salen los datos (decisión del propietario, 2026-11-14): ni nombres de fuentes en pie de página, sellos o textos. El sello dice "Terminal conectada"; los avisos de dato atrasado se conservan sin nombrar la fuente. En Mercado, las descripciones van tras el botón "¿Cómo funciona?" (`.cap` / `.note`; usar `data-keep` para lo que deba seguir visible).
 - La interfaz se dibuja al 85 % con CSS zoom (`--ui` en `app.css`, solo > 680 px). Cualquier código nuevo que convierta la posición del ratón en una longitud CSS dentro de la página debe dividir por `UIZ`; los gráficos nuevos no requieren nada (Chart.js está parchado en `chartResizeFix` y en el plugin `tfxfx`).
 - Trabajar en ramas; `main` solo con la aprobación expresa de uno de los propietarios (quién aprueba qué lo acuerdan entre ellos: `docs/guia-socio.md` → 6.5). El proyecto anterior del repo quedó en la etiqueta `archivo-tfxbasket`.

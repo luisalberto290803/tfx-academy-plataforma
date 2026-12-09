@@ -3,6 +3,19 @@ name: Publicar en Cloudflare
 on:
   push:
     branches: [main]
+    # La terminal se publica aparte (terminal.yml y sus procesos de datos): sus cambios no reconstruyen la plataforma.
+    paths-ignore:
+      - "terminal/**"
+      - ".github/workflows/terminal.yml"
+      - ".github/workflows/macro.yml"
+      - ".github/workflows/carry.yml"
+      - ".github/workflows/cot.yml"
+      - ".github/workflows/fxindex.yml"
+      - ".github/workflows/markets.yml"
+      - ".github/workflows/sectors.yml"
+      - ".github/workflows/tv.yml"
+      - ".github/workflows/watchdog.yml"
+      - "scripts/terminal/**"
   workflow_dispatch:
 
 concurrency:

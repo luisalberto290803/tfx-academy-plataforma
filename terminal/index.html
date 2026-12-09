@@ -446,7 +446,7 @@ mq.addEventListener('change',sync);sync();})();
 // copy deployed with the code. Locally (localhost) or with ?datos=local it reads only the local copy.
 (function(){
   const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/[?&]datos=local\b/.test(location.search);
-  const REMOTE='https://raw.githubusercontent.com/tfxcapitalmx-cmyk/tfxbasket/main/';
+  const REMOTE='/terminal/'; // la plataforma sirve los datos detrás del login (antes: repo público tfxbasket)
   const one=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' → HTTP '+r.status);return r.json();});
   const get=p=>local?one(p):one(REMOTE+p).catch(e=>{console.warn('Repo no disponible, uso la copia publicada:',e.message);return one(p);});
   window.TFX_DATA={get,remote:!local,file:p=>(local?'':REMOTE)+p};   // used by the auto-refresh in app.js
