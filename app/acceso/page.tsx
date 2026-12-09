@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import Marca from "./Marca";
+import Formulario from "./Formulario";
+import s from "./acceso.module.css";
+
+export const metadata: Metadata = { title: "Entra a tu sala · TFX Academy" };
+
+export default async function Acceso({
+  searchParams,
+}: {
+  searchParams: Promise<{ siguiente?: string; error?: string; modo?: string }>;
+}) {
+  const { siguiente, error, modo } = await searchParams;
+  // Solo se permite volver a rutas internas.
+  const destino = siguiente && siguiente.startsWith("/") && !siguiente.startsWith("//") ? siguiente : "/inicio";
+  return (
+    <main className={s.pagina}>
+      <Marca />
+      <div className={s.lado}>
+        <Formulario siguiente={destino} errorInicial={error === "enlace" ? "El enlace ya venció o ya se usó. Pide uno nuevo." : ""} modoInicial={modo === "crear" ? "crear" : "entrar"} />
+      </div>
+    </main>
+  );
+}

@@ -20,9 +20,14 @@ export default function Home() {
       <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, color: "var(--text-2)" }}>
         Terminal macro, academia, ideas de trading y comunidad en un solo lugar.
       </p>
-      <a className="btn" href="https://tfxmacrotrading.com" style={{ alignSelf: "flex-start" }}>
-        Ir a la sala actual
-      </a>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <a className="btn" href="/acceso">
+          Entrar a mi cuenta
+        </a>
+        <a href="https://tfxmacrotrading.com" style={{ alignSelf: "center", fontWeight: 600 }}>
+          Ir a la sala actual
+        </a>
+      </div>
       <p className="aviso-riesgo" style={{ margin: "24px 0 0" }}>
         El trading de divisas, materias primas e índices con CFDs implica alto riesgo y puede causar la
         pérdida de todo o parte del capital. Los resultados pasados no garantizan resultados futuros.
