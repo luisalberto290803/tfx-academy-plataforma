@@ -9,6 +9,12 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+  # También corre cuando cambia la sincronización misma (y así arranca la primera vez).
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/terminal.yml
+      - scripts/terminal/**
 
 concurrency:
   group: terminal
