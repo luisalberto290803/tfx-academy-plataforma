@@ -26,7 +26,7 @@ async function permiso(): Promise<{ acceso: "sin-sesion" | "sin-sala" | "ok"; sa
 
 function nombrePlan(sala?: EstadoSala): string {
   if (sala?.tipo !== "activa") return "La sala";
-  return sala.plan === "anual" ? "Sala · Anual" : sala.plan === "manual" ? "Sala · Acceso directo" : "Sala · Mensual";
+  return sala.plan === "anual" ? "Sala · Anual" : sala.plan === "manual" ? "Sala · Acceso directo" : sala.plan === "equipo" ? "Equipo TFX" : "Sala · Mensual";
 }
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ ruta?: string[] }> }) {

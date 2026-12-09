@@ -1,4 +1,5 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { rolDe } from "./roles";
 
 export type EstadoSala =
   | { tipo: "activa"; plan: string | null; periodoFin: string | null; cancelaAlFinal: boolean; clienteId: string | null }
@@ -14,6 +15,10 @@ export async function estadoDeSala(supabase: SupabaseClient, user: User): Promis
     .order("actualizado", { ascending: false })
     .limit(5);
   const activa = data?.find((s) => s.estado === "active" || s.estado === "trialing");
+  if (!activa && (await rolDe(supabase))) {
+    // El equipo entra sin suscripción.
+    return { tipo: "activa", plan: "equipo", periodoFin: null, cancelaAlFinal: false, clienteId: null };
+  }
   if (!activa) {
     // Alta manual (transferencia, equipo). Requiere la migración 003; si no existe, simplemente no hay alta.
     const { data: manual } = await supabase.from("accesos_manuales").select("motivo, vence").limit(1).maybeSingle();
