@@ -43,7 +43,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       destino.pathname = "/acceso";
       destino.searchParams.set("siguiente", "/terminal");
     } else {
-      destino.pathname = "/inicio";
+      destino.pathname = "/sin-acceso";
+      destino.searchParams.set("lugar", "terminal");
     }
     return NextResponse.redirect(destino);
   }

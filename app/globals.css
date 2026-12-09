@@ -108,3 +108,38 @@ a {
     transition: none !important;
   }
 }
+
+/* Botón de modo día / noche */
+.tema {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tema:hover {
+  color: var(--ink);
+}
+
+.btn2 {
+  display: inline-block;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 13px 20px;
+  font: 600 15px var(--font-schibsted), Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}

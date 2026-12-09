@@ -1,0 +1,56 @@
+import { bucketTerminal } from "./terminal";
+
+// Lecturas de los datos de la terminal desde el servidor (bucket privado), para Inicio y la landing.
+
+async function leer<T>(clave: string): Promise<T | null> {
+  try {
+    const objeto = await bucketTerminal()?.get(clave);
+    return objeto ? (JSON.parse(await objeto.text()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+type Evento = { t: string; key: string; name: string; major?: boolean; cons?: string; prev?: string };
+
+// Mismos nombres que usa la terminal para los datos fuertes.
+const NOMBRES: Record<string, string> = {
+  cpi: "CPI", ppi: "PPI", nfp: "Nóminas no agrícolas (NFP)", fomc: "Decisión de tasas FOMC", gdp: "PIB", pce: "PCE",
+  retail: "Ventas minoristas", ism: "ISM manufactura", nmi: "ISM servicios", lei: "LEI Conference Board", jolts: "Vacantes JOLTS",
+  eci: "Costo del empleo", umich: "Sentimiento UMich", claims: "Solicitudes iniciales", un: "Tasa de desempleo",
+};
+
+export type ProximoDato = { nombre: string; fecha: string; consenso: string | null; previo: string | null };
+
+export async function proximoDato(): Promise<ProximoDato | null> {
+  const cal = await leer<{ events: Evento[] }>("data/calendar.json");
+  const ahora = Date.now();
+  const e = cal?.events
+    ?.filter((x) => x.major && Date.parse(x.t) > ahora)
+    .sort((a, b) => Date.parse(a.t) - Date.parse(b.t))[0];
+  if (!e) return null;
+  return { nombre: NOMBRES[e.key] ?? e.name, fecha: e.t, consenso: e.cons || null, previo: e.prev || null };
+}
+
+export function fechaHoraCdmx(iso: string): string {
+  const d = new Date(iso);
+  const dia = d.toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short", timeZone: "America/Mexico_City" });
+  const hora = d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Mexico_City" });
+  return `${dia} · ${hora} CDMX`;
+}
+
+export type Cotizacion = { simbolo: string; precio: string; cambio: number };
+
+// Último cierre contra el anterior de cada instrumento (velas diarias que ya baja la terminal).
+export async function cinta(simbolos: string[]): Promise<Cotizacion[]> {
+  const datos = await leer<{ live: Record<string, number[][]> }>("data/mkt-live.json");
+  if (!datos?.live) return [];
+  return simbolos.flatMap((simbolo) => {
+    const velas = datos.live[simbolo];
+    if (!velas || velas.length < 2) return [];
+    const cierre = velas[velas.length - 1][4];
+    const antes = velas[velas.length - 2][4];
+    const decimales = cierre > 500 ? 2 : cierre > 50 ? 3 : 4;
+    return [{ simbolo, precio: cierre.toFixed(decimales), cambio: ((cierre - antes) / antes) * 100 }];
+  });
+}

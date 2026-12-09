@@ -59,8 +59,8 @@ html.tfx-int .panel{border-radius:16px}
 #tfxLado .plan{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}
 #tfxLado .plan span{font-size:13px;font-weight:600;color:var(--muted)}
 #tfxLado .plan b{font-weight:700;color:var(--ink)}
-#tfxLado .plan button{all:unset;cursor:pointer;margin-top:4px;font-size:13px;font-weight:600;color:var(--gold)}
-#tfxLado .plan button:hover{text-decoration:underline}
+#tfxLado .plan .cuenta{margin-top:4px;font-size:13px;font-weight:600;color:var(--gold);text-decoration:none}
+#tfxLado .plan .cuenta:hover{text-decoration:underline}
 
 /* La barra de la terminal queda como franja arriba del contenido */
 html.tfx-int body{padding-left:var(--lado)}
@@ -114,9 +114,7 @@ export const CAPA_JS = `
     function marcar(){
       var a=document.querySelector('#groups [aria-current="true"]'),g=a?a.getAttribute('data-g'):'hoy';
       lado.querySelectorAll('[data-ir]').forEach(function(b){var on=b.getAttribute('data-ir')===g;b.setAttribute('aria-current',String(on));});
-      var rep=g==='reportes';
-      lado.querySelector('[data-seccion="terminal"]').classList.toggle('on',!rep);
-      lado.querySelector('[data-seccion="reportes"]').classList.toggle('on',rep);
+
     }
     var grupos=document.getElementById('groups');
     if(grupos)new MutationObserver(marcar).observe(grupos,{subtree:true,attributes:true,attributeFilter:['aria-current']});
@@ -142,17 +140,18 @@ export function menuLateral(plan: string, conPortal: boolean): string {
   ]
     .map(([g, t]) => `<button type="button" data-ir="${g}" aria-current="false">${t}</button>`)
     .join("");
-  const portal = conPortal
-    ? `<form action="/api/portal" method="post"><button type="submit">Administrar pago</button></form>`
-    : "";
+  void conPortal;
+  const portal = `<a class="cuenta" href="/cuenta">Administrar mi plan</a>`;
   return `<aside id="tfxLado" aria-label="Menú de la sala">
 <a class="marca" href="/inicio">${RAYO}TFX Academy</a>
 <nav aria-label="Menú del miembro">
 <a href="/inicio">Inicio</a>
 <a href="#hoy" data-seccion="terminal" class="on" onclick="return false">Terminal<small aria-hidden="true">▾</small></a>
 <div class="sub" role="group" aria-label="Módulos de la terminal">${modulos}</div>
-<a href="#reportes" data-seccion="reportes" data-ir="reportes" onclick="return false">Ideas y reportes</a>
-<a href="/inicio">Mi cuenta</a>
+<a href="/academia">Academia</a>
+<a href="/ideas">Ideas y reportes</a>
+<a href="/comunidad">Comunidad</a>
+<a href="/cuenta">Mi cuenta</a>
 </nav>
 <div class="plan"><span>Tu plan · activo</span><b>${escapar(plan)}</b>${portal}</div>
 </aside>`;

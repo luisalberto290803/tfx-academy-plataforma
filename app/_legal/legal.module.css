@@ -1,0 +1,19 @@
+.cabeza { border-bottom: 1px solid var(--line); }
+.barra { max-width: 1180px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; box-sizing: border-box; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--ink); text-decoration: none; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border: 1px solid var(--line); border-radius: 999px; padding: 4px; background: var(--surface); }
+.tabs a { color: var(--text-2); text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.tabs a[aria-current="page"] { background: var(--gold); color: var(--on-gold); }
+.cuerpo { max-width: 1180px; width: 100%; margin: 0 auto; padding: 48px 24px 72px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; }
+.indice { flex: 1 1 220px; max-width: 260px; position: sticky; top: 24px; display: flex; flex-direction: column; gap: 4px; }
+.indice span { font-size: 13px; font-weight: 700; color: var(--muted); padding-bottom: 6px; }
+.indice a { text-decoration: none; padding: 7px 10px; border-radius: 8px; font-size: 14px; color: var(--text-2); }
+.indice a:hover { background: var(--surface); color: var(--ink); }
+.doc { flex: 3 1 560px; min-width: 0; max-width: 72ch; display: flex; flex-direction: column; gap: 28px; }
+.doc h1 { margin: 0; font-size: clamp(32px, 3.4vw, 46px); line-height: 1.05; }
+.fecha { color: var(--muted); }
+.sec { display: flex; flex-direction: column; gap: 8px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+.sec h2 { margin: 0; font-size: 20px; }
+.sec p { margin: 0; font-size: 17px; line-height: 1.7; color: var(--text-2); }
+.falta { font-style: italic; color: var(--cold); }
+.borrador { margin: 0; padding: 16px; border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 14px; color: var(--muted); line-height: 1.6; }
