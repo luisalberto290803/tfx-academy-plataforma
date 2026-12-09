@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import { miembro } from "@/lib/miembro";
+import type { Onboarding } from "@/lib/rutas";
+import Recorrido from "./Recorrido";
+
+export const metadata: Metadata = { title: "Bienvenida · TFX Academy" };
+export const dynamic = "force-dynamic";
+
+export default async function Bienvenida() {
+  const m = await miembro("/bienvenida", "terminal");
+  const meta = m.user.user_metadata ?? {};
+  const previo = (meta.onboarding as Onboarding | undefined)?.respuestas ?? {};
+  return <Recorrido nombre={m.nombre.split(" ")[0]} previas={previo} avisosPrevios={(meta.avisos as Record<string, boolean>) ?? { ideas: true, semanal: true }} />;
+}

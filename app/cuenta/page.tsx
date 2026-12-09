@@ -4,6 +4,7 @@ import { miembro, nombrePlan } from "@/lib/miembro";
 import { fechaLarga } from "@/lib/sala";
 import { stripe } from "@/lib/stripe";
 import Datos from "./Datos";
+import { CURSOS, RUTAS, type Onboarding } from "@/lib/rutas";
 import s from "./cuenta.module.css";
 
 export const metadata: Metadata = { title: "Mi cuenta · TFX Academy" };
@@ -29,6 +30,7 @@ export default async function Cuenta() {
   const ultimos4 = await tarjeta(cliente);
   const desde = new Date(m.user.created_at).toLocaleDateString("es-MX", { month: "long", year: "numeric", timeZone: "America/Mexico_City" });
   const meta = m.user.user_metadata ?? {};
+  const ob = meta.onboarding as Onboarding | undefined;
 
   const portal = (texto: string, clase: string) => (
     <form action="/api/portal" method="post" style={{ display: "contents" }}>
@@ -114,6 +116,37 @@ export default async function Cuenta() {
             <div className={s.botones}>
               <a className={s.boton} href="/planes">
                 {sala.tipo === "vencida" ? "Volver a la sala" : "Elegir un plan"}
+              </a>
+            </div>
+          </>
+        )}
+      </section>
+
+      <section className={s.caja}>
+        <h2>Tu ruta</h2>
+        {ob?.ruta ? (
+          <>
+            <div className={s.plan}>
+              <b>Ruta {ob.ruta}</b>
+              <span>
+                Empiezas con {CURSOS[RUTAS[ob.ruta].cursos[0]][0]} · terminal en modo {RUTAS[ob.ruta].nivel === "pro" ? "Pro" : "Simple"}
+              </span>
+            </div>
+            <div className={s.botones}>
+              <a className={s.boton2} href="/bienvenida">
+                Rehacer el diagnóstico
+              </a>
+            </div>
+            <span className={s.nota}>Si cambias de ruta, tu avance en cada curso se conserva.</span>
+          </>
+        ) : (
+          <>
+            <div className={s.plan}>
+              <span>Todavía no haces el diagnóstico. Son cuatro preguntas y te armamos la ruta de cursos.</span>
+            </div>
+            <div className={s.botones}>
+              <a className={s.boton} href="/bienvenida">
+                Hacer el diagnóstico
               </a>
             </div>
           </>

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Marco from "@/components/sala/Marco";
 import { miembro } from "@/lib/miembro";
 import { fechaHoraCdmx, proximoDato } from "@/lib/datos-terminal";
+import type { Onboarding } from "@/lib/rutas";
 import s from "./inicio.module.css";
 
 export const metadata: Metadata = { title: "Inicio · TFX Academy" };
@@ -14,6 +15,9 @@ const RIESGO =
 export default async function Inicio() {
   const m = await miembro("/inicio");
   if (m.sala.tipo !== "activa") redirect("/sin-acceso?lugar=inicio");
+  // La primera vez, la bienvenida arma su ruta. Si la omitió, no se vuelve a insistir.
+  const ob = m.user.user_metadata?.onboarding as Onboarding | undefined;
+  if (!ob?.completado && !ob?.omitido) redirect("/bienvenida");
   const dato = await proximoDato();
   const nombre = m.nombre.split(" ")[0];
 

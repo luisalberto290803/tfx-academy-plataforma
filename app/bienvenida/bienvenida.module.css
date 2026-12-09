@@ -1,0 +1,57 @@
+.pagina { min-height: 100vh; display: flex; flex-direction: column; background-image: radial-gradient(ellipse 900px 500px at 50% -10%, var(--gold-wash), transparent); }
+.barra { max-width: 1100px; width: 100%; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; box-sizing: border-box; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+.etapas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.etapas li { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--muted); border: 1px solid var(--line); }
+.etapas li.hecha { color: var(--gold); border-color: var(--gold); }
+.etapas li.actual { color: var(--on-gold); background: var(--gold); border-color: var(--gold); }
+.progreso { height: 3px; background: var(--line-soft); }
+.progreso i { display: block; height: 3px; background: var(--gold); transition: width .5s ease; }
+.cuerpo { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 48px 24px 64px; box-sizing: border-box; }
+.dos { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; animation: up .48s cubic-bezier(.16,1,.3,1) both; }
+.col { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.ceja { font-weight: 600; font-size: 15px; color: var(--gold); }
+.h1 { margin: 0; font-size: clamp(28px, 3.6vw, 46px); line-height: 1.08; }
+.texto { margin: 0; font-size: 18px; line-height: 1.6; color: var(--text-2); }
+.fila { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.boton { background: var(--gold); color: var(--on-gold); border: 0; padding: 15px 26px; border-radius: 999px; font: 700 16px var(--font-schibsted), Arial, sans-serif; cursor: pointer; text-decoration: none; }
+.boton:disabled { background: var(--line); color: var(--faint); cursor: default; }
+.boton2 { background: transparent; color: var(--text-2); border: 1px solid var(--line-strong); padding: 14px 22px; border-radius: 999px; font: 600 15px var(--font-schibsted), Arial, sans-serif; cursor: pointer; }
+.saltar { background: none; border: 0; color: var(--muted); font: 600 15px var(--font-schibsted), Arial, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.captura { flex: 1 1 420px; min-width: 0; margin: 0; border-radius: 16px; border: 1px solid var(--line-strong); overflow: hidden; background: var(--surface); }
+.captura img { display: block; width: 100%; height: auto; }
+.pregunta { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; animation: up .48s cubic-bezier(.16,1,.3,1) both; }
+.h2 { margin: 0; font-size: clamp(22px, 2.8vw, 34px); line-height: 1.2; }
+.opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.opciones button { text-align: left; padding: 20px 22px; border-radius: 14px; cursor: pointer; font: 600 17px var(--font-schibsted), Arial, sans-serif; color: var(--ink); background: var(--surface); border: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.opciones button i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line-strong); flex: none; }
+.opciones button[aria-pressed="true"] { background: var(--gold-wash); border-color: var(--gold); }
+.opciones button[aria-pressed="true"] i { background: var(--gold); border-color: var(--gold); }
+.entre { display: flex; justify-content: space-between; gap: 12px; }
+.ruta { display: flex; flex-direction: column; gap: 28px; animation: up .48s cubic-bezier(.16,1,.3,1) both; }
+.cursos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cursos li { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 18px 22px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+.cursos li:first-child { border-color: var(--gold); }
+.cursos li > span:first-child { font-size: 22px; font-weight: 700; color: var(--gold-mid); width: 36px; }
+.cursos li > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.cursos small { color: var(--muted); font-size: 14px; }
+.cursos li > span:last-child { font-size: 14px; font-weight: 600; color: var(--muted); }
+.cursos li:first-child > span:last-child { color: var(--gold); }
+.modo { color: var(--text-2); font-weight: 600; }
+.tour { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; animation: up .48s cubic-bezier(.16,1,.3,1) both; }
+.tourImg { flex: 3 1 560px; min-width: 0; position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-strong); }
+.tourImg img { display: block; width: 100%; height: auto; }
+.foco { position: absolute; border-radius: 10px; border: 2px solid var(--gold); box-shadow: 0 0 0 9999px rgba(0,0,0,.55); transition: all .5s cubic-bezier(.65,0,.35,1); }
+.tourTxt { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.tourTxt p { margin: 0; color: var(--text-2); line-height: 1.6; font-size: 17px; }
+.caja { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.switch { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; font: 500 16px var(--font-schibsted), Arial, sans-serif; text-align: left; width: 100%; }
+.pista { width: 44px; height: 24px; border-radius: 12px; background: var(--line); position: relative; flex: none; }
+.pista i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); transition: left .2s cubic-bezier(.65,0,.35,1); }
+.switch[aria-checked="true"] .pista { background: var(--gold); }
+.switch[aria-checked="true"] .pista i { left: 23px; background: var(--on-gold); }
+.tareas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.tareas li { display: flex; gap: 12px; align-items: center; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.tareas li i { width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--line-strong); flex: none; }
+.error { color: var(--cold); font-size: 14px; }
+@media (max-width: 560px) { .opciones { grid-template-columns: 1fr; } .etapas li { font-size: 13px; padding: 5px 10px; } }

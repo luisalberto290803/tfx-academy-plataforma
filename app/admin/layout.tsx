@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { exigirEquipo } from "@/lib/admin";
+import Enlaces from "./Enlaces";
 import s from "./admin.module.css";
 
 export const metadata: Metadata = { title: "Administración · TFX Academy", robots: { index: false } };
@@ -20,11 +21,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
           </span>
         </a>
         <nav className={s.menu} aria-label="Administración">
-          {rol === "admin" && (
-            <a className={`${s.item} ${s.itemOn}`} href="/admin/miembros" aria-current="page">
-              Miembros
-            </a>
-          )}
+          {rol === "admin" && <Enlaces />}
         </nav>
         <div className={s.pie}>
           <a href="/inicio">Ver la sala como miembro</a>
