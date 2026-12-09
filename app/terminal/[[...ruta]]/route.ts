@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServidor } from "@/lib/supabase/server";
-import { estadoDeSala } from "@/lib/sala";
+import { estadoDeSala, type EstadoSala } from "@/lib/sala";
 import { bucketTerminal, claveValida, prepararPagina, tipoDe } from "@/lib/terminal";
 import type { User } from "@supabase/supabase-js";
 
@@ -8,20 +8,25 @@ export const dynamic = "force-dynamic";
 
 // Una página de la terminal pide unos 15 archivos al abrir. Para no consultar la sala en cada uno,
 // la respuesta se recuerda un minuto por alumno dentro del mismo Worker.
-const recientes = new Map<string, { ok: boolean; hasta: number }>();
+const recientes = new Map<string, { sala: EstadoSala; hasta: number }>();
 
-async function permiso(): Promise<"sin-sesion" | "sin-sala" | "ok"> {
+async function permiso(): Promise<{ acceso: "sin-sesion" | "sin-sala" | "ok"; sala?: EstadoSala }> {
   const supabase = await supabaseServidor();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  if (!claims?.sub) return "sin-sesion";
-  const guardado = recientes.get(claims.sub);
-  if (guardado && guardado.hasta > Date.now()) return guardado.ok ? "ok" : "sin-sala";
-  const sala = await estadoDeSala(supabase, { id: claims.sub, email: claims.email } as User);
-  const ok = sala.tipo === "activa";
-  if (recientes.size > 500) recientes.clear();
-  recientes.set(claims.sub, { ok, hasta: Date.now() + 60_000 });
-  return ok ? "ok" : "sin-sala";
+  if (!claims?.sub) return { acceso: "sin-sesion" };
+  let sala = recientes.get(claims.sub);
+  if (!sala || sala.hasta < Date.now()) {
+    sala = { sala: await estadoDeSala(supabase, { id: claims.sub, email: claims.email } as User), hasta: Date.now() + 60_000 };
+    if (recientes.size > 500) recientes.clear();
+    recientes.set(claims.sub, sala);
+  }
+  return { acceso: sala.sala.tipo === "activa" ? "ok" : "sin-sala", sala: sala.sala };
+}
+
+function nombrePlan(sala?: EstadoSala): string {
+  if (sala?.tipo !== "activa") return "La sala";
+  return sala.plan === "anual" ? "Sala · Anual" : sala.plan === "manual" ? "Sala · Acceso directo" : "Sala · Mensual";
 }
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ ruta?: string[] }> }) {
@@ -29,7 +34,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const clave = ruta.length === 0 ? "index.html" : ruta.map(decodeURIComponent).join("/");
   const esPagina = clave === "index.html";
 
-  const acceso = await permiso();
+  const { acceso, sala } = await permiso();
   if (acceso !== "ok") {
     if (!esPagina) return new NextResponse(null, { status: acceso === "sin-sesion" ? 401 : 403 });
     const destino = request.nextUrl.clone();
@@ -57,7 +62,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (esPagina) {
     const objeto = await bucket.get("index.html");
     if (!objeto) return new NextResponse("La terminal se está cargando. Intenta en unos minutos.", { status: 503 });
-    return new NextResponse(prepararPagina(await objeto.text()), { headers: encabezados });
+    const integrada = { plan: nombrePlan(sala), portal: sala?.tipo === "activa" && Boolean(sala.clienteId) };
+    return new NextResponse(prepararPagina(await objeto.text(), { integrada }), { headers: encabezados });
   }
 
   // Si el navegador ya tiene esta versión, no se vuelve a mandar (cot.json y markets.json pesan varios MB).

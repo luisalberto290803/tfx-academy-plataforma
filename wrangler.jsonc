@@ -17,5 +17,17 @@
   ],
   "observability": {
     "enabled": true
+  },
+  // Vista previa de ramas prueba/* (workflow vista-previa.yml): otro Worker, mismo bucket de la terminal.
+  "env": {
+    "prueba": {
+      "name": "tfx-academy-plataforma-prueba",
+      "r2_buckets": [
+        {
+          "binding": "TERMINAL",
+          "bucket_name": "tfx-terminal"
+        }
+      ]
+    }
   }
 }

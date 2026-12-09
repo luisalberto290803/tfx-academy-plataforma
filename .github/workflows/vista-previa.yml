@@ -1,0 +1,33 @@
+name: Vista previa
+
+# Publica las ramas prueba/* en un Worker aparte para revisarlas antes de pasarlas a main:
+# https://tfx-academy-plataforma-prueba.tfxcapitalmx.workers.dev
+# Usa el mismo Supabase y el mismo bucket de la terminal. No tiene las llaves de Stripe:
+# pagar o abrir el portal de pago no funciona ahí.
+
+on:
+  push:
+    branches: ["prueba/**"]
+
+concurrency:
+  group: vista-previa
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Construir y publicar la vista previa
+        run: npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy --env prueba
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
