@@ -204,7 +204,9 @@ export default function Formulario({
           <h2 className={s.titulo}>
             Crea tu <span style={{ color: "var(--gold)" }}>cuenta</span>
           </h2>
-          <p className={s.sub}>Usa el mismo correo con el que pagaste.</p>
+          <p className={s.sub}>
+            Usa el mismo correo con el que pagaste. ¿Aún no pagas? <a href="/planes">Elige tu plan</a>.
+          </p>
           <div className={s.campo}>
             <label htmlFor="nombre" className={s.etiqueta}>
               Tu nombre

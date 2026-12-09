@@ -1,6 +1,8 @@
 // Traduce los mensajes de Supabase Auth a español claro.
 export function errorEnEspanol(mensaje: string | undefined): string {
   const m = (mensaje ?? "").toLowerCase();
+  // Mensajes que ya escribimos en español desde la base de datos.
+  if (m.includes("sala activa")) return mensaje as string;
   if (m.includes("invalid login credentials")) return "El correo o la contraseña no coinciden.";
   if (m.includes("email not confirmed")) return "Todavía no confirmas tu correo. Revisa tu bandeja y abre el enlace que te mandamos.";
   if (m.includes("user already registered")) return "Ese correo ya tiene cuenta. Entra con tu contraseña o recupérala.";
