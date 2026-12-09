@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseListo, supabaseUrl } from "@/lib/supabase/config";
 
 // Rutas que solo ve quien inició sesión.
-const PRIVADAS = ["/inicio"];
+const PRIVADAS = ["/inicio", "/admin"];
 
 export async function proxy(request: NextRequest) {
   let respuesta = NextResponse.next({ request });

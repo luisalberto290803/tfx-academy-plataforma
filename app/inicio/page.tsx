@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { estadoDeSala, fechaLarga } from "@/lib/sala";
+import { rolDe } from "@/lib/roles";
 
 export const metadata: Metadata = { title: "Inicio · TFX Academy" };
 export const dynamic = "force-dynamic";
@@ -24,14 +25,19 @@ export default async function Inicio() {
   if (!user) redirect("/acceso?siguiente=/inicio");
 
   const nombre = (user.user_metadata?.nombre as string | undefined)?.split(" ")[0] || "de nuevo";
-  const sala = await estadoDeSala(supabase, user);
+  const [sala, rol] = await Promise.all([estadoDeSala(supabase, user), rolDe(supabase)]);
 
   return (
     <main style={{ maxWidth: 900, margin: "0 auto", padding: "48px 24px", display: "flex", flexDirection: "column", gap: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
         <span style={{ fontWeight: 700, fontSize: 17 }}>TFX Academy</span>
-        <div style={{ display: "flex", gap: 10 }}>
-          {sala.tipo !== "sin-plan" && (
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          {rol && (
+            <a href="/admin" style={{ ...boton2, textDecoration: "none" }}>
+              Administración
+            </a>
+          )}
+          {sala.tipo !== "sin-plan" && sala.clienteId && (
             <form action="/api/portal" method="post">
               <button type="submit" style={boton2}>
                 Administrar pago
@@ -63,7 +69,7 @@ export default async function Inicio() {
           <div style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 18, background: "var(--surface)", display: "flex", flexDirection: "column", gap: 4 }}>
             <span style={{ fontSize: 14, color: "var(--muted)" }}>Tu plan</span>
             <span style={{ fontWeight: 700 }}>
-              La sala · {sala.plan === "anual" ? "Anual" : sala.plan === "manual" ? "Acceso directo" : "Mensual"}
+              La sala · {sala.plan === "anual" ? "Anual" : sala.plan === "manual" ? "Acceso directo" : sala.plan === "equipo" ? "Equipo" : "Mensual"}
             </span>
             {sala.periodoFin && (
               <span style={{ fontSize: 14, color: "var(--muted)" }}>
