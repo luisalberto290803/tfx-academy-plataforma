@@ -90,7 +90,7 @@ export default async function AdminMentoria() {
                     <div style={{ color: "var(--faint)", fontSize: 13 }}>Llegó {fechaHora(f.creado)}</div>
                   </td>
                   <td>
-                    <form action={cambiarEstado} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                    <form key={`${f.id}-${f.estado}`} action={cambiarEstado} style={{ display: "flex", gap: 6, alignItems: "center" }}>
                       <input type="hidden" name="id" value={f.id} />
                       <select name="estado" defaultValue={f.estado} aria-label={`Estado de ${f.nombre}`} style={{ background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--line-strong)", borderRadius: 10, padding: "8px 10px", font: "inherit" }}>
                         {ESTADOS.map(([k, t]) => (
