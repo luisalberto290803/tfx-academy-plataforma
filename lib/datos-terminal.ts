@@ -54,3 +54,11 @@ export async function cinta(simbolos: string[]): Promise<Cotizacion[]> {
     return [{ simbolo, precio: cierre.toFixed(decimales), cambio: ((cierre - antes) / antes) * 100 }];
   });
 }
+
+export type ReporteTerminal = { id: string; cat: string; title: string; date: string; file: string; type: string };
+
+// Biblioteca de reportes de la terminal (data/reports.json). Se abren por /terminal/<file>, detrás del login.
+export async function reportesTerminal(): Promise<ReporteTerminal[]> {
+  const datos = await leer<{ items: ReporteTerminal[] }>("data/reports.json");
+  return datos?.items ?? [];
+}

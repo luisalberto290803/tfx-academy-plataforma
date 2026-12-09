@@ -4,6 +4,8 @@ import Marco from "@/components/sala/Marco";
 import { miembro } from "@/lib/miembro";
 import { fechaHoraCdmx, proximoDato } from "@/lib/datos-terminal";
 import type { Onboarding } from "@/lib/rutas";
+import { supabaseServidor } from "@/lib/supabase/server";
+import { fechaCorta, ultimaIdea } from "@/lib/publicaciones";
 import s from "./inicio.module.css";
 
 export const metadata: Metadata = { title: "Inicio · TFX Academy" };
@@ -18,7 +20,7 @@ export default async function Inicio() {
   // La primera vez, la bienvenida arma su ruta. Si la omitió, no se vuelve a insistir.
   const ob = m.user.user_metadata?.onboarding as Onboarding | undefined;
   if (!ob?.completado && !ob?.omitido) redirect("/bienvenida");
-  const dato = await proximoDato();
+  const [dato, idea] = await Promise.all([proximoDato(), ultimaIdea(await supabaseServidor())]);
   const nombre = m.nombre.split(" ")[0];
 
   return (
@@ -32,9 +34,21 @@ export default async function Inicio() {
     >
       <div className={s.fila}>
         <section className={s.idea}>
-          <span className={s.k}>Idea de la semana</span>
-          <h2>Todavía no hay una idea publicada aquí</h2>
-          <p>La idea de la semana aparece en este lugar en cuanto se publica, con el par, el contexto macro y los niveles que estamos vigilando.</p>
+          <span className={s.k}>Idea de la semana{idea ? ` · ${fechaCorta(idea.publicado_en)}` : ""}</span>
+          {idea ? (
+            <>
+              <h2>{idea.titulo}</h2>
+              {idea.resumen && <p>{idea.resumen}</p>}
+              <a href={`/ideas?p=p-${idea.id}`} style={{ color: "#FFD249", fontWeight: 700, textDecoration: "none" }}>
+                Leer la idea{idea.pares.length ? ` · ${idea.pares.join(" · ")}` : ""}
+              </a>
+            </>
+          ) : (
+            <>
+              <h2>Todavía no hay una idea publicada aquí</h2>
+              <p>La idea de la semana aparece en este lugar en cuanto se publica, con el par, el contexto macro y los niveles que estamos vigilando.</p>
+            </>
+          )}
           <p className={s.riesgo}>{RIESGO}</p>
         </section>
         <section className={s.dato}>

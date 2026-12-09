@@ -21,7 +21,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
           </span>
         </a>
         <nav className={s.menu} aria-label="Administración">
-          {rol === "admin" && <Enlaces />}
+          <Enlaces admin={rol === "admin"} />
         </nav>
         <div className={s.pie}>
           <a href="/inicio">Ver la sala como miembro</a>
