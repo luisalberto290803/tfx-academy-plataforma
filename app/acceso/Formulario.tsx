@@ -187,7 +187,7 @@ export default function Formulario({
           </button>
           <div className={s.pie}>
             <span>
-              ¿Todavía no estás en la sala? <a href="/#precios">Ver planes</a>
+              ¿Todavía no estás en la sala? <a href="/planes">Ver planes</a>
             </span>
             <span>
               ¿Pagaste y aún no tienes cuenta?{" "}

@@ -24,8 +24,8 @@ export default function Home() {
         <a className="btn" href="/acceso">
           Entrar a mi cuenta
         </a>
-        <a href="https://tfxmacrotrading.com" style={{ alignSelf: "center", fontWeight: 600 }}>
-          Ir a la sala actual
+        <a href="/planes" style={{ alignSelf: "center", fontWeight: 600 }}>
+          Ver planes
         </a>
       </div>
       <p className="aviso-riesgo" style={{ margin: "24px 0 0" }}>
