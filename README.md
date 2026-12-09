@@ -15,7 +15,7 @@ npm run deploy     # publica en Cloudflare Workers
 
 - Código: este repositorio. Solo código: nada de datos, reportes, videos ni llaves.
 - Publicación: Cloudflare Workers (cuenta de TFX).
-- Datos de la terminal: R2 privado de Cloudflare.
+- Terminal: se sirve en /terminal solo a quien tiene sesión y sala activa (o alta manual). Página, código, datos y reportes viven en el bucket privado de R2 `tfx-terminal`; mientras los procesos de datos sigan en el repo tfxbasket, `.github/workflows/terminal.yml` los copia ahí cada 15 minutos.
 - Usuarios y base de datos: Supabase.
 - Pagos: Stripe.
 - Videos de los cursos: Cloudflare Stream con enlaces firmados.

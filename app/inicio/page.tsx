@@ -53,15 +53,24 @@ export default async function Inicio() {
       {sala.tipo === "activa" && (
         <>
           <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, color: "var(--text-2)" }}>
-            Tu sala está activa. La terminal, la academia y las ideas se van sumando aquí en los próximos días.
+            Tu sala está activa. La terminal ya está abierta para ti; la academia y las ideas se suman aquí en los próximos días.
           </p>
+          <div>
+            <a className="btn" href="/terminal">
+              Abrir la terminal
+            </a>
+          </div>
           <div style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 18, background: "var(--surface)", display: "flex", flexDirection: "column", gap: 4 }}>
             <span style={{ fontSize: 14, color: "var(--muted)" }}>Tu plan</span>
-            <span style={{ fontWeight: 700 }}>La sala · {sala.plan === "anual" ? "Anual" : "Mensual"}</span>
-            <span style={{ fontSize: 14, color: "var(--muted)" }}>
-              {sala.cancelaAlFinal ? "Termina el " : "Se renueva el "}
-              {fechaLarga(sala.periodoFin)}
+            <span style={{ fontWeight: 700 }}>
+              La sala · {sala.plan === "anual" ? "Anual" : sala.plan === "manual" ? "Acceso directo" : "Mensual"}
             </span>
+            {sala.periodoFin && (
+              <span style={{ fontSize: 14, color: "var(--muted)" }}>
+                {sala.cancelaAlFinal ? "Termina el " : "Se renueva el "}
+                {fechaLarga(sala.periodoFin)}
+              </span>
+            )}
           </div>
         </>
       )}

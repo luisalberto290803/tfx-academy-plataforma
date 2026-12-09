@@ -8,6 +8,13 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Terminal: página, código, datos y reportes. Privado; solo lo lee app/terminal tras revisar la sesión.
+  "r2_buckets": [
+    {
+      "binding": "TERMINAL",
+      "bucket_name": "tfx-terminal"
+    }
+  ],
   "observability": {
     "enabled": true
   }

@@ -13,8 +13,14 @@ export async function estadoDeSala(supabase: SupabaseClient, user: User): Promis
     .select("estado, plan, periodo_fin, cancela_al_final, stripe_customer_id, actualizado")
     .order("actualizado", { ascending: false })
     .limit(5);
+  const activa = data?.find((s) => s.estado === "active" || s.estado === "trialing");
+  if (!activa) {
+    // Alta manual (transferencia, equipo). Requiere la migración 003; si no existe, simplemente no hay alta.
+    const { data: manual } = await supabase.from("accesos_manuales").select("motivo, vence").limit(1).maybeSingle();
+    if (manual && (!manual.vence || new Date(manual.vence) > new Date()))
+      return { tipo: "activa", plan: "manual", periodoFin: manual.vence, cancelaAlFinal: Boolean(manual.vence), clienteId: null };
+  }
   if (!data || data.length === 0) return { tipo: "sin-plan" };
-  const activa = data.find((s) => s.estado === "active" || s.estado === "trialing");
   if (activa)
     return {
       tipo: "activa",
