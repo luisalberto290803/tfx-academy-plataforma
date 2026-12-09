@@ -118,7 +118,7 @@
 }
 
 .inputError {
-  border-color: var(--down);
+  border-color: var(--cold);
 }
 
 .ayuda {
@@ -128,11 +128,12 @@
 
 .errorCampo {
   font-size: 14px;
-  color: var(--down);
+  color: var(--cold);
 }
 
 .alerta {
-  border: 1px solid var(--down);
+  background: var(--cold-bg);
+  border: 1px solid var(--cold);
   border-radius: 12px;
   padding: 12px 14px;
   font-size: 15px;

@@ -22,6 +22,6 @@
 .total { border-top: 1px solid var(--line); padding-top: 12px; font-size: 17px; font-weight: 700; }
 .boton { background: var(--gold); color: var(--on-gold); border: 0; border-radius: 999px; padding: 15px 20px; font: 700 16px var(--font-schibsted), Arial, sans-serif; cursor: pointer; width: 100%; }
 .nota { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
-.alerta { border: 1px solid var(--down); border-radius: 12px; padding: 12px 14px; }
+.alerta { border: 1px solid var(--cold); background: var(--cold-bg); border-radius: 12px; padding: 12px 14px; }
 .riesgo { margin: 0; font-size: 13px; line-height: 1.6; color: var(--faint); border-top: 1px solid var(--line); padding-top: 14px; }
 @media (max-width: 700px) { .incluye { grid-template-columns: 1fr; } }
