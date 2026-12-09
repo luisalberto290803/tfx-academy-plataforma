@@ -32,7 +32,9 @@ export default async function Resumen() {
   const ultimas = (pubs as Pick<Publicacion, "id" | "tipo" | "titulo" | "publicado_en">[] | null) ?? [];
   const avance = Math.min(100, Math.round((recurrente / 72000) * 100));
 
+  const enSemana = filas.filter((f) => f.manual && f.estado === "cancela" && f.fecha && Date.parse(f.fecha) - Date.now() < 7 * 86400000).length;
   const atencion = [
+    enSemana > 0 && { t: `${enSemana} ${enSemana === 1 ? "alta manual vence" : "altas manuales vencen"} esta semana`, d: "Si no agregan su tarjeta, se les cierra la sala en su fecha de corte.", href: "/admin/miembros?filtro=activos", cta: "Ver quiénes" },
     rechazados > 0 && { t: `${rechazados} ${rechazados === 1 ? "cobro rechazado" : "cobros rechazados"}`, d: "Stripe los reintenta solo; si no pasan, toca escribirles.", href: "/admin/miembros?filtro=rechazado", cta: "Ver lista" },
     (aplicaciones ?? 0) > 0 && { t: `${aplicaciones} ${aplicaciones === 1 ? "aplicación nueva" : "aplicaciones nuevas"} a mentoría`, d: "Escríbeles por WhatsApp para confirmar la llamada.", href: "/admin/mentoria", cta: "Ver aplicaciones" },
     (borradores ?? 0) > 0 && { t: `${borradores} ${borradores === 1 ? "borrador" : "borradores"} sin publicar`, d: "Nadie los ve hasta que se publiquen.", href: "/admin/publicar", cta: "Revisar" },

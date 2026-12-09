@@ -1,6 +1,7 @@
 import { exigirEquipo } from "@/lib/admin";
 import { fechaLarga } from "@/lib/sala";
 import { miembros, pesos, type Fila } from "@/lib/admin-datos";
+import { agregarMiembros, cambiarCorte } from "./acciones";
 import s from "../admin.module.css";
 
 const FILTROS = [
@@ -18,9 +19,14 @@ const ETIQUETA: Record<Fila["estado"], [string, string]> = {
   vencida: ["Vencida", s.vencida],
 };
 
-export default async function Miembros({ searchParams }: { searchParams: Promise<{ filtro?: string }> }) {
+const URL_SALA = "https://tfx-academy-plataforma.tfxcapitalmx.workers.dev/acceso";
+const aFecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" }) : "");
+
+type Params = { filtro?: string; agregados?: string; correo?: string; error?: string; actualizado?: string };
+
+export default async function Miembros({ searchParams }: { searchParams: Promise<Params> }) {
   await exigirEquipo(true);
-  const { filtro = "todos" } = await searchParams;
+  const { filtro = "todos", agregados, correo, error, actualizado } = await searchParams;
   const todas = await miembros();
 
   const activas = todas.filter((f) => f.estado === "activa" || f.estado === "cancela");
@@ -38,6 +44,73 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
       <h1 className={s.titulo}>
         Miembros de la <span style={{ color: "var(--gold)" }}>sala</span>
       </h1>
+
+      {agregados && (
+        <div className={s.ok} role="status">
+          {agregados === "1" ? `Listo, ${correo} ya tiene acceso hasta su fecha de corte.` : `Listo, ${agregados} miembros ya tienen acceso hasta su fecha de corte.`} Mándales este mensaje:
+          <span style={{ display: "block", marginTop: 8, color: "var(--text-2)" }}>
+            “Ya está lista la nueva plataforma de TFX. Entra a {URL_SALA}, elige ‘Crea tu cuenta’ con este mismo correo y listo: tu acceso sigue igual hasta tu fecha de corte. Si quieres, desde Mi cuenta agregas tu tarjeta y el primer cobro cae ese día.”
+          </span>
+        </div>
+      )}
+      {actualizado && <div className={s.ok} role="status">Fecha de corte actualizada para {actualizado}.</div>}
+      {error && (
+        <div className={s.malo} role="alert">
+          {error === "guardar" ? "No se pudo guardar. Intenta de nuevo." : error === "fecha" ? "Revisa la fecha." : error === "vacio" ? "Escribe al menos un correo con su fecha." : `Estas líneas no se agregaron (revisa correo y fecha): ${error}`}
+        </div>
+      )}
+
+      <details className={s.caja2}>
+        <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 17 }}>Agregar miembros con su fecha de corte</summary>
+        <p className={s.notaForma}>
+          Para quien ya pagó por otro lado (la plataforma anterior, transferencia o cortesía). Entra a la sala sin tarjeta hasta su fecha de corte. Ese día se le cierra el acceso y, para volver, paga con tarjeta. Si agrega su tarjeta antes, el primer cobro cae en su fecha de corte.
+        </p>
+        <form action={agregarMiembros} className={s.forma} style={{ padding: 0, border: 0, background: "none" }}>
+          <div className={s.trio}>
+            <div className={s.campo}>
+              <label htmlFor="correo">Correo</label>
+              <input id="correo" name="correo" type="text" inputMode="email" autoComplete="off" placeholder="alumno@correo.com" />
+            </div>
+            <div className={s.campo}>
+              <label htmlFor="fecha">Fecha de corte</label>
+              <input id="fecha" name="fecha" type="date" className={s.archivo} style={{ padding: "11px 12px" }} />
+            </div>
+            <div className={s.campo}>
+              <span>Plan que pagó</span>
+              <div className={s.chips}>
+                {[["mensual", "Mensual"], ["anual", "Anual"], ["", "Otro"]].map(([v, t]) => (
+                  <label key={t}>
+                    <input type="radio" name="plan" value={v} defaultChecked={v === "mensual"} />
+                    <span>{t}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className={s.campo}>
+            <span>De dónde viene</span>
+            <div className={s.chips}>
+              {["Plataforma anterior", "Transferencia", "Cortesía"].map((o) => (
+                <label key={o}>
+                  <input type="radio" name="origen" value={o} defaultChecked={o === "Plataforma anterior"} />
+                  <span>{o}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+          <div className={s.campo}>
+            <label htmlFor="lote">
+              Varios a la vez <small>(uno por línea: correo, fecha de corte, plan · por ejemplo: ana@correo.com, 2027-01-15, anual)</small>
+            </label>
+            <textarea id="lote" name="lote" rows={4} placeholder={"ana@correo.com, 2027-01-15, anual\nbeto@correo.com, 20/12/2026, mensual"} />
+          </div>
+          <div className={s.acciones2}>
+            <button type="submit" className={s.btnOro}>
+              Dar acceso
+            </button>
+          </div>
+        </form>
+      </details>
 
       <div className={s.cifras}>
         <div className={s.cifra}>
@@ -73,6 +146,7 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
                 <th>Plan</th>
                 <th>Estado</th>
                 <th>Renueva o termina</th>
+                <th>Fecha de corte</th>
               </tr>
             </thead>
             <tbody>
@@ -84,13 +158,37 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
                     <span className={`${s.estado} ${ETIQUETA[f.estado][1]}`}>{ETIQUETA[f.estado][0]}</span>
                   </td>
                   <td>{f.fecha ? fechaLarga(f.fecha) : "Sin fecha de fin"}</td>
+                  <td>
+                    {f.manual ? (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                        <form action={cambiarCorte} style={{ display: "flex", gap: 6 }}>
+                          <input type="hidden" name="email" value={f.email} />
+                          <input type="date" name="fecha" defaultValue={aFecha(f.fecha)} aria-label={`Fecha de corte de ${f.email}`} className={s.archivo} style={{ padding: "6px 8px", fontSize: 14 }} />
+                          <button type="submit" className={s.btnMini}>
+                            Guardar
+                          </button>
+                        </form>
+                        {f.estado !== "vencida" && (
+                          <form action={cambiarCorte}>
+                            <input type="hidden" name="email" value={f.email} />
+                            <input type="hidden" name="cortar" value="1" />
+                            <button type="submit" className={s.btnMini}>
+                              Cortar hoy
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    ) : (
+                      <span style={{ color: "var(--faint)", fontSize: 14 }}>Paga con tarjeta</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </div>
-      <p className={s.nota}>Salen de los pagos de Stripe y de las altas manuales. El anual cuenta como 2,000 al mes. Las altas manuales no suman al recurrente.</p>
+      <p className={s.nota}>Salen de los pagos de Stripe y de las altas manuales. El anual cuenta como 2,000 al mes. Las altas manuales no suman al recurrente hasta que pagan con tarjeta.</p>
     </>
   );
 }

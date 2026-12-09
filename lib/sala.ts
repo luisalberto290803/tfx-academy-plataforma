@@ -19,12 +19,16 @@ export async function estadoDeSala(supabase: SupabaseClient, user: User): Promis
     // El equipo entra sin suscripción.
     return { tipo: "activa", plan: "equipo", periodoFin: null, cancelaAlFinal: false, clienteId: null };
   }
+  // Alta manual (miembros de la plataforma anterior, transferencias, becas): activa hasta su fecha de corte.
+  // Al vencer, si no tiene una suscripción con tarjeta, la sala queda vencida y tiene que pagar para volver.
+  let manualVencida: string | null = null;
   if (!activa) {
-    // Alta manual (transferencia, equipo). Requiere la migración 003; si no existe, simplemente no hay alta.
     const { data: manual } = await supabase.from("accesos_manuales").select("motivo, vence").limit(1).maybeSingle();
     if (manual && (!manual.vence || new Date(manual.vence) > new Date()))
       return { tipo: "activa", plan: "manual", periodoFin: manual.vence, cancelaAlFinal: Boolean(manual.vence), clienteId: null };
+    if (manual?.vence) manualVencida = manual.vence;
   }
+  if ((!data || data.length === 0) && manualVencida) return { tipo: "vencida", periodoFin: manualVencida, clienteId: null };
   if (!data || data.length === 0) return { tipo: "sin-plan" };
   if (activa)
     return {
@@ -44,4 +48,10 @@ export async function estadoDeSala(supabase: SupabaseClient, user: User): Promis
 export function fechaLarga(iso: string | null): string {
   if (!iso) return "";
   return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Mexico_City" });
+}
+
+// Fecha de corte de un alta manual vigente (para que el primer cobro con tarjeta caiga ese día).
+export async function corteManual(supabase: SupabaseClient): Promise<string | null> {
+  const { data } = await supabase.from("accesos_manuales").select("vence").limit(1).maybeSingle();
+  return data?.vence && new Date(data.vence) > new Date() ? data.vence : null;
 }

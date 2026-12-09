@@ -6,6 +6,7 @@ export type Fila = {
   estado: "activa" | "cancela" | "rechazado" | "vencida";
   fecha: string | null;
   mensual: number;
+  manual: boolean;
 };
 
 
@@ -33,6 +34,7 @@ export async function miembros(): Promise<Fila[]> {
       estado: activa ? (r.cancela_al_final ? "cancela" : "activa") : r.estado === "past_due" || r.estado === "unpaid" ? "rechazado" : "vencida",
       fecha: r.periodo_fin,
       mensual: activa ? (POR_MES[r.plan ?? ""] ?? 0) : 0,
+      manual: false,
     });
   }
   for (const m of manuales ?? []) {
@@ -41,10 +43,11 @@ export async function miembros(): Promise<Fila[]> {
     const vigente = !m.vence || new Date(m.vence) > new Date();
     porCorreo.set(email, {
       email,
-      plan: `Acceso directo${m.motivo ? ` · ${m.motivo}` : ""}`,
+      plan: m.motivo || "Alta manual",
       estado: vigente ? (m.vence ? "cancela" : "activa") : "vencida",
       fecha: m.vence,
       mensual: 0,
+      manual: true,
     });
   }
   return [...porCorreo.values()];

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { precioDe, type Plan } from "@/lib/planes";
 import { supabaseServidor } from "@/lib/supabase/server";
+import { corteManual } from "@/lib/sala";
 
 // Crea la sesión de pago de Stripe y manda al alumno a la página segura de Stripe.
 export async function POST(request: NextRequest) {
@@ -14,6 +15,11 @@ export async function POST(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // Si tiene acceso dado de alta a mano (por ejemplo, viene de la plataforma anterior con su periodo pagado),
+  // agrega su tarjeta ahora y el primer cobro cae en su fecha de corte. Stripe pide al menos 48 horas de margen.
+  const corte = user ? await corteManual(supabase) : null;
+  const finPrueba = corte && Date.parse(corte) - Date.now() > 49 * 3600 * 1000 ? Math.floor(Date.parse(corte) / 1000) : undefined;
+
   try {
     const sesion = await stripe().checkout.sessions.create({
       mode: "subscription",
@@ -25,7 +31,7 @@ export async function POST(request: NextRequest) {
       billing_address_collection: "auto",
       customer_email: user?.email ?? undefined,
       client_reference_id: user?.id ?? undefined,
-      subscription_data: { metadata: { plan, user_id: user?.id ?? "" } },
+      subscription_data: { metadata: { plan, user_id: user?.id ?? "" }, ...(finPrueba ? { trial_end: finPrueba } : {}) },
     });
     return NextResponse.redirect(sesion.url!, { status: 303 });
   } catch (e) {

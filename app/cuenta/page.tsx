@@ -81,6 +81,18 @@ export default async function Cuenta() {
               <b>{nombrePlan(sala)}</b>
               {detalle && <span>{detalle}</span>}
             </div>
+            {sala.plan === "manual" && sala.periodoFin && (
+              <>
+                <div className={s.botones}>
+                  <a className={s.boton} href="/planes">
+                    Agregar mi tarjeta
+                  </a>
+                </div>
+                <span className={s.nota}>
+                  Tu acceso termina el {fechaLarga(sala.periodoFin)}. Si agregas tu tarjeta antes, el primer cobro cae ese día y no pierdes la sala.
+                </span>
+              </>
+            )}
             {cliente && (
               <>
                 <div className={s.botones}>
