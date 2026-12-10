@@ -3,77 +3,239 @@ import Marco from "@/components/sala/Marco";
 import { miembro } from "@/lib/miembro";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { CANALES, REGLAS, canalDe, hace, iniciales } from "@/lib/comunidad";
-import { crearHilo, marcarUtil, moderar, reportar, responder } from "./acciones";
+import { CANALES, CATEGORIAS, REGLAS, canalDe, hace, iniciales, nombreReal, type Canal } from "@/lib/comunidad";
+import { darBienvenida } from "@/lib/comunidad-servidor";
+import { marcarUtil, moderar, publicar, reportar } from "./acciones";
+import Texto from "./Texto";
 import s from "./comunidad.module.css";
 
 export const metadata: Metadata = { title: "Comunidad · TFX Academy" };
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams: Promise<{ c?: string; h?: string; nuevo?: string; e?: string; ok?: string }> };
+type Props = { searchParams: Promise<{ c?: string; h?: string; nuevo?: string; t?: string; e?: string; ok?: string; lista?: string }> };
 
 const ERRORES: Record<string, string> = {
-  vacio: "Escribe un título de al menos 3 letras y tu mensaje.",
-  imagen: "La imagen debe ser PNG, JPG o WEBP de máximo 5 MB.",
+  vacio: "Escribe tu mensaje (y un título de al menos 3 letras si es un tema nuevo).",
+  adjunto: "El adjunto debe ser una imagen PNG, JPG o WEBP de hasta 5 MB, o un PDF de hasta 25 MB.",
   limite: "Llegaste al límite de 30 mensajes por hora. Intenta en un rato.",
   equipo: "En este canal solo publica el equipo de TFX.",
   cerrado: "Este tema está cerrado a nuevas respuestas.",
+  nombre: "Para escribir en la comunidad pon tu nombre y apellido en Mi cuenta.",
   error: "No se pudo publicar. Intenta de nuevo.",
 };
 
-type Hilo = { id: number; titulo: string; autor: string; es_equipo: boolean; fijado: boolean; cerrado: boolean; respuestas: number; ultima_actividad: string };
-type Mensaje = { id: number; creado: string; user_id: string; autor: string; ruta: string | null; es_equipo: boolean; texto: string; imagen: string | null; utiles: number; oculto: boolean };
+type Hilo = { id: number; titulo: string; autor: string; es_equipo: boolean; fijado: boolean; cerrado: boolean; respuestas: number; ultima_actividad: string; etiqueta: string | null };
+type Mensaje = {
+  id: number;
+  creado: string;
+  user_id: string | null;
+  autor: string;
+  ruta: string | null;
+  es_equipo: boolean;
+  texto: string;
+  imagen: string | null;
+  archivo: string | null;
+  archivo_nombre: string | null;
+  utiles: number;
+  oculto: boolean;
+  aviso: boolean;
+  fijado: boolean;
+};
+
+const CAMPOS_MSG = "id, creado, user_id, autor, ruta, es_equipo, texto, imagen, archivo, archivo_nombre, utiles, oculto, aviso, fijado";
+const CAMPOS_HILO = "id, titulo, autor, es_equipo, fijado, cerrado, respuestas, ultima_actividad, etiqueta";
 
 export default async function Comunidad({ searchParams }: Props) {
   const m = await miembro("/comunidad", "comunidad");
   const q = await searchParams;
-  const canal = canalDe(q.c);
+  const canal: Canal = canalDe(q.c);
   const equipo = !!m.rol;
   const supabase = await supabaseServidor();
+  const admin = supabaseAdmin();
   // El equipo ve también lo oculto para poder revisarlo; los miembros solo lo visible (RLS).
-  const db = equipo ? supabaseAdmin() : supabase;
+  const db = equipo ? admin : supabase;
 
-  const { data: hs, error } = await supabase
-    .from("hilos")
-    .select("id, titulo, autor, es_equipo, fijado, cerrado, respuestas, ultima_actividad")
-    .eq("canal", canal.slug)
-    .order("fijado", { ascending: false })
-    .order("ultima_actividad", { ascending: false })
-    .limit(60);
+  const [{ data: noLeidos, error }, { count: visitas }] = await Promise.all([
+    supabase.rpc("no_leidos"),
+    supabase.from("comunidad_visto").select("canal", { count: "exact", head: true }),
+  ]);
+  if (!error) {
+    await darBienvenida(m.user.id, m.nombre, m.user.email ?? "", (visitas ?? 0) > 0);
+    await supabase.from("comunidad_visto").upsert({ user_id: m.user.id, canal: canal.slug, visto_en: new Date().toISOString() }, { onConflict: "user_id,canal" });
+  }
+  const nuevos = new Map<string, { nuevos: number; avisos: number }>(
+    ((noLeidos ?? []) as { canal: string; nuevos: number; avisos: number }[]).map((x) => [x.canal, { nuevos: Number(x.nuevos), avisos: Number(x.avisos) }]),
+  );
+
+  const etiqueta = canal.etiquetas?.includes(q.t ?? "") ? (q.t as string) : null;
+  let consultaHilos = supabase.from("hilos").select(CAMPOS_HILO).eq("canal", canal.slug).order("fijado", { ascending: false }).order("ultima_actividad", { ascending: false }).limit(60);
+  if (etiqueta) consultaHilos = consultaHilos.eq("etiqueta", etiqueta);
+  const { data: hs } = await consultaHilos;
   const hilos = (hs ?? []) as Hilo[];
 
   const hiloId = Number(q.h) || null;
   let hilo: Hilo | null = null;
-  let mensajes: Mensaje[] = [];
-  const misUtiles = new Set<number>();
-  const imagenes = new Map<string, string>();
   if (hiloId) {
-    const { data: h } = await supabase.from("hilos").select("id, titulo, autor, es_equipo, fijado, cerrado, respuestas, ultima_actividad").eq("id", hiloId).maybeSingle();
+    const { data: h } = await supabase.from("hilos").select(CAMPOS_HILO).eq("id", hiloId).eq("canal", canal.slug).maybeSingle();
     hilo = (h as Hilo | null) ?? null;
-    if (hilo) {
-      const { data: ms } = await db
-        .from("mensajes")
-        .select("id, creado, user_id, autor, ruta, es_equipo, texto, imagen, utiles, oculto")
-        .eq("hilo_id", hilo.id)
-        .order("creado")
-        .limit(300);
-      mensajes = (ms ?? []) as Mensaje[];
-      const ids = mensajes.map((x) => x.id);
-      const conImagen = mensajes.filter((x) => x.imagen).map((x) => x.imagen as string);
-      const [{ data: us }, firmadas] = await Promise.all([
-        ids.length ? supabase.from("utiles").select("mensaje_id").in("mensaje_id", ids) : Promise.resolve({ data: [] as { mensaje_id: number }[] }),
-        conImagen.length ? supabaseAdmin().storage.from("comunidad").createSignedUrls(conImagen, 3600) : Promise.resolve({ data: [] }),
-      ]);
-      (us ?? []).forEach((u) => misUtiles.add(u.mensaje_id));
-      (firmadas.data ?? []).forEach((f) => f.path && f.signedUrl && imagenes.set(f.path, f.signedUrl));
-    }
+  }
+  const nuevo = q.nuevo === "1";
+  const enFeed = canal.tipo === "chat" && !hilo && !nuevo;
+
+  let mensajes: Mensaje[] = [];
+  let fijados: Mensaje[] = [];
+  if (hilo) {
+    const { data } = await db.from("mensajes").select(CAMPOS_MSG).eq("hilo_id", hilo.id).order("creado").limit(300);
+    mensajes = (data ?? []) as Mensaje[];
+  } else if (enFeed) {
+    const [{ data }, { data: fj }] = await Promise.all([
+      db.from("mensajes").select(CAMPOS_MSG).eq("canal", canal.slug).is("hilo_id", null).order("creado", { ascending: false }).limit(80),
+      db.from("mensajes").select(CAMPOS_MSG).eq("canal", canal.slug).eq("fijado", true).order("creado", { ascending: false }).limit(5),
+    ]);
+    mensajes = ((data ?? []) as Mensaje[]).reverse();
+    fijados = (fj ?? []) as Mensaje[];
   }
 
-  const nuevo = q.nuevo === "1" && (!canal.soloEquipo || equipo);
-  const abierto = !!hilo || nuevo;
-  const puedeCrear = !canal.soloEquipo || equipo;
-  const puedeResponder = hilo && (equipo || (!hilo.cerrado && !canal.soloEquipo));
+  const todos = [...fijados, ...mensajes];
+  const ids = [...new Set(todos.map((x) => x.id))];
+  const rutas = [...new Set(todos.flatMap((x) => [x.imagen, x.archivo]).filter((x): x is string => !!x))];
+  const [{ data: us }, firmadas] = await Promise.all([
+    ids.length ? supabase.from("utiles").select("mensaje_id").in("mensaje_id", ids) : Promise.resolve({ data: [] as { mensaje_id: number }[] }),
+    rutas.length ? admin.storage.from("comunidad").createSignedUrls(rutas, 3600) : Promise.resolve({ data: [] }),
+  ]);
+  const misUtiles = new Set((us ?? []).map((u) => u.mensaje_id));
+  const enlaces = new Map<string, string>();
+  (firmadas.data ?? []).forEach((f) => f.path && f.signedUrl && enlaces.set(f.path, f.signedUrl));
+
+  const puedePublicar = canal.publica === "todos" || equipo;
+  const nombreOk = equipo || nombreReal(m.nombre);
+  const puedeResponder = !!hilo && puedePublicar && (equipo || !hilo.cerrado);
+  // En el celular se ve una columna a la vez: la lista de temas o la conversación.
+  const abierto = (!!hilo || nuevo || canal.tipo === "chat") && q.lista !== "1";
   const base = `/comunidad?c=${canal.slug}`;
+  const aviso = q.e ? ERRORES[q.e] ?? ERRORES.error : null;
+
+  const Composer = ({ tema }: { tema: boolean }) =>
+    !nombreOk ? (
+      <p className={s.aviso}>
+        Para escribir en la comunidad pon tu nombre y apellido en <a href="/cuenta">Mi cuenta</a>.
+      </p>
+    ) : (
+      <form action={publicar} className={s.forma} id="escribir">
+        <input type="hidden" name="canal" value={canal.slug} />
+        {hilo && <input type="hidden" name="hilo" value={hilo.id} />}
+        {tema && (
+          <>
+            <label htmlFor="nt">Título</label>
+            <input id="nt" name="titulo" className={s.campo} required minLength={3} maxLength={160} placeholder="Una pregunta o idea concreta" />
+            {canal.etiquetas && (
+              <>
+                <label htmlFor="ne">Etiqueta</label>
+                <select id="ne" name="etiqueta" className={s.campo} defaultValue={etiqueta ?? canal.etiquetas[0]}>
+                  {canal.etiquetas.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </>
+            )}
+          </>
+        )}
+        <label htmlFor="tx">{tema ? "Mensaje" : hilo ? "Tu respuesta" : `Mensaje en # ${canal.nombre}`}</label>
+        <textarea
+          id="tx"
+          name="texto"
+          className={s.campo}
+          rows={tema ? 7 : 3}
+          maxLength={5000}
+          placeholder={tema ? "Explica tu análisis o tu duda. Si es sobre una operación, cuenta el contexto y tu plan, no solo la entrada." : "Escribe aquí. Puedes adjuntar una captura o un PDF."}
+        />
+        <div className={s.fila}>
+          <button type="submit" className={s.btnOro}>
+            {tema ? "Publicar tema" : "Enviar"}
+          </button>
+          <input name="adjunto" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" className={s.archivo} aria-label="Adjuntar imagen o PDF" />
+          {equipo && (
+            <label className={s.ayuda}>
+              <input type="checkbox" name="aviso" value="si" /> Aviso para todos
+            </label>
+          )}
+          {tema && (
+            <a className={s.btnLinea} href={base}>
+              Cancelar
+            </a>
+          )}
+        </div>
+      </form>
+    );
+
+  const Msg = ({ x }: { x: Mensaje }) => {
+    const mio = x.user_id === m.user.id;
+    const util = misUtiles.has(x.id);
+    const img = x.imagen ? enlaces.get(x.imagen) : null;
+    const pdf = x.archivo ? enlaces.get(x.archivo) : null;
+    return (
+      <article id={`m${x.id}`} className={`${s.msg} ${x.es_equipo ? s.msgEq : ""} ${x.aviso ? s.msgAviso : ""} ${x.oculto ? s.msgOculto : ""}`}>
+        <span aria-hidden="true" className={`${s.avatar} ${x.es_equipo ? s.avatarEq : ""}`}>
+          {iniciales(x.autor, x.es_equipo)}
+        </span>
+        <div className={s.msgCuerpo}>
+          <span className={s.msgCab}>
+            <strong>{mio && !x.es_equipo ? "Tú" : x.autor}</strong>
+            {x.es_equipo && <em className={s.insignia}>TFX</em>}
+            {x.aviso && <em className={s.insignia}>Aviso para todos</em>}
+            <span>
+              {x.ruta && !x.es_equipo ? `${x.ruta} · ` : ""}
+              {hace(x.creado)}
+              {x.fijado ? " · Fijado" : ""}
+              {x.oculto ? " · Oculto para los alumnos" : ""}
+            </span>
+          </span>
+          {!(x.texto === "Adjunto" && (img || pdf)) && <Texto texto={x.texto} />}
+          {img && (
+            <a href={img} target="_blank" rel="noopener noreferrer">
+              <img className={s.img} src={img} alt={`Imagen que compartió ${x.autor}`} loading="lazy" />
+            </a>
+          )}
+          {pdf && (
+            <a className={s.pdf} href={pdf} target="_blank" rel="noopener noreferrer">
+              <b>PDF</b> {x.archivo_nombre ?? "Documento"}
+            </a>
+          )}
+          <div className={s.acc}>
+            <form action={marcarUtil}>
+              <input type="hidden" name="mensaje" value={x.id} />
+              <button type="submit" className={`${s.link} ${util ? s.linkOn : ""}`} disabled={mio} aria-pressed={util}>
+                Útil · {x.utiles}
+              </button>
+            </form>
+            {!mio && !x.es_equipo && (
+              <form action={reportar}>
+                <input type="hidden" name="mensaje" value={x.id} />
+                <button type="submit" className={s.link}>
+                  Reportar
+                </button>
+              </form>
+            )}
+            {equipo &&
+              (
+                [
+                  [x.fijado ? "desfijarMensaje" : "fijarMensaje", x.fijado ? "Desfijar" : "Fijar"],
+                  [x.oculto ? "mostrarMensaje" : "ocultarMensaje", x.oculto ? "Volver a mostrar" : "Ocultar"],
+                ] as const
+              ).map(([accion, t]) => (
+                <form key={accion} action={moderar}>
+                  <input type="hidden" name="accion" value={accion} />
+                  <input type="hidden" name="id" value={x.id} />
+                  <button type="submit" className={s.link}>
+                    {t}
+                  </button>
+                </form>
+              ))}
+          </div>
+        </div>
+      </article>
+    );
+  };
 
   return (
     <Marco m={m} activo="Comunidad" ceja="Comunidad" titulo={<>La <span style={{ color: "var(--gold)" }}>comunidad</span></>}>
@@ -82,11 +244,23 @@ export default async function Comunidad({ searchParams }: Props) {
       ) : (
         <div className={`${s.tablero} ${abierto ? s.conAbierto : s.sinAbierto}`}>
           <nav className={s.canales} aria-label="Canales">
-            <span className={s.k}>Canales</span>
-            {CANALES.map((c) => (
-              <a key={c.slug} href={`/comunidad?c=${c.slug}`} className={`${s.canal} ${c.slug === canal.slug ? s.canalOn : ""}`} aria-current={c.slug === canal.slug ? "page" : undefined}>
-                # {c.nombre}
-              </a>
+            {CATEGORIAS.map((cat) => (
+              <div key={cat} className={s.grupo}>
+                <span className={s.k}>{cat}</span>
+                {CANALES.filter((c) => c.categoria === cat).map((c) => {
+                  const n = c.slug === canal.slug ? undefined : nuevos.get(c.slug);
+                  return (
+                    <a key={c.slug} href={`/comunidad?c=${c.slug}`} className={`${s.canal} ${c.slug === canal.slug ? s.canalOn : ""} ${n?.nuevos ? s.canalNuevo : ""}`} aria-current={c.slug === canal.slug ? "page" : undefined}>
+                      <span># {c.nombre}</span>
+                      {n?.nuevos ? (
+                        <em className={`${s.cuenta} ${n.avisos ? s.cuentaAviso : ""}`} aria-label={`${n.nuevos} sin leer`}>
+                          {n.nuevos > 99 ? "99+" : n.nuevos}
+                        </em>
+                      ) : null}
+                    </a>
+                  );
+                })}
+              </div>
             ))}
             <div className={s.reglas}>
               <strong>Reglas.</strong> {REGLAS}
@@ -96,27 +270,47 @@ export default async function Comunidad({ searchParams }: Props) {
           <section className={s.hilos} aria-label={`Temas de ${canal.nombre}`}>
             <div className={s.hilosCab}>
               <h2># {canal.nombre}</h2>
-              {puedeCrear && (
-                <a className={s.btnOro} href={`${base}&nuevo=1`}>
-                  Nuevo tema
+              {puedePublicar && nombreOk && (
+                <a className={s.btnOro} href={`${base}&nuevo=1${etiqueta ? `&t=${encodeURIComponent(etiqueta)}` : ""}`}>
+                  {canal.tipo === "foro" ? "Nueva publicación" : "Nuevo tema"}
                 </a>
               )}
             </div>
-            <span className={s.desc}>{canal.desc}</span>
-            {q.e && !abierto && <p className={s.aviso}>{ERRORES[q.e] ?? ERRORES.error}</p>}
-            {hilos.length === 0 ? (
-              <p className={s.vacio}>{puedeCrear ? "Todavía no hay temas aquí. Abre el primero." : "Todavía no hay anuncios."}</p>
+            <span className={s.desc}>
+              {canal.desc}
+              {canal.publica === "equipo" ? " Solo publica el equipo." : ""}
+            </span>
+            {canal.etiquetas && (
+              <div className={s.etiquetas} role="group" aria-label="Filtrar por etiqueta">
+                <a className={`${s.etq} ${!etiqueta ? s.etqOn : ""}`} href={`${base}&lista=1`}>
+                  Todas
+                </a>
+                {canal.etiquetas.map((t) => (
+                  <a key={t} className={`${s.etq} ${etiqueta === t ? s.etqOn : ""}`} href={`${base}&lista=1&t=${encodeURIComponent(t)}`}>
+                    {t}
+                  </a>
+                ))}
+              </div>
+            )}
+            {canal.tipo === "chat" && (
+              <a href={base} className={`${s.hilo} ${enFeed ? s.hiloOn : ""}`} aria-current={enFeed ? "true" : undefined}>
+                <b>Conversación del canal</b>
+                <span className={s.meta}>Los mensajes de # {canal.nombre}</span>
+              </a>
+            )}
+            {canal.tipo === "chat" && hilos.length > 0 && <span className={s.k}>Temas</span>}
+            {hilos.length === 0 && canal.tipo === "foro" ? (
+              <p className={s.vacio}>{etiqueta ? `Todavía no hay publicaciones con la etiqueta ${etiqueta}.` : "Todavía no hay publicaciones."}</p>
             ) : (
               hilos.map((h) => (
                 <a key={h.id} href={`${base}&h=${h.id}`} className={`${s.hilo} ${h.id === hilo?.id ? s.hiloOn : ""}`} aria-current={h.id === hilo?.id ? "true" : undefined}>
                   <span className={s.meta}>
-                    {h.fijado && (
-                      <>
-                        <span className={s.fijado}>Fijado</span>·
-                      </>
-                    )}
-                    <span>{h.autor}</span>·<span>{hace(h.ultima_actividad)}</span>
-                    {h.cerrado && <>· Cerrado</>}
+                    {h.fijado && <span className={s.fijado}>Fijado ·</span>}
+                    {h.etiqueta && <span className={s.etqMini}>{h.etiqueta}</span>}
+                    <span>
+                      {h.autor} · {hace(h.ultima_actividad)}
+                      {h.cerrado ? " · Cerrado" : ""}
+                    </span>
                   </span>
                   <b>{h.titulo}</b>
                   <span className={s.meta}>
@@ -128,61 +322,54 @@ export default async function Comunidad({ searchParams }: Props) {
           </section>
 
           <section className={s.conv} aria-label="Conversación">
-            <a className={`${s.btnLinea} ${s.volver}`} href={base}>
-              Volver a # {canal.nombre}
+            <a className={`${s.btnLinea} ${s.volver}`} href={`${base}&lista=1`}>
+              Ver temas de # {canal.nombre}
             </a>
+            {q.ok === "reporte" && <p className={s.aviso}>Gracias. El equipo revisa el mensaje que reportaste.</p>}
+            {aviso && <p className={s.aviso}>{aviso}</p>}
 
-            {nuevo && (
-              <form action={crearHilo} className={s.forma} style={{ borderTop: 0, paddingTop: 0 }}>
-                <input type="hidden" name="canal" value={canal.slug} />
+            {nuevo && puedePublicar && (
+              <>
                 <div className={s.convCab}>
                   <h2>
-                    Nuevo tema en <span style={{ color: "var(--gold)" }}># {canal.nombre}</span>
+                    {canal.tipo === "foro" ? "Nueva publicación en " : "Nuevo tema en "}
+                    <span style={{ color: "var(--gold)" }}># {canal.nombre}</span>
                   </h2>
                 </div>
-                {q.e && <p className={s.aviso}>{ERRORES[q.e] ?? ERRORES.error}</p>}
-                <label htmlFor="nt">Título</label>
-                <input id="nt" name="titulo" className={s.campo} required minLength={3} maxLength={160} placeholder="Una pregunta o idea concreta" />
-                <label htmlFor="nb">Mensaje</label>
-                <textarea
-                  id="nb"
-                  name="texto"
-                  className={s.campo}
-                  rows={7}
-                  required
-                  maxLength={5000}
-                  placeholder="Explica tu análisis o tu duda. Si es sobre una operación, cuenta el contexto y tu plan, no solo la entrada."
-                />
-                <label htmlFor="ni">
-                  Captura de tu gráfico <span className={s.ayuda}>(opcional, PNG o JPG hasta 5 MB)</span>
-                </label>
-                <input id="ni" name="imagen" type="file" accept="image/png,image/jpeg,image/webp" className={s.archivo} />
-                <div className={s.fila}>
-                  <button type="submit" className={s.btnOro}>
-                    Publicar tema
-                  </button>
-                  <a className={s.btnLinea} href={base}>
-                    Cancelar
-                  </a>
-                </div>
-              </form>
+                <Composer tema />
+              </>
             )}
 
-            {!nuevo && !hilo && (
-              <p className={s.vacio}>
-                Elige un tema de la lista{puedeCrear ? " o abre uno nuevo" : ""}. {REGLAS}
-              </p>
+            {enFeed && (
+              <>
+                <div className={s.convCab}>
+                  <span># {canal.nombre}</span>
+                  <span className={s.desc}>{canal.desc}</span>
+                </div>
+                {fijados.length > 0 && (
+                  <div className={s.fijados}>
+                    <span className={s.k}>Fijados</span>
+                    {fijados.map((x) => (
+                      <Msg key={`f${x.id}`} x={x} />
+                    ))}
+                  </div>
+                )}
+                {mensajes.length === 0 ? <p className={s.vacio}>Todavía no hay mensajes en este canal.</p> : mensajes.map((x) => <Msg key={x.id} x={x} />)}
+                {puedePublicar ? <Composer tema={false} /> : <p className={s.vacio}>En este canal solo publica el equipo de TFX.</p>}
+              </>
             )}
+
+            {!nuevo && !hilo && canal.tipo === "foro" && <p className={s.vacio}>Elige una publicación de la lista.</p>}
 
             {!nuevo && hilo && (
               <>
                 <div className={s.convCab}>
-                  <span># {canal.nombre}</span>
+                  <span>
+                    # {canal.nombre}
+                    {hilo.etiqueta ? ` · ${hilo.etiqueta}` : ""}
+                  </span>
                   <h2>{hilo.titulo}</h2>
                 </div>
-                {q.ok === "reporte" && <p className={s.aviso}>Gracias. El equipo revisa el mensaje que reportaste.</p>}
-                {q.e && <p className={s.aviso}>{ERRORES[q.e] ?? ERRORES.error}</p>}
-
                 {equipo && (
                   <div className={s.mod}>
                     Moderar tema:
@@ -205,80 +392,13 @@ export default async function Comunidad({ searchParams }: Props) {
                     ))}
                   </div>
                 )}
-
-                {mensajes.map((x) => {
-                  const mio = x.user_id === m.user.id;
-                  const util = misUtiles.has(x.id);
-                  return (
-                    <article key={x.id} id={`m${x.id}`} className={`${s.msg} ${x.es_equipo ? s.msgEq : ""} ${x.oculto ? s.msgOculto : ""}`}>
-                      <span aria-hidden="true" className={`${s.avatar} ${x.es_equipo ? s.avatarEq : ""}`}>
-                        {iniciales(x.autor, x.es_equipo)}
-                      </span>
-                      <div className={s.msgCuerpo}>
-                        <span className={s.msgCab}>
-                          <strong>{mio && !x.es_equipo ? "Tú" : x.autor}</strong>
-                          {x.es_equipo && <em className={s.insignia}>TFX</em>}
-                          <span>
-                            {x.ruta && !x.es_equipo ? `${x.ruta} · ` : ""}
-                            {hace(x.creado)}
-                            {x.oculto ? " · Oculto para los alumnos" : ""}
-                          </span>
-                        </span>
-                        <p className={s.texto}>{x.texto}</p>
-                        {x.imagen && imagenes.get(x.imagen) && (
-                          <a href={imagenes.get(x.imagen)} target="_blank" rel="noopener noreferrer">
-                            <img className={s.img} src={imagenes.get(x.imagen)} alt={`Imagen que compartió ${x.autor}`} loading="lazy" />
-                          </a>
-                        )}
-                        <div className={s.acc}>
-                          <form action={marcarUtil}>
-                            <input type="hidden" name="mensaje" value={x.id} />
-                            <button type="submit" className={`${s.link} ${util ? s.linkOn : ""}`} disabled={mio} aria-pressed={util}>
-                              Útil · {x.utiles}
-                            </button>
-                          </form>
-                          {puedeResponder && (
-                            <a className={s.link} href="#responder">
-                              Responder
-                            </a>
-                          )}
-                          {!mio && !x.es_equipo && (
-                            <form action={reportar}>
-                              <input type="hidden" name="mensaje" value={x.id} />
-                              <button type="submit" className={s.link}>
-                                Reportar
-                              </button>
-                            </form>
-                          )}
-                          {equipo && (
-                            <form action={moderar}>
-                              <input type="hidden" name="accion" value={x.oculto ? "mostrarMensaje" : "ocultarMensaje"} />
-                              <input type="hidden" name="id" value={x.id} />
-                              <button type="submit" className={s.link}>
-                                {x.oculto ? "Volver a mostrar" : "Ocultar mensaje"}
-                              </button>
-                            </form>
-                          )}
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-
+                {mensajes.map((x) => (
+                  <Msg key={x.id} x={x} />
+                ))}
                 {puedeResponder ? (
-                  <form action={responder} className={s.forma} id="responder">
-                    <input type="hidden" name="hilo" value={hilo.id} />
-                    <label htmlFor="cr">Tu respuesta</label>
-                    <textarea id="cr" name="texto" className={s.campo} rows={4} required maxLength={5000} placeholder="Escribe tu respuesta. Puedes adjuntar una captura de tu gráfico." />
-                    <div className={s.fila}>
-                      <button type="submit" className={s.btnOro}>
-                        Publicar respuesta
-                      </button>
-                      <input name="imagen" type="file" accept="image/png,image/jpeg,image/webp" className={s.archivo} aria-label="Adjuntar captura" />
-                    </div>
-                  </form>
+                  <Composer tema={false} />
                 ) : (
-                  <p className={s.vacio}>{canal.soloEquipo ? "En los anuncios solo responde el equipo." : "Este tema está cerrado a nuevas respuestas."}</p>
+                  <p className={s.vacio}>{canal.publica === "equipo" ? "Aquí solo responde el equipo de TFX." : "Este tema está cerrado a nuevas respuestas."}</p>
                 )}
               </>
             )}

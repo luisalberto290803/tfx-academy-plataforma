@@ -1,7 +1,7 @@
-.tablero { display: grid; grid-template-columns: 210px minmax(260px, 320px) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); min-height: 70vh; overflow: hidden; }
+.tablero { display: grid; grid-template-columns: 236px minmax(250px, 310px) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); min-height: 70vh; overflow: hidden; }
 .canales { border-right: 1px solid var(--line); padding: 18px 10px; display: flex; flex-direction: column; gap: 4px; }
 .k { font-size: 13px; font-weight: 700; color: var(--muted); padding: 0 10px 8px; }
-.canal { padding: 10px; border-radius: 10px; font: 600 15px var(--font-schibsted), Arial, sans-serif; color: var(--text-2) !important; text-decoration: none; overflow-wrap: anywhere; }
+.canal { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; font: 600 15px var(--font-schibsted), Arial, sans-serif; color: var(--text-2) !important; text-decoration: none; overflow-wrap: anywhere; }
 .canal:hover { background: var(--surface-2); color: var(--ink) !important; }
 .canalOn, .canalOn:hover { background: var(--gold); color: var(--on-gold) !important; }
 .reglas { margin-top: auto; border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 13px; line-height: 1.55; color: var(--muted); }
@@ -48,10 +48,25 @@
 .mod { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 13px; color: var(--muted); align-items: center; }
 .ayuda { font-size: 13px; color: var(--muted); }
 .volver { display: none; }
+.grupo { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
+.canalNuevo { color: var(--ink) !important; font-weight: 700; }
+.cuenta { font-style: normal; font-size: 12px; font-weight: 700; min-width: 20px; text-align: center; padding: 1px 6px; border-radius: 999px; background: var(--line-strong); color: var(--ink); }
+.cuentaAviso { background: var(--gold); color: var(--on-gold); }
+.msgAviso { border-color: var(--gold); }
+.pdf { display: inline-flex; gap: 10px; align-items: center; align-self: flex-start; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; text-decoration: none; color: var(--ink) !important; font-size: 14px; overflow-wrap: anywhere; }
+.pdf b { font-size: 12px; color: var(--on-gold); background: var(--gold); padding: 2px 6px; border-radius: 4px; }
+.yt { position: relative; aspect-ratio: 16 / 9; max-width: 560px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.fijados { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 1px dashed var(--line-strong); }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; }
+.etq { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text-2) !important; font-size: 13px; font-weight: 600; text-decoration: none; }
+.etqOn { background: var(--ink); border-color: var(--ink); color: var(--bg) !important; }
+.etqMini { font-size: 12px; font-weight: 700; color: var(--gold); border: 1px solid var(--gold-mid); border-radius: 4px; padding: 0 5px; }
 @media (max-width: 1100px) {
   .tablero { grid-template-columns: 1fr; min-height: 0; }
   .canales { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px; }
   .canales .k, .reglas { display: none; }
+  .grupo { flex-direction: row; margin: 0; }
   .canal { white-space: nowrap; }
   .hilos { border-right: 0; }
   .conAbierto .hilos { display: none; }

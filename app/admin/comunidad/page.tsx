@@ -12,14 +12,14 @@ export default async function AdminComunidad() {
   const [{ data: reps, error }, { count: temas }, { count: mensajes }] = await Promise.all([
     db
       .from("reportes")
-      .select("id, creado, motivo, mensaje_id, mensajes(id, autor, texto, oculto, hilo_id, hilos(canal, titulo))")
+      .select("id, creado, motivo, mensaje_id, mensajes(id, autor, texto, oculto, hilo_id, canal, hilos(titulo))")
       .eq("revisado", false)
       .order("creado", { ascending: false })
       .limit(100),
     db.from("hilos").select("id", { count: "exact", head: true }),
     db.from("mensajes").select("id", { count: "exact", head: true }).gte("creado", new Date(Date.now() - 7 * 86400 * 1000).toISOString()),
   ]);
-  type Rep = { id: number; creado: string; motivo: string | null; mensaje_id: number; mensajes: { id: number; autor: string; texto: string; oculto: boolean; hilo_id: number; hilos: { canal: string; titulo: string } | null } | null };
+  type Rep = { id: number; creado: string; motivo: string | null; mensaje_id: number; mensajes: { id: number; autor: string; texto: string; oculto: boolean; hilo_id: number | null; canal: string; hilos: { titulo: string } | null } | null };
   // Un mensaje puede tener varios reportes: se agrupan.
   const porMensaje = new Map<number, { rep: Rep; veces: number }>();
   ((reps ?? []) as unknown as Rep[]).forEach((r) => {
@@ -63,7 +63,7 @@ export default async function AdminComunidad() {
               return (
                 <div key={rep.mensaje_id} className={s.caja2}>
                   <span style={{ fontSize: 14, color: "var(--muted)" }}>
-                    {veces} {veces === 1 ? "reporte" : "reportes"} · último {hace(rep.creado)} · {msg?.hilos ? `# ${msg.hilos.canal}, ${msg.hilos.titulo}` : ""}
+                    {veces} {veces === 1 ? "reporte" : "reportes"} · último {hace(rep.creado)} · {msg ? `# ${msg.canal}${msg.hilos ? `, ${msg.hilos.titulo}` : ""}` : ""}
                   </span>
                   <b style={{ whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{msg?.texto ?? "Mensaje borrado"}</b>
                   <span style={{ fontSize: 14, color: "var(--muted)" }}>Escribió {msg?.autor}</span>
@@ -86,8 +86,8 @@ export default async function AdminComunidad() {
                         Está bien, dejarlo
                       </button>
                     </form>
-                    {msg?.hilos && (
-                      <a className={s.btnMini} href={`/comunidad?c=${msg.hilos.canal}&h=${msg.hilo_id}#m${msg.id}`}>
+                    {msg && (
+                      <a className={s.btnMini} href={`/comunidad?c=${msg.canal}${msg.hilo_id ? `&h=${msg.hilo_id}` : ""}#m${msg.id}`}>
                         Ver en la conversación
                       </a>
                     )}

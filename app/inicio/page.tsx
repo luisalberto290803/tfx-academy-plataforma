@@ -9,7 +9,7 @@ import { fechaCorta, ultimaIdea } from "@/lib/publicaciones";
 import { PROGRAMA, pct, temario } from "@/lib/academia";
 import { reloj } from "@/lib/stream";
 import { sesionesVivo } from "@/lib/vivo";
-import { hace } from "@/lib/comunidad";
+import { canalDe, hace } from "@/lib/comunidad";
 import s from "./inicio.module.css";
 
 export const metadata: Metadata = { title: "Inicio · TFX Academy" };
@@ -134,7 +134,7 @@ export default async function Inicio() {
         {temas && temas.length > 0 ? (
           temas.map((t) => (
             <a key={t.id} className={s.vacio} href={`/comunidad?c=${t.canal}&h=${t.id}`} style={{ textDecoration: "none", borderStyle: "solid", display: "block" }}>
-              <b>{t.titulo}</b># {t.canal} · {t.autor} · {t.respuestas} {t.respuestas === 1 ? "respuesta" : "respuestas"} · {hace(t.ultima_actividad)}
+              <b>{t.titulo}</b># {canalDe(t.canal).nombre} · {t.autor} · {t.respuestas} {t.respuestas === 1 ? "respuesta" : "respuestas"} · {hace(t.ultima_actividad)}
             </a>
           ))
         ) : (
