@@ -6,6 +6,8 @@ import { fechaHoraCdmx, proximoDato } from "@/lib/datos-terminal";
 import type { Onboarding } from "@/lib/rutas";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { fechaCorta, ultimaIdea } from "@/lib/publicaciones";
+import { PROGRAMA, pct, temario } from "@/lib/academia";
+import { reloj } from "@/lib/stream";
 import s from "./inicio.module.css";
 
 export const metadata: Metadata = { title: "Inicio · TFX Academy" };
@@ -20,7 +22,10 @@ export default async function Inicio() {
   // La primera vez, la bienvenida arma su ruta. Si la omitió, no se vuelve a insistir.
   const ob = m.user.user_metadata?.onboarding as Onboarding | undefined;
   if (!ob?.completado && !ob?.omitido) redirect("/bienvenida");
-  const [dato, idea] = await Promise.all([proximoDato(), ultimaIdea(await supabaseServidor())]);
+  const supabase = await supabaseServidor();
+  const [dato, idea, curso] = await Promise.all([proximoDato(), ultimaIdea(supabase), temario(supabase)]);
+  const sig = curso.siguiente;
+  const enSig = sig ? curso.avance.get(sig.id) : undefined;
   const nombre = m.nombre.split(" ")[0];
 
   return (
@@ -75,10 +80,25 @@ export default async function Inicio() {
           <h2>Sigue donde te quedaste</h2>
           <a href="/academia">Ver academia</a>
         </div>
-        <div className={s.vacio}>
-          <b>Tus cursos aparecen aquí</b>
-          Estamos pasando los cursos a la plataforma. Cuando abras tu primera lección, aquí verás en qué clase te quedaste y cuánto llevas.
-        </div>
+        {curso.lecciones.length === 0 ? (
+          <div className={s.vacio}>
+            <b>Las clases están por llegar</b>
+            Estamos subiendo el {PROGRAMA.nombre}. Cuando abras tu primera lección, aquí verás en qué clase te quedaste y cuánto llevas.
+          </div>
+        ) : sig ? (
+          <a className={s.vacio} href={`/academia/${sig.orden}`} style={{ textDecoration: "none", borderStyle: "solid", display: "block" }}>
+            <b>
+              {sig.codigo} · {sig.titulo}
+            </b>
+            {PROGRAMA.nombre} · {curso.vistas} de {curso.lecciones.length} lecciones vistas ({pct(curso.vistas, curso.lecciones.length)}%)
+            {enSig && enSig.segundos > 30 ? ` · Te quedaste en ${reloj(enSig.segundos)}` : curso.vistas === 0 ? " · Empieza por aquí" : ""}
+          </a>
+        ) : (
+          <div className={s.vacio}>
+            <b>Terminaste el {PROGRAMA.nombre}</b>
+            Viste las {curso.lecciones.length} lecciones. Puedes repasar cualquiera desde la academia.
+          </div>
+        )}
       </section>
 
       <section className={s.bloque}>

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const LUGARES: Record<string, { seccion: Seccion; ceja: string; titulo: string; que: string; ruta: string }> = {
   terminal: { seccion: "Terminal", ceja: "Terminal", titulo: "Hoy", que: "la terminal", ruta: "/terminal" },
-  academia: { seccion: "Academia", ceja: "Academia", titulo: "Tus cursos", que: "la academia", ruta: "/academia" },
+  academia: { seccion: "Academia", ceja: "Academia", titulo: "El programa profesional", que: "la academia", ruta: "/academia" },
   ideas: { seccion: "Ideas y reportes", ceja: "Ideas y reportes", titulo: "Biblioteca", que: "las ideas", ruta: "/ideas" },
   comunidad: { seccion: "Comunidad", ceja: "Comunidad", titulo: "Canales", que: "la comunidad", ruta: "/comunidad" },
   inicio: { seccion: "Inicio", ceja: "Inicio", titulo: "Tu sala", que: "tu sala", ruta: "/inicio" },

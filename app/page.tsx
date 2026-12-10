@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 const PILARES = [
   ["01", "Terminal macro", "Régimen de la economía, próximos datos con escenarios, posicionamiento de los fondos, carry, volatilidad y estacionalidad, actualizados solos cada día."],
-  ["02", "Academia", "Básicos del Trading, Fundación Técnica, Principios Macro, Psicotrading Acelerado, Trading Macroeconómico y las repeticiones de live trading."],
+  ["02", "Academia", "El Programa profesional: 30 clases con indicadores macro, FRED, volatilidad, sentimiento, COT, análisis técnico y operativa profesional."],
   ["03", "Ideas de trading", "Reportes diarios y semanales con las ideas que estamos viendo y el porqué detrás de cada una."],
   ["04", "Comunidad", "Un espacio para preguntar, compartir operaciones y seguir el mercado con otros traders de la sala."],
 ];
@@ -132,7 +132,7 @@ export default async function Landing() {
             Tres meses sobre tu <span style={{ color: "var(--gold)" }}>operativa</span>
           </h2>
           <p>
-            Para quien quiere ir más rápido que con los cursos. Sesiones individuales, revisión de tus operaciones y un plan para presentar pruebas de fondeo. Incluye la sala durante todo el programa.
+            Para quien quiere ir más rápido que con las clases grabadas. Sesiones individuales, revisión de tus operaciones y un plan para presentar pruebas de fondeo. Incluye la sala durante todo el programa.
           </p>
         </div>
         <div className={s.mentoriaCaja}>
