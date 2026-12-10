@@ -1,0 +1,69 @@
+name: Stream · llave de firma y protección de videos
+
+# Se corre a mano desde Actions. Necesita el secreto CLOUDFLARE_STREAM_TOKEN (token de Cloudflare con
+# permiso Stream: Edit). La llave privada nunca se imprime: va directo de la API a los secretos del Worker.
+#   llave     crea una llave de firma nueva y la guarda en STREAM_KEY_ID y STREAM_JWK (principal y vista previa)
+#   proteger  marca todos los videos para que solo se vean con URL firmada
+on:
+  workflow_dispatch:
+    inputs:
+      paso:
+        description: "Qué hacer"
+        type: choice
+        options: [llave, proteger]
+        default: llave
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      STREAM_TOKEN: ${{ secrets.CLOUDFLARE_STREAM_TOKEN }}
+    steps:
+      - name: Revisar el token
+        run: |
+          test -n "$STREAM_TOKEN" || { echo "Falta el secreto CLOUDFLARE_STREAM_TOKEN"; exit 1; }
+          curl -fsS -H "Authorization: Bearer $STREAM_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CUENTA/stream?per_page=1" >/dev/null
+
+      - uses: actions/checkout@v4
+        if: inputs.paso == 'llave'
+      - uses: actions/setup-node@v4
+        if: inputs.paso == 'llave'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: inputs.paso == 'llave'
+
+      - name: Crear la llave y guardarla en el Worker
+        if: inputs.paso == 'llave'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          resp=$(curl -fsS -X POST -H "Authorization: Bearer $STREAM_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CUENTA/stream/keys")
+          kid=$(echo "$resp" | jq -r '.result.id')
+          jwk=$(echo "$resp" | jq -r '.result.jwk')
+          echo "::add-mask::$jwk"
+          test -n "$kid" && test "$kid" != null && test -n "$jwk" && test "$jwk" != null
+          for envname in "" "prueba"; do
+            extra=""; [ -n "$envname" ] && extra="--env $envname"
+            printf '%s' "$kid" | npx wrangler secret put STREAM_KEY_ID $extra
+            printf '%s' "$jwk" | npx wrangler secret put STREAM_JWK $extra
+          done
+          echo "Llave $kid guardada en los dos Workers."
+
+      - name: Pedir URL firmada en todos los videos
+        if: inputs.paso == 'proteger'
+        run: |
+          set -euo pipefail
+          uids=$(curl -fsS -H "Authorization: Bearer $STREAM_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CUENTA/stream?per_page=1000" | jq -r '.result[].uid')
+          n=0
+          for uid in $uids; do
+            curl -fsS -X POST -H "Authorization: Bearer $STREAM_TOKEN" -H "Content-Type: application/json" \
+              -d '{"requireSignedURLs":true}' "https://api.cloudflare.com/client/v4/accounts/$CUENTA/stream/$uid" >/dev/null
+            n=$((n+1))
+          done
+          echo "$n videos protegidos."
