@@ -1,0 +1,47 @@
+"use client";
+
+import { useRef, useState } from "react";
+import s from "./archivo.module.css";
+
+type Props = { name: string; accept: string; texto?: string; ayuda?: string; id?: string };
+
+// Botón propio para elegir archivo: el input nativo ("Choose File") va escondido detrás de un botón en español.
+export default function Archivo({ name, accept, texto = "Agregar archivo", ayuda, id }: Props) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [nombre, setNombre] = useState("");
+
+  const quitar = () => {
+    if (ref.current) ref.current.value = "";
+    setNombre("");
+  };
+
+  return (
+    <span className={s.caja}>
+      <label className={s.boton}>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 11.5 12.5 20a5 5 0 0 1-7-7L14 4.5a3.3 3.3 0 0 1 4.7 4.7L10.2 17.7a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {nombre ? "Cambiar archivo" : texto}
+        <input
+          ref={ref}
+          id={id}
+          name={name}
+          type="file"
+          accept={accept}
+          className={s.oculto}
+          onChange={(e) => setNombre(e.target.files?.[0]?.name ?? "")}
+        />
+      </label>
+      {nombre ? (
+        <span className={s.elegido}>
+          <span title={nombre}>{nombre}</span>
+          <button type="button" className={s.quitar} onClick={quitar} aria-label={`Quitar ${nombre}`}>
+            Quitar
+          </button>
+        </span>
+      ) : (
+        ayuda && <span className={s.ayuda}>{ayuda}</span>
+      )}
+    </span>
+  );
+}

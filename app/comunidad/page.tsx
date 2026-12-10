@@ -7,6 +7,7 @@ import { CANALES, CATEGORIAS, REGLAS, canalDe, hace, iniciales, nombreReal, type
 import { darBienvenida } from "@/lib/comunidad-servidor";
 import { marcarUtil, moderar, publicar, reportar } from "./acciones";
 import Texto from "./Texto";
+import Archivo from "@/components/Archivo";
 import s from "./comunidad.module.css";
 
 export const metadata: Metadata = { title: "Comunidad · TFX Academy" };
@@ -153,7 +154,7 @@ export default async function Comunidad({ searchParams }: Props) {
           <button type="submit" className={s.btnOro}>
             {tema ? "Publicar tema" : "Enviar"}
           </button>
-          <input name="adjunto" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" className={s.archivo} aria-label="Adjuntar imagen o PDF" />
+          <Archivo name="adjunto" accept="image/png,image/jpeg,image/webp,application/pdf" texto="Agregar imagen o PDF" />
           {equipo && (
             <label className={s.ayuda}>
               <input type="checkbox" name="aviso" value="si" /> Aviso para todos
