@@ -8,6 +8,7 @@ import { supabaseServidor } from "@/lib/supabase/server";
 import { fechaCorta, ultimaIdea } from "@/lib/publicaciones";
 import { PROGRAMA, pct, temario } from "@/lib/academia";
 import { reloj } from "@/lib/stream";
+import { sesionesVivo } from "@/lib/vivo";
 import s from "./inicio.module.css";
 
 export const metadata: Metadata = { title: "Inicio · TFX Academy" };
@@ -23,7 +24,7 @@ export default async function Inicio() {
   const ob = m.user.user_metadata?.onboarding as Onboarding | undefined;
   if (!ob?.completado && !ob?.omitido) redirect("/bienvenida");
   const supabase = await supabaseServidor();
-  const [dato, idea, curso] = await Promise.all([proximoDato(), ultimaIdea(supabase), temario(supabase)]);
+  const [dato, idea, curso, sesiones] = await Promise.all([proximoDato(), ultimaIdea(supabase), temario(supabase), sesionesVivo(supabase)]);
   const sig = curso.siguiente;
   const enSig = sig ? curso.avance.get(sig.id) : undefined;
   const nombre = m.nombre.split(" ")[0];
@@ -37,6 +38,23 @@ export default async function Inicio() {
       titulo={nombre ? <>Hola, <span style={{ color: "var(--gold)" }}>{nombre}</span></> : <>Hola, <span style={{ color: "var(--gold)" }}>de nuevo</span></>}
       acciones={<a className="btn" href="/terminal" style={{ padding: "13px 22px", fontSize: 15 }}>Abrir la terminal</a>}
     >
+      {sesiones.vivo ? (
+        <section className={s.vivo} aria-label="Sesión en vivo">
+          <div>
+            <span className={s.k}>Estamos en vivo</span>
+            <b>{sesiones.vivo.titulo}</b>
+            <span>Empezó {fechaHoraCdmx(sesiones.vivo.inicia)}. Entra con tu cuenta de la sala.</span>
+          </div>
+          <a href={`/en-vivo/${sesiones.vivo.id}`}>Entrar a la sesión</a>
+        </section>
+      ) : sesiones.proxima ? (
+        <section className={s.proxima} aria-label="Próxima sesión en vivo">
+          <span>
+            Próxima sesión en vivo: <b>{sesiones.proxima.titulo}</b> · {fechaHoraCdmx(sesiones.proxima.inicia)}
+          </span>
+        </section>
+      ) : null}
+
       <div className={s.fila}>
         <section className={s.idea}>
           <span className={s.k}>Idea de la semana{idea ? ` · ${fechaCorta(idea.publicado_en)}` : ""}</span>
