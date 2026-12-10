@@ -9,6 +9,7 @@ import { fechaCorta, ultimaIdea } from "@/lib/publicaciones";
 import { PROGRAMA, pct, temario } from "@/lib/academia";
 import { reloj } from "@/lib/stream";
 import { sesionesVivo } from "@/lib/vivo";
+import { hace } from "@/lib/comunidad";
 import s from "./inicio.module.css";
 
 export const metadata: Metadata = { title: "Inicio · TFX Academy" };
@@ -24,7 +25,13 @@ export default async function Inicio() {
   const ob = m.user.user_metadata?.onboarding as Onboarding | undefined;
   if (!ob?.completado && !ob?.omitido) redirect("/bienvenida");
   const supabase = await supabaseServidor();
-  const [dato, idea, curso, sesiones] = await Promise.all([proximoDato(), ultimaIdea(supabase), temario(supabase), sesionesVivo(supabase)]);
+  const [dato, idea, curso, sesiones, { data: temas }] = await Promise.all([
+    proximoDato(),
+    ultimaIdea(supabase),
+    temario(supabase),
+    sesionesVivo(supabase),
+    supabase.from("hilos").select("id, canal, titulo, autor, respuestas, ultima_actividad").order("ultima_actividad", { ascending: false }).limit(3),
+  ]);
   const sig = curso.siguiente;
   const enSig = sig ? curso.avance.get(sig.id) : undefined;
   const nombre = m.nombre.split(" ")[0];
@@ -124,10 +131,18 @@ export default async function Inicio() {
           <h2>En la comunidad</h2>
           <a href="/comunidad">Ir a la comunidad</a>
         </div>
-        <div className={s.vacio}>
-          <b>La comunidad abre aquí más adelante</b>
-          Mientras tanto, la conversación de la sala sigue en Discord.
-        </div>
+        {temas && temas.length > 0 ? (
+          temas.map((t) => (
+            <a key={t.id} className={s.vacio} href={`/comunidad?c=${t.canal}&h=${t.id}`} style={{ textDecoration: "none", borderStyle: "solid", display: "block" }}>
+              <b>{t.titulo}</b># {t.canal} · {t.autor} · {t.respuestas} {t.respuestas === 1 ? "respuesta" : "respuestas"} · {hace(t.ultima_actividad)}
+            </a>
+          ))
+        ) : (
+          <div className={s.vacio}>
+            <b>Todavía no hay temas</b>
+            Abre el primero en la comunidad: comparte tu análisis o pregunta lo que no te quede claro.
+          </div>
+        )}
       </section>
     </Marco>
   );

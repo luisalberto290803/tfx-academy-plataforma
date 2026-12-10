@@ -60,3 +60,12 @@ export async function preguntar(leccionId: number, texto: string): Promise<{ ok:
   if (error || !data) return { ok: false, error: "No se pudo enviar. Intenta de nuevo." };
   return { ok: true, pregunta: { ...data, mia: true } };
 }
+
+export async function calificar(nota: number, comentario: string): Promise<boolean> {
+  const { supabase, user } = await sesion();
+  if (!user || !Number.isInteger(nota) || nota < 1 || nota > 5) return false;
+  const { error } = await supabase
+    .from("calificaciones")
+    .upsert({ user_id: user.id, nota, comentario: String(comentario).trim().slice(0, 2000) || null, actualizado: new Date().toISOString() }, { onConflict: "user_id" });
+  return !error;
+}

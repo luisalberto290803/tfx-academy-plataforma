@@ -56,8 +56,8 @@ export default async function Academia() {
             {empezado ? "Continuar" : "Empezar el programa"}
           </a>
         ) : (
-          <a className={s.btnLinea} href={`/academia/1`}>
-            Repasar desde el inicio
+          <a className={s.btnOro} href="/academia/fin">
+            Ver tu constancia
           </a>
         )}
       </section>

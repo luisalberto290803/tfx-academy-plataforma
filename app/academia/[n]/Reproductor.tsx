@@ -217,8 +217,8 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
               Siguiente lección
             </a>
           ) : (
-            <a className={s.btnLinea} href="/academia">
-              Volver al temario
+            <a className={s.btnLinea} href="/academia/fin">
+              Terminar el programa
             </a>
           )}
         </div>
