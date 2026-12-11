@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { secreto } from "@/lib/entorno";
-import { CANALES } from "@/lib/comunidad";
+import { canales } from "@/lib/canales";
 import { subirAdjuntos } from "@/lib/comunidad-servidor";
 import { enSegundoPlano } from "@/lib/correo";
 import { avisarComunidad } from "@/lib/correos/avisos";
@@ -35,8 +35,9 @@ export async function POST(req: NextRequest) {
     campos = { canal: j.canal ?? null, texto: j.texto ?? null, titulo: j.titulo ?? null, etiqueta: j.etiqueta ?? null, aviso: j.aviso ?? null };
   }
 
-  const canal = CANALES.find((c) => c.slug === String(campos.canal ?? ""));
-  if (!canal) return NextResponse.json({ ok: false, error: "canal no existe", canales: CANALES.map((c) => c.slug) }, { status: 400 });
+  const { lista } = await canales();
+  const canal = lista.find((c) => c.slug === String(campos.canal ?? ""));
+  if (!canal) return NextResponse.json({ ok: false, error: "canal no existe", canales: lista.map((c) => c.slug) }, { status: 400 });
   const texto = String(campos.texto ?? "").trim().slice(0, 5000);
   const titulo = String(campos.titulo ?? "").trim().slice(0, 160);
   const adj = await subirAdjuntos("reportes", archivos);

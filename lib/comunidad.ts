@@ -1,5 +1,6 @@
-// Canales de la comunidad: los mismos del Discord de TFX, con sus categorías y quién publica.
-// Ver el vault: "03 Mejora/(C) Investigación Discord TFX.md".
+// Canales de la comunidad. Viven en la tabla public.canales (migración 015) y el equipo los maneja en
+// Administración → Canales. La lista de abajo es la original del Discord y solo se usa de respaldo si la tabla no existe.
+// Para leerlos en el servidor: canales() de lib/canales.ts.
 //   tipo "chat": conversación general del canal y, aparte, temas (hilos) dentro del canal.
 //   tipo "foro": solo temas, con etiquetas para filtrar.
 //   publica "equipo": solo el equipo (y el bot de reportes); "todos": cualquier miembro con nombre real.
@@ -14,9 +15,7 @@ export type Canal = {
   etiquetas?: string[];
 };
 
-export const CATEGORIAS = ["Lee esto", "Comunidad", "TFX Terminal"] as const;
-
-export const CANALES: Canal[] = [
+export const CANALES_BASE: Canal[] = [
   { slug: "reglas-del-servidor", nombre: "reglas", desc: "Las reglas para participar en la comunidad. Léelas antes de escribir.", categoria: "Lee esto", tipo: "chat", publica: "equipo" },
 
   { slug: "nuevos-usuarios", nombre: "nuevos-usuarios", desc: "Conoce a los nuevos integrantes de la sala.", categoria: "Comunidad", tipo: "chat", publica: "equipo" },
@@ -52,7 +51,22 @@ export const CANALES: Canal[] = [
   { slug: "weekly-recap", nombre: "weekly-recap", desc: "Weekly Recap.", categoria: "TFX Terminal", tipo: "chat", publica: "equipo" },
 ];
 
-export const canalDe = (slug?: string) => CANALES.find((c) => c.slug === slug) ?? CANALES.find((c) => c.slug === "chat-miembros")!;
+// Categorías en el orden en que aparecen sus canales.
+export const categoriasDe = (lista: Canal[]) => [...new Set(lista.map((c) => c.categoria))];
+
+// El canal pedido; si no existe, el primero donde publican todos (o el primero de la lista).
+export const canalEn = (lista: Canal[], slug?: string | null): Canal => lista.find((c) => c.slug === slug) ?? lista.find((c) => c.publica === "todos") ?? lista[0];
+
+// Dirección del canal a partir de su nombre: minúsculas, sin acentos, con guiones.
+export const slugDe = (nombre: string) =>
+  nombre
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/^#+/, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
 
 export const REGLAS = "Se comparte análisis, no señales para copiar. Nada de promesas de rentabilidad ni de vender cursos o cuentas. Trata a todos con respeto.";
 

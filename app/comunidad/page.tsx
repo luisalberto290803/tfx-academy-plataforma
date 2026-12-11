@@ -3,7 +3,8 @@ import Marco from "@/components/sala/Marco";
 import { miembro } from "@/lib/miembro";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { CANALES, CATEGORIAS, REGLAS, canalDe, hace, iniciales, nombreReal, type Canal } from "@/lib/comunidad";
+import { REGLAS, canalEn, hace, iniciales, nombreReal, type Canal } from "@/lib/comunidad";
+import { canales } from "@/lib/canales";
 import { darBienvenida } from "@/lib/comunidad-servidor";
 import { marcarUtil, moderar, publicar, reportar } from "./acciones";
 import Texto from "./Texto";
@@ -50,7 +51,8 @@ const CAMPOS_HILO = "id, titulo, autor, es_equipo, fijado, cerrado, respuestas, 
 export default async function Comunidad({ searchParams }: Props) {
   const m = await miembro("/comunidad", "comunidad");
   const q = await searchParams;
-  const canal: Canal = canalDe(q.c);
+  const { lista: CANALES, categorias: CATEGORIAS } = await canales();
+  const canal: Canal = canalEn(CANALES, q.c);
   const equipo = !!m.rol;
   const supabase = await supabaseServidor();
   const admin = supabaseAdmin();

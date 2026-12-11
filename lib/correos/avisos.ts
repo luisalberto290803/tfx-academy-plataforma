@@ -1,7 +1,8 @@
 import { supabaseAdmin } from "../supabase/admin";
 import { destinatarios, enviar, urlBase } from "../correo";
 import { CAMPOS, type Publicacion } from "../publicaciones";
-import { canalDe } from "../comunidad";
+import { canalEn } from "../comunidad";
+import { canales } from "../canales";
 import { correoAvisoComunidad, correoEnVivo, correoPublicacion, correoSemanal } from "./plantillas";
 
 // Cada aviso se manda una sola vez (la clave queda en correos_enviados) y solo a quien no lo apagó en Mi cuenta.
@@ -22,7 +23,7 @@ export async function avisarEnVivo(id: number) {
 export async function avisarComunidad(mensajeId: number) {
   const { data: m } = await supabaseAdmin().from("mensajes").select("id, canal, hilo_id, texto, aviso, oculto").eq("id", mensajeId).maybeSingle();
   if (!m?.aviso || m.oculto) return;
-  const c = canalDe(m.canal);
+  const c = canalEn((await canales()).lista, m.canal);
   return enviar(
     await destinatarios("comunidad"),
     correoAvisoComunidad({ id: m.id, canal: m.canal, nombreCanal: c.nombre, texto: m.texto, hilo: m.hilo_id }, await urlBase()),

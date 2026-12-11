@@ -10,7 +10,8 @@ import { PROGRAMA, pct, temario } from "@/lib/academia";
 import { reloj } from "@/lib/stream";
 import { sesionesVivo } from "@/lib/vivo";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { canalDe, hace } from "@/lib/comunidad";
+import { hace } from "@/lib/comunidad";
+import { canales } from "@/lib/canales";
 import s from "./inicio.module.css";
 
 export const metadata: Metadata = { title: "Inicio · TFX Academy" };
@@ -26,6 +27,7 @@ export default async function Inicio() {
   const ob = m.user.user_metadata?.onboarding as Onboarding | undefined;
   if (!ob?.completado && !ob?.omitido) redirect("/bienvenida");
   const supabase = await supabaseServidor();
+  const nombreCanal = new Map((await canales()).lista.map((c) => [c.slug, c.nombre]));
   const [dato, idea, curso, sesiones, { data: temas }] = await Promise.all([
     proximoDato(),
     ultimaIdea(supabase),
@@ -147,7 +149,7 @@ export default async function Inicio() {
         {temas && temas.length > 0 ? (
           temas.map((t) => (
             <a key={t.id} className={s.vacio} href={`/comunidad?c=${t.canal}&h=${t.id}`} style={{ textDecoration: "none", borderStyle: "solid", display: "block" }}>
-              <b>{t.titulo}</b># {canalDe(t.canal).nombre} · {t.autor} · {t.respuestas} {t.respuestas === 1 ? "respuesta" : "respuestas"} · {hace(t.ultima_actividad)}
+              <b>{t.titulo}</b># {nombreCanal.get(t.canal) ?? t.canal} · {t.autor} · {t.respuestas} {t.respuestas === 1 ? "respuesta" : "respuestas"} · {hace(t.ultima_actividad)}
             </a>
           ))
         ) : (

@@ -7,7 +7,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { estadoDeSala } from "@/lib/sala";
 import { rolDe } from "@/lib/roles";
 import { autorCorto } from "@/lib/academia";
-import { CANALES, nombreReal } from "@/lib/comunidad";
+import { nombreReal } from "@/lib/comunidad";
+import { canales } from "@/lib/canales";
 import { subirAdjuntos } from "@/lib/comunidad-servidor";
 import { enSegundoPlano } from "@/lib/correo";
 import { avisarComunidad } from "@/lib/correos/avisos";
@@ -46,7 +47,7 @@ const volver = (canal: string, hilo?: number | null, extra = "") => `/comunidad?
 // Un solo formulario para todo: mensaje en el canal, respuesta en un tema o tema nuevo (si trae título).
 export async function publicar(datos: FormData) {
   const q = await quien();
-  const canal = CANALES.find((c) => c.slug === String(datos.get("canal")));
+  const canal = (await canales()).lista.find((c) => c.slug === String(datos.get("canal")));
   if (!canal) redirect("/comunidad");
   const hiloId = Number(datos.get("hilo")) || null;
   const titulo = String(datos.get("titulo") ?? "").trim().slice(0, 160);

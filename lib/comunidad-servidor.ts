@@ -58,6 +58,9 @@ export async function darBienvenida(userId: string, nombre: string, email: strin
   const db = supabaseAdmin();
   const { count } = await db.from("comunidad_visto").select("canal", { count: "exact", head: true }).eq("user_id", userId);
   if ((count ?? 0) > 0) return;
+  // Solo si el canal de bienvenida sigue existiendo.
+  const { data: existe, error: sinTabla } = await db.from("canales").select("slug").eq("slug", "nuevos-usuarios").maybeSingle();
+  if (!sinTabla && !existe) return;
   const quien = nombreReal(nombre) ? autorCorto(nombre, email) : "un nuevo miembro";
   await db.from("mensajes").insert({
     canal: "nuevos-usuarios",
