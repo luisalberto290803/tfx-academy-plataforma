@@ -44,6 +44,18 @@ async function cambiar(datos: FormData) {
   revalidatePath("/admin/en-vivo");
 }
 
+async function ponerBanner(datos: FormData) {
+  "use server";
+  await exigirEquipo();
+  const id = Number(datos.get("id"));
+  if (!id) return;
+  const banner = await subirImagen("vivo", datos.get("banner"));
+  if (banner === "error") redirect("/admin/en-vivo?error=banner");
+  if (banner) await supabaseAdmin().from("sesiones_vivo").update({ banner }).eq("id", id);
+  revalidatePath("/admin/en-vivo");
+  redirect("/admin/en-vivo?ok=banner");
+}
+
 type Props = { searchParams: Promise<{ ok?: string; error?: string }> };
 
 export default async function AdminEnVivo({ searchParams }: Props) {
@@ -51,7 +63,7 @@ export default async function AdminEnVivo({ searchParams }: Props) {
   const q = await searchParams;
   const { data, error } = await supabaseAdmin()
     .from("sesiones_vivo")
-    .select("id, titulo, enlace, inicia, en_vivo, termino, cancelada")
+    .select("id, titulo, enlace, inicia, en_vivo, termino, cancelada, banner")
     .order("inicia", { ascending: false })
     .limit(40);
   const lista = data ?? [];
@@ -81,6 +93,7 @@ export default async function AdminEnVivo({ searchParams }: Props) {
       <p className={s.sub}>Cuando marcas una sesión en vivo, los miembros ven el aviso al entrar a Inicio con un botón para unirse. El enlace solo lo reciben quienes tienen la sala activa.</p>
       {error && <p className={s.malo}>Falta correr la migración 008 en Supabase.</p>}
       {q.ok === "vivo" && <p className={s.ok}>Listo, ya aparece el aviso de en vivo en Inicio.</p>}
+      {q.ok === "banner" && <p className={s.ok}>Banner guardado. Ya se ve en Inicio cuando esa sesión sea la próxima o esté en vivo.</p>}
       {q.ok === "programada" && <p className={s.ok}>Sesión programada. Aparece en Inicio como próxima sesión.</p>}
       {q.error === "banner" && <p className={s.malo}>El banner debe ser una imagen PNG, JPG, WEBP o GIF de hasta 10 MB.</p>}
       {q.error && q.error !== "banner" && <p className={s.malo}>Revisa el título, el enlace (debe empezar con https://) y la fecha.</p>}
@@ -145,7 +158,10 @@ export default async function AdminEnVivo({ searchParams }: Props) {
             proximas.map((x) => (
               <div key={x.id} className={s.pub}>
                 <b>{x.titulo}</b>
-                <span>{fechaHoraCdmx(x.inicia)}</span>
+                <span>
+                  {fechaHoraCdmx(x.inicia)}
+                  {x.banner ? " · Con banner" : ""}
+                </span>
                 <Acciones
                   id={x.id}
                   botones={[
@@ -153,6 +169,13 @@ export default async function AdminEnVivo({ searchParams }: Props) {
                     ["cancelar", "Cancelar", false],
                   ]}
                 />
+                <form action={ponerBanner} className={s.pubAcc}>
+                  <input type="hidden" name="id" value={x.id} />
+                  <Archivo name="banner" accept="image/png,image/jpeg,image/webp,image/gif" texto={x.banner ? "Cambiar banner" : "Agregar banner"} />
+                  <button type="submit" className={s.btnMini}>
+                    Guardar
+                  </button>
+                </form>
               </div>
             ))
           )}
