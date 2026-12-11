@@ -60,7 +60,7 @@ async function guardarLeccion(datos: FormData) {
     .from("lecciones")
     .update({
       titulo,
-      resumen: String(datos.get("resumen") ?? "").trim().slice(0, 4000) || null,
+      resumen: String(datos.get("resumen") ?? "").trim().slice(0, 12000) || null,
       momentos: leerMomentos(String(datos.get("momentos") ?? "")),
       publicada: datos.get("publicada") === "si",
       actualizado: new Date().toISOString(),
@@ -176,9 +176,9 @@ export default async function AdminAcademia({ searchParams }: Props) {
                   </div>
                   <div className={s.campo}>
                     <label htmlFor="resumen">
-                      Resumen <small>Dos o tres líneas de qué se ve en la clase</small>
+                      Resumen <small>Lo que se ve en la clase. Deja una línea en blanco entre párrafos.</small>
                     </label>
-                    <textarea id="resumen" name="resumen" rows={4} defaultValue={editar.resumen ?? ""} />
+                    <textarea id="resumen" name="resumen" rows={12} defaultValue={editar.resumen ?? ""} />
                   </div>
                   <div className={s.campo}>
                     <label htmlFor="momentos">

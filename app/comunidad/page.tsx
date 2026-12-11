@@ -93,8 +93,10 @@ export default async function Comunidad({ searchParams }: Props) {
       db.from("mensajes").select(CAMPOS_MSG).eq("canal", canal.slug).is("hilo_id", null).order("creado", { ascending: false }).limit(80),
       db.from("mensajes").select(CAMPOS_MSG).eq("canal", canal.slug).eq("fijado", true).order("creado", { ascending: false }).limit(5),
     ]);
-    mensajes = ((data ?? []) as Mensaje[]).reverse();
     fijados = (fj ?? []) as Mensaje[];
+    // Los fijados se ven arriba; no se repiten en la conversación.
+    const ids = new Set(fijados.map((x) => x.id));
+    mensajes = ((data ?? []) as Mensaje[]).filter((x) => !ids.has(x.id)).reverse();
   }
 
   const todos = [...fijados, ...mensajes];
@@ -355,7 +357,7 @@ export default async function Comunidad({ searchParams }: Props) {
                     ))}
                   </div>
                 )}
-                {mensajes.length === 0 ? <p className={s.vacio}>Todavía no hay mensajes en este canal.</p> : mensajes.map((x) => <Msg key={x.id} x={x} />)}
+                {mensajes.length === 0 ? (fijados.length ? null : <p className={s.vacio}>Todavía no hay mensajes en este canal.</p>) : mensajes.map((x) => <Msg key={x.id} x={x} />)}
                 {puedePublicar ? <Composer tema={false} /> : <p className={s.vacio}>En este canal solo publica el equipo de TFX.</p>}
               </>
             )}

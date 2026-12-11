@@ -242,7 +242,16 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
         <div className={s.panel} role="tabpanel">
           {hayResumen ? (
             <>
-              {leccion.resumen && <p>{leccion.resumen}</p>}
+              {leccion.resumen &&
+                leccion.resumen
+                  .split(/\n\s*\n/)
+                  .map((par) => par.trim())
+                  .filter(Boolean)
+                  .map((par, i) => (
+                    <p key={i} className={s.parrafo}>
+                      {par}
+                    </p>
+                  ))}
               {leccion.momentos.length > 0 && (
                 <>
                   <span className={s.etiqueta}>Momentos de la clase</span>

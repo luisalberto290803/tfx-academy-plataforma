@@ -50,6 +50,7 @@
 .tabOn { color: var(--gold); border-bottom-color: var(--gold); }
 .panel { display: flex; flex-direction: column; gap: 14px; max-width: 760px; animation: up .48s cubic-bezier(.16,1,.3,1) both; }
 .panel p { margin: 0; color: var(--text-2); line-height: 1.7; font-size: 16px; }
+.parrafo { white-space: pre-line; }
 .momento { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 16px var(--font-schibsted), Arial, sans-serif; text-align: left; cursor: pointer; }
 .momento span { font-weight: 600; font-size: 15px; color: var(--gold); width: 60px; }
 .etiqueta { font-weight: 600; font-size: 17px; }
