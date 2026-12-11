@@ -5,7 +5,17 @@ import { supabaseAnonKey, supabaseListo, supabaseUrl } from "@/lib/supabase/conf
 // Rutas que solo ve quien inició sesión.
 const PRIVADAS = ["/inicio", "/admin"];
 
+// Dirección oficial. www y la dirección de workers.dev mandan aquí (menos /api, para no cortar webhooks).
+const DOMINIO = "tfxmacrotrading.com";
+const REDIRIGIR = ["www.tfxmacrotrading.com", "tfx-academy-plataforma.tfxcapitalmx.workers.dev"];
+
 export async function proxy(request: NextRequest) {
+  const host = request.headers.get("host") ?? "";
+  if (REDIRIGIR.includes(host) && !request.nextUrl.pathname.startsWith("/api/")) {
+    const destino = new URL(request.nextUrl.pathname + request.nextUrl.search, `https://${DOMINIO}`);
+    return NextResponse.redirect(destino, 308);
+  }
+
   let respuesta = NextResponse.next({ request });
   if (!supabaseListo) return respuesta;
 

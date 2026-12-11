@@ -7,7 +7,7 @@ import { miembros } from "./admin-datos";
 // Envío de correos con Resend (https://resend.com). Secretos del Worker:
 //   RESEND_API_KEY     llave de Resend. Sin ella no se envía nada (se registra en la consola y ya).
 //   CORREO_REMITENTE   por ejemplo: TFX Academy <avisos@tudominio.com> (el dominio verificado en Resend)
-//   URL_PUBLICA        opcional, por ejemplo https://sala.tudominio.com (si falta, se usa la dirección de la petición)
+//   URL_PUBLICA        opcional, por ejemplo https://tfxmacrotrading.com (si falta, se usa la dirección de la petición)
 
 export type Aviso = "ideas" | "semanal" | "vivo" | "comunidad";
 export type Correo = { asunto: string; html: string; texto: string };
@@ -22,7 +22,7 @@ export async function urlBase(): Promise<string> {
   } catch {
     // fuera de una petición
   }
-  return "https://tfx-academy-plataforma.tfxcapitalmx.workers.dev";
+  return "https://tfxmacrotrading.com";
 }
 
 // Miembros con la sala vigente que no apagaron ese aviso en Mi cuenta (por omisión, todos encendidos).

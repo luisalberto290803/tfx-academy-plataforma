@@ -16,7 +16,7 @@ jobs:
       - name: Pedir el envío a la plataforma
         env:
           CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
-          URL: ${{ vars.URL_PUBLICA || 'https://tfx-academy-plataforma.tfxcapitalmx.workers.dev' }}
+          URL: ${{ vars.URL_PUBLICA || 'https://tfxmacrotrading.com' }}
         run: |
           test -n "$CRON_TOKEN" || { echo "Falta el secreto CRON_TOKEN"; exit 1; }
           curl -fsS -X POST -H "Authorization: Bearer $CRON_TOKEN" "$URL/api/correos/semanal"

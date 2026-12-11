@@ -19,7 +19,7 @@ const ETIQUETA: Record<Fila["estado"], [string, string]> = {
   vencida: ["Vencida", s.vencida],
 };
 
-const URL_SALA = "https://tfx-academy-plataforma.tfxcapitalmx.workers.dev/acceso";
+const URL_SALA = "https://tfxmacrotrading.com/acceso";
 const aFecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" }) : "");
 
 type Params = { filtro?: string; agregados?: string; correo?: string; error?: string; actualizado?: string };
