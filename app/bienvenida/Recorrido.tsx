@@ -213,6 +213,8 @@ export default function Recorrido({ nombre, previas, avisosPrevios }: Props) {
                 [
                   ["ideas", "Correo con ideas nuevas y datos importantes"],
                   ["semanal", "Resumen semanal de la idea de la semana"],
+                  ["vivo", "Correo cuando empieza una sesión en vivo"],
+                  ["comunidad", "Correo con los avisos del equipo en la comunidad"],
                 ] as const
               ).map(([k, t]) => (
                 <button key={k} type="button" role="switch" aria-checked={Boolean(av[k])} className={s.switch} onClick={() => setAv({ ...av, [k]: !av[k] })}>

@@ -9,6 +9,8 @@ type Props = { nombre: string; correo: string; whatsapp: string; avisos: Record<
 const AVISOS = [
   ["ideas", "Correo con ideas nuevas y datos importantes"],
   ["semanal", "Resumen semanal de la idea de la semana"],
+  ["vivo", "Correo cuando empieza una sesión en vivo"],
+  ["comunidad", "Correo con los avisos del equipo en la comunidad"],
 ] as const;
 
 export default function Datos({ nombre, correo, whatsapp, avisos }: Props) {
@@ -52,7 +54,9 @@ export default function Datos({ nombre, correo, whatsapp, avisos }: Props) {
             <input id="mail" type="email" autoComplete="email" required value={f.correo} onChange={(e) => setF({ ...f, correo: e.target.value })} />
           </div>
           <div className={s.campo}>
-            <label htmlFor="wa">WhatsApp</label>
+            <label htmlFor="wa">
+              WhatsApp <small>Solo para que el equipo te pueda contactar. Los avisos llegan por correo.</small>
+            </label>
             <input id="wa" type="tel" autoComplete="tel" placeholder="+52 998 000 0000" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} />
           </div>
         </div>
