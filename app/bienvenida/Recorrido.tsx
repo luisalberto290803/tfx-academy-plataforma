@@ -21,7 +21,7 @@ const PARADAS = [
 ];
 
 const ETAPAS = ["Bienvenida", "Diagnóstico", "Tu ruta", "Terminal", "Avisos", "Listo"];
-const TAREAS = ["Abrir la terminal y leer la pantalla Hoy", "Seguir un dato en vivo en Catalizador", "Empezar el primer curso de tu ruta en cuanto abra la academia", "Leer la idea de la semana cuando se publique"];
+const TAREAS = ["Abrir la terminal y leer la pantalla Hoy", "Seguir un dato en vivo en Catalizador", "Ver la primera lección del Programa profesional", "Leer la idea de la semana cuando se publique"];
 
 type Props = { nombre: string; previas: Respuestas; avisosPrevios: Record<string, boolean> };
 

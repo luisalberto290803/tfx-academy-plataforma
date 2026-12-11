@@ -1,0 +1,10 @@
+.caja { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.boton { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: 600 15px var(--font-schibsted), Arial, sans-serif; cursor: pointer; white-space: nowrap; }
+.boton:hover { border-color: var(--gold); color: var(--gold); }
+.boton:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.oculto { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+.elegido { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); min-width: 0; }
+.elegido > span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quitar { background: none; border: 0; padding: 2px 4px; color: var(--muted); font: 600 13px var(--font-schibsted), Arial, sans-serif; cursor: pointer; text-decoration: underline; }
+.quitar:hover { color: var(--ink); }
+.ayuda { font-size: 13px; color: var(--muted); }

@@ -58,7 +58,7 @@ export default function Mentoria() {
             Tres meses trabajando <span style={{ color: "var(--gold)" }}>tu operativa</span> de cerca
           </h1>
           <p>
-            Para quien quiere ir más rápido que con los cursos. Revisamos tus operaciones, armamos tu plan y te preparamos para presentar pruebas de fondeo. La sala va incluida durante los tres meses.
+            Para quien quiere ir más rápido que con las clases grabadas. Revisamos tus operaciones, armamos tu plan y te preparamos para presentar pruebas de fondeo. La sala va incluida durante los tres meses.
           </p>
           <ol className={s.meses}>
             {MESES.map(([n, t, d]) => (

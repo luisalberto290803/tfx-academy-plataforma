@@ -6,6 +6,10 @@ import { fechaHoraCdmx, proximoDato } from "@/lib/datos-terminal";
 import type { Onboarding } from "@/lib/rutas";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { fechaCorta, ultimaIdea } from "@/lib/publicaciones";
+import { PROGRAMA, pct, temario } from "@/lib/academia";
+import { reloj } from "@/lib/stream";
+import { sesionesVivo } from "@/lib/vivo";
+import { canalDe, hace } from "@/lib/comunidad";
 import s from "./inicio.module.css";
 
 export const metadata: Metadata = { title: "Inicio · TFX Academy" };
@@ -20,7 +24,16 @@ export default async function Inicio() {
   // La primera vez, la bienvenida arma su ruta. Si la omitió, no se vuelve a insistir.
   const ob = m.user.user_metadata?.onboarding as Onboarding | undefined;
   if (!ob?.completado && !ob?.omitido) redirect("/bienvenida");
-  const [dato, idea] = await Promise.all([proximoDato(), ultimaIdea(await supabaseServidor())]);
+  const supabase = await supabaseServidor();
+  const [dato, idea, curso, sesiones, { data: temas }] = await Promise.all([
+    proximoDato(),
+    ultimaIdea(supabase),
+    temario(supabase),
+    sesionesVivo(supabase),
+    supabase.from("hilos").select("id, canal, titulo, autor, respuestas, ultima_actividad").order("ultima_actividad", { ascending: false }).limit(3),
+  ]);
+  const sig = curso.siguiente;
+  const enSig = sig ? curso.avance.get(sig.id) : undefined;
   const nombre = m.nombre.split(" ")[0];
 
   return (
@@ -32,6 +45,23 @@ export default async function Inicio() {
       titulo={nombre ? <>Hola, <span style={{ color: "var(--gold)" }}>{nombre}</span></> : <>Hola, <span style={{ color: "var(--gold)" }}>de nuevo</span></>}
       acciones={<a className="btn" href="/terminal" style={{ padding: "13px 22px", fontSize: 15 }}>Abrir la terminal</a>}
     >
+      {sesiones.vivo ? (
+        <section className={s.vivo} aria-label="Sesión en vivo">
+          <div>
+            <span className={s.k}>Estamos en vivo</span>
+            <b>{sesiones.vivo.titulo}</b>
+            <span>Empezó {fechaHoraCdmx(sesiones.vivo.inicia)}. Entra con tu cuenta de la sala.</span>
+          </div>
+          <a href={`/en-vivo/${sesiones.vivo.id}`}>Entrar a la sesión</a>
+        </section>
+      ) : sesiones.proxima ? (
+        <section className={s.proxima} aria-label="Próxima sesión en vivo">
+          <span>
+            Próxima sesión en vivo: <b>{sesiones.proxima.titulo}</b> · {fechaHoraCdmx(sesiones.proxima.inicia)}
+          </span>
+        </section>
+      ) : null}
+
       <div className={s.fila}>
         <section className={s.idea}>
           <span className={s.k}>Idea de la semana{idea ? ` · ${fechaCorta(idea.publicado_en)}` : ""}</span>
@@ -75,10 +105,25 @@ export default async function Inicio() {
           <h2>Sigue donde te quedaste</h2>
           <a href="/academia">Ver academia</a>
         </div>
-        <div className={s.vacio}>
-          <b>Tus cursos aparecen aquí</b>
-          Estamos pasando los cursos a la plataforma. Cuando abras tu primera lección, aquí verás en qué clase te quedaste y cuánto llevas.
-        </div>
+        {curso.lecciones.length === 0 ? (
+          <div className={s.vacio}>
+            <b>Las clases están por llegar</b>
+            Estamos subiendo el {PROGRAMA.nombre}. Cuando abras tu primera lección, aquí verás en qué clase te quedaste y cuánto llevas.
+          </div>
+        ) : sig ? (
+          <a className={s.vacio} href={`/academia/${sig.orden}`} style={{ textDecoration: "none", borderStyle: "solid", display: "block" }}>
+            <b>
+              {sig.codigo} · {sig.titulo}
+            </b>
+            {PROGRAMA.nombre} · {curso.vistas} de {curso.lecciones.length} lecciones vistas ({pct(curso.vistas, curso.lecciones.length)}%)
+            {enSig && enSig.segundos > 30 ? ` · Te quedaste en ${reloj(enSig.segundos)}` : curso.vistas === 0 ? " · Empieza por aquí" : ""}
+          </a>
+        ) : (
+          <div className={s.vacio}>
+            <b>Terminaste el {PROGRAMA.nombre}</b>
+            Viste las {curso.lecciones.length} lecciones. Puedes repasar cualquiera desde la academia.
+          </div>
+        )}
       </section>
 
       <section className={s.bloque}>
@@ -86,10 +131,18 @@ export default async function Inicio() {
           <h2>En la comunidad</h2>
           <a href="/comunidad">Ir a la comunidad</a>
         </div>
-        <div className={s.vacio}>
-          <b>La comunidad abre aquí más adelante</b>
-          Mientras tanto, la conversación de la sala sigue en Discord.
-        </div>
+        {temas && temas.length > 0 ? (
+          temas.map((t) => (
+            <a key={t.id} className={s.vacio} href={`/comunidad?c=${t.canal}&h=${t.id}`} style={{ textDecoration: "none", borderStyle: "solid", display: "block" }}>
+              <b>{t.titulo}</b># {canalDe(t.canal).nombre} · {t.autor} · {t.respuestas} {t.respuestas === 1 ? "respuesta" : "respuestas"} · {hace(t.ultima_actividad)}
+            </a>
+          ))
+        ) : (
+          <div className={s.vacio}>
+            <b>Todavía no hay temas</b>
+            Abre el primero en la comunidad: comparte tu análisis o pregunta lo que no te quede claro.
+          </div>
+        )}
       </section>
     </Marco>
   );

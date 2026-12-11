@@ -149,12 +149,12 @@ export default async function Cuenta() {
                 Rehacer el diagnóstico
               </a>
             </div>
-            <span className={s.nota}>Si cambias de ruta, tu avance en cada curso se conserva.</span>
+            <span className={s.nota}>Si cambias de ruta, tu avance en el programa se conserva.</span>
           </>
         ) : (
           <>
             <div className={s.plan}>
-              <span>Todavía no haces el diagnóstico. Son cuatro preguntas y te armamos la ruta de cursos.</span>
+              <span>Todavía no haces el diagnóstico. Son cuatro preguntas y te armamos tu ruta.</span>
             </div>
             <div className={s.botones}>
               <a className={s.boton} href="/bienvenida">

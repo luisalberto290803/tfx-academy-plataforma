@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Archivo from "@/components/Archivo";
 import { revalidatePath } from "next/cache";
 import { exigirEquipo } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -160,7 +161,7 @@ export default async function Publicar({ searchParams }: { searchParams: Promise
             <label htmlFor="pdf">
               PDF del reporte <small>(opcional, máximo 20 MB{actual?.pdf_path ? "; ya tiene uno, sube otro solo si lo quieres cambiar" : ""})</small>
             </label>
-            <input id="pdf" name="pdf" type="file" accept="application/pdf" className={s.archivo} />
+            <Archivo id="pdf" name="pdf" accept="application/pdf" texto="Agregar PDF" />
           </div>
           <p className={s.notaForma}>El aviso de riesgo completo se agrega solo al final de cada idea y reporte. El aviso por correo a los miembros se suma cuando conectemos el envío de correos.</p>
           <div className={s.acciones2}>
