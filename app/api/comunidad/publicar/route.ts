@@ -3,6 +3,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { secreto } from "@/lib/entorno";
 import { CANALES } from "@/lib/comunidad";
 import { subirAdjuntos } from "@/lib/comunidad-servidor";
+import { enSegundoPlano } from "@/lib/correo";
+import { avisarComunidad } from "@/lib/correos/avisos";
 
 // Webhook para las automatizaciones (el bot de reportes del Discord): publica en un canal de la comunidad.
 // Autorización: "Authorization: Bearer <COMUNIDAD_WEBHOOK_TOKEN>" (secreto del Worker, nunca en el repo).
@@ -56,5 +58,6 @@ export async function POST(req: NextRequest) {
     .select("id")
     .single();
   if (error || !m) return NextResponse.json({ ok: false, error: "no se pudo publicar" }, { status: 500 });
+  if (campos.aviso === "si") enSegundoPlano(avisarComunidad(m.id));
   return NextResponse.json({ ok: true, mensaje: m.id, hilo: hiloId });
 }

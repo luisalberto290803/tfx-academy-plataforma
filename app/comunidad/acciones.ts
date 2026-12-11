@@ -9,6 +9,8 @@ import { rolDe } from "@/lib/roles";
 import { autorCorto } from "@/lib/academia";
 import { CANALES, nombreReal } from "@/lib/comunidad";
 import { subirAdjuntos } from "@/lib/comunidad-servidor";
+import { enSegundoPlano } from "@/lib/correo";
+import { avisarComunidad } from "@/lib/correos/avisos";
 import type { Onboarding } from "@/lib/rutas";
 
 // Todas las escrituras pasan por aquí: se revisa la sesión y la sala, y el servidor pone el autor.
@@ -97,6 +99,7 @@ export async function publicar(datos: FormData) {
       .update({ respuestas: Math.max(0, (count ?? 1) - 1), ultima_actividad: new Date().toISOString() })
       .eq("id", hilo.id);
   }
+  if (aviso && m) enSegundoPlano(avisarComunidad(m.id));
   revalidatePath("/comunidad");
   redirect(volver(canal.slug, hilo?.id, m ? `#m${m.id}` : ""));
 }

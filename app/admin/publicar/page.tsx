@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { enSegundoPlano } from "@/lib/correo";
+import { avisarPublicacion } from "@/lib/correos/avisos";
 import Archivo from "@/components/Archivo";
 import { revalidatePath } from "next/cache";
 import { exigirEquipo } from "@/lib/admin";
@@ -45,14 +47,18 @@ async function guardar(datos: FormData) {
     fila.pdf_path = ruta;
   }
 
+  let guardado = id;
   if (id) {
     const { error } = await db.from("publicaciones").update(fila).eq("id", id);
     if (error) redirect(`/admin/publicar?error=guardar&editar=${id}`);
   } else {
     fila.autor = email;
-    const { error } = await db.from("publicaciones").insert(fila);
-    if (error) redirect("/admin/publicar?error=guardar");
+    const { data: nueva, error } = await db.from("publicaciones").insert(fila).select("id").single();
+    if (error || !nueva) redirect("/admin/publicar?error=guardar");
+    guardado = nueva.id;
   }
+  // Correo a los miembros solo la primera vez que se publica (editar algo publicado no vuelve a avisar).
+  if (fila.publicado_en && !previa?.publicado_en && guardado) enSegundoPlano(avisarPublicacion(guardado));
   revalidatePath("/admin/publicar");
   redirect(`/admin/publicar?listo=${datos.get("accion") === "publicar" ? "publicado" : "borrador"}`);
 }
@@ -68,6 +74,7 @@ async function cambiarVisibilidad(datos: FormData) {
     .from("publicaciones")
     .update({ publicado_en: publicar ? new Date().toISOString() : null, actualizado: new Date().toISOString() })
     .eq("id", id);
+  if (publicar) enSegundoPlano(avisarPublicacion(id));
   revalidatePath("/admin/publicar");
 }
 
@@ -163,7 +170,7 @@ export default async function Publicar({ searchParams }: { searchParams: Promise
             </label>
             <Archivo id="pdf" name="pdf" accept="application/pdf" texto="Agregar PDF" />
           </div>
-          <p className={s.notaForma}>El aviso de riesgo completo se agrega solo al final de cada idea y reporte. El aviso por correo a los miembros se suma cuando conectemos el envío de correos.</p>
+          <p className={s.notaForma}>El aviso de riesgo completo se agrega solo al final de cada idea y reporte. Al publicar se manda un correo a los miembros que tienen encendido ese aviso (solo la primera vez).</p>
           <div className={s.acciones2}>
             <button type="submit" name="accion" value="publicar" className={s.btnOro}>
               {actual?.publicado_en ? "Guardar cambios" : "Publicar ahora"}

@@ -1,0 +1,22 @@
+name: Correo semanal de la sala
+
+# Domingo 18:00 de CDMX (lunes 00:00 UTC). Solo corre si la variable del repo CORREOS_ACTIVOS = si.
+# Necesita el secreto CRON_TOKEN (el mismo valor que el secreto CRON_TOKEN del Worker principal).
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+jobs:
+  semanal:
+    if: vars.CORREOS_ACTIVOS == 'si' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pedir el envío a la plataforma
+        env:
+          CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
+          URL: ${{ vars.URL_PUBLICA || 'https://tfx-academy-plataforma.tfxcapitalmx.workers.dev' }}
+        run: |
+          test -n "$CRON_TOKEN" || { echo "Falta el secreto CRON_TOKEN"; exit 1; }
+          curl -fsS -X POST -H "Authorization: Bearer $CRON_TOKEN" "$URL/api/correos/semanal"
