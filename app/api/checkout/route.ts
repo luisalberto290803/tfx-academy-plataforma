@@ -24,6 +24,8 @@ export async function POST(request: NextRequest) {
     const sesion = await stripe().checkout.sessions.create({
       mode: "subscription",
       line_items: [{ price: precioDe(plan), quantity: 1 }],
+      // Nombre que se ve arriba de la página de pago, sin depender del nombre de la cuenta de Stripe.
+      branding_settings: { display_name: "TFX Academy" },
       success_url: `${origen}/planes/gracias?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origen}/planes?plan=${plan}`,
       locale: "es-419",
