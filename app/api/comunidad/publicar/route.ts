@@ -2,13 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { secreto } from "@/lib/entorno";
 import { CANALES } from "@/lib/comunidad";
-import { subirAdjunto } from "@/lib/comunidad-servidor";
+import { subirAdjuntos } from "@/lib/comunidad-servidor";
 
 // Webhook para las automatizaciones (el bot de reportes del Discord): publica en un canal de la comunidad.
 // Autorización: "Authorization: Bearer <COMUNIDAD_WEBHOOK_TOKEN>" (secreto del Worker, nunca en el repo).
 // Cuerpo multipart/form-data o JSON:
 //   canal (obligatorio, p. ej. "daily-reports"), texto, titulo (opcional: abre un tema), etiqueta, aviso ("si"),
-//   archivo (solo multipart: imagen PNG/JPG/WEBP hasta 5 MB o PDF hasta 25 MB).
+//   archivo (solo multipart, se puede repetir: hasta 4 imágenes PNG/JPG/WEBP/GIF de 10 MB o un PDF de 25 MB).
 
 function igual(a: string, b: string) {
   if (!a || a.length !== b.length) return false;
@@ -23,21 +23,23 @@ export async function POST(req: NextRequest) {
   if (!llave || !igual(dada, llave)) return NextResponse.json({ ok: false, error: "no autorizado" }, { status: 401 });
 
   let campos: Record<string, FormDataEntryValue | null> = {};
+  let archivos: FormDataEntryValue[] = [];
   if ((req.headers.get("content-type") ?? "").includes("multipart/form-data")) {
     const f = await req.formData();
-    campos = { canal: f.get("canal"), texto: f.get("texto"), titulo: f.get("titulo"), etiqueta: f.get("etiqueta"), aviso: f.get("aviso"), archivo: f.get("archivo") };
+    campos = { canal: f.get("canal"), texto: f.get("texto"), titulo: f.get("titulo"), etiqueta: f.get("etiqueta"), aviso: f.get("aviso") };
+    archivos = f.getAll("archivo");
   } else {
     const j = (await req.json().catch(() => ({}))) as Record<string, string>;
-    campos = { canal: j.canal ?? null, texto: j.texto ?? null, titulo: j.titulo ?? null, etiqueta: j.etiqueta ?? null, aviso: j.aviso ?? null, archivo: null };
+    campos = { canal: j.canal ?? null, texto: j.texto ?? null, titulo: j.titulo ?? null, etiqueta: j.etiqueta ?? null, aviso: j.aviso ?? null };
   }
 
   const canal = CANALES.find((c) => c.slug === String(campos.canal ?? ""));
   if (!canal) return NextResponse.json({ ok: false, error: "canal no existe", canales: CANALES.map((c) => c.slug) }, { status: 400 });
   const texto = String(campos.texto ?? "").trim().slice(0, 5000);
   const titulo = String(campos.titulo ?? "").trim().slice(0, 160);
-  const adj = await subirAdjunto("reportes", campos.archivo);
+  const adj = await subirAdjuntos("reportes", archivos);
   if (adj === "error") return NextResponse.json({ ok: false, error: "archivo no válido" }, { status: 400 });
-  if (!texto && !adj.imagen && !adj.archivo) return NextResponse.json({ ok: false, error: "falta texto o archivo" }, { status: 400 });
+  if (!texto && !adj.imagenes.length && !adj.archivo) return NextResponse.json({ ok: false, error: "falta texto o archivo" }, { status: 400 });
   if (canal.tipo === "foro" && titulo.length < 3) return NextResponse.json({ ok: false, error: "en un foro hace falta titulo" }, { status: 400 });
 
   const db = supabaseAdmin();

@@ -9,6 +9,7 @@ import { fechaCorta, ultimaIdea } from "@/lib/publicaciones";
 import { PROGRAMA, pct, temario } from "@/lib/academia";
 import { reloj } from "@/lib/stream";
 import { sesionesVivo } from "@/lib/vivo";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { canalDe, hace } from "@/lib/comunidad";
 import s from "./inicio.module.css";
 
@@ -33,6 +34,8 @@ export default async function Inicio() {
     supabase.from("hilos").select("id, canal, titulo, autor, respuestas, ultima_actividad").order("ultima_actividad", { ascending: false }).limit(3),
   ]);
   const sig = curso.siguiente;
+  const sesionAviso = sesiones.vivo ?? sesiones.proxima;
+  const banner = sesionAviso?.banner ? (await supabaseAdmin().storage.from("comunidad").createSignedUrl(sesionAviso.banner, 3600)).data?.signedUrl ?? null : null;
   const enSig = sig ? curso.avance.get(sig.id) : undefined;
   const nombre = m.nombre.split(" ")[0];
 
@@ -47,6 +50,11 @@ export default async function Inicio() {
     >
       {sesiones.vivo ? (
         <section className={s.vivo} aria-label="Sesión en vivo">
+          {banner && (
+            <a href={`/en-vivo/${sesiones.vivo.id}`} className={s.banner}>
+              <img src={banner} alt={sesiones.vivo.titulo} />
+            </a>
+          )}
           <div>
             <span className={s.k}>Estamos en vivo</span>
             <b>{sesiones.vivo.titulo}</b>
@@ -56,6 +64,11 @@ export default async function Inicio() {
         </section>
       ) : sesiones.proxima ? (
         <section className={s.proxima} aria-label="Próxima sesión en vivo">
+          {banner && (
+            <span className={s.banner}>
+              <img src={banner} alt={sesiones.proxima.titulo} />
+            </span>
+          )}
           <span>
             Próxima sesión en vivo: <b>{sesiones.proxima.titulo}</b> · {fechaHoraCdmx(sesiones.proxima.inicia)}
           </span>

@@ -25,6 +25,11 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
         </nav>
         <div className={s.pie}>
           <a href="/inicio">Ver la sala como miembro</a>
+          <form action="/salir" method="post">
+            <button type="submit" className={s.salirAdmin}>
+              Cerrar sesión
+            </button>
+          </form>
           <span>
             {email} · {rol === "admin" ? "Administrador" : "Editor"}
           </span>

@@ -4,6 +4,8 @@ import { exigirEquipo } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { fechaHoraCdmx } from "@/lib/datos-terminal";
 import { enlaceSeguro } from "@/lib/vivo";
+import { subirImagen } from "@/lib/comunidad-servidor";
+import Archivo from "@/components/Archivo";
 import s from "../admin.module.css";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +21,9 @@ async function crear(datos: FormData) {
   const ahora = datos.get("ahora") === "si";
   const inicia = ahora ? new Date().toISOString() : aIso(String(datos.get("fecha") ?? ""), String(datos.get("hora") ?? ""));
   if (titulo.length < 3 || !enlace || !inicia) redirect("/admin/en-vivo?error=1");
-  await supabaseAdmin().from("sesiones_vivo").insert({ titulo, enlace, inicia, en_vivo: ahora });
+  const banner = await subirImagen("vivo", datos.get("banner"));
+  if (banner === "error") redirect("/admin/en-vivo?error=banner");
+  await supabaseAdmin().from("sesiones_vivo").insert({ titulo, enlace, inicia, en_vivo: ahora, banner });
   revalidatePath("/admin/en-vivo");
   redirect(`/admin/en-vivo?ok=${ahora ? "vivo" : "programada"}`);
 }
@@ -78,7 +82,8 @@ export default async function AdminEnVivo({ searchParams }: Props) {
       {error && <p className={s.malo}>Falta correr la migración 008 en Supabase.</p>}
       {q.ok === "vivo" && <p className={s.ok}>Listo, ya aparece el aviso de en vivo en Inicio.</p>}
       {q.ok === "programada" && <p className={s.ok}>Sesión programada. Aparece en Inicio como próxima sesión.</p>}
-      {q.error && <p className={s.malo}>Revisa el título, el enlace (debe empezar con https://) y la fecha.</p>}
+      {q.error === "banner" && <p className={s.malo}>El banner debe ser una imagen PNG, JPG, WEBP o GIF de hasta 10 MB.</p>}
+      {q.error && q.error !== "banner" && <p className={s.malo}>Revisa el título, el enlace (debe empezar con https://) y la fecha.</p>}
 
       {vivo && (
         <div className={s.caja2} style={{ borderColor: "var(--gold)" }}>
@@ -114,6 +119,12 @@ export default async function AdminEnVivo({ searchParams }: Props) {
               </label>
               <input id="hora" name="hora" type="time" className={s.archivo} />
             </div>
+          </div>
+          <div className={s.campo}>
+            <label htmlFor="banner">
+              Banner <small>Opcional. Se ve en Inicio en lugar del aviso de texto. Horizontal, como los de #avisos.</small>
+            </label>
+            <Archivo id="banner" name="banner" accept="image/png,image/jpeg,image/webp,image/gif" texto="Agregar banner" />
           </div>
           <div className={s.acciones2}>
             <button type="submit" name="ahora" value="si" className={s.btnOro}>

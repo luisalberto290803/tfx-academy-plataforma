@@ -17,7 +17,7 @@ type Props = { searchParams: Promise<{ c?: string; h?: string; nuevo?: string; t
 
 const ERRORES: Record<string, string> = {
   vacio: "Escribe tu mensaje (y un título de al menos 3 letras si es un tema nuevo).",
-  adjunto: "El adjunto debe ser una imagen PNG, JPG o WEBP de hasta 5 MB, o un PDF de hasta 25 MB.",
+  adjunto: "Puedes adjuntar hasta 4 imágenes (PNG, JPG, WEBP o GIF de hasta 10 MB cada una) o un PDF de hasta 25 MB.",
   limite: "Llegaste al límite de 30 mensajes por hora. Intenta en un rato.",
   equipo: "En este canal solo publica el equipo de TFX.",
   cerrado: "Este tema está cerrado a nuevas respuestas.",
@@ -35,6 +35,7 @@ type Mensaje = {
   es_equipo: boolean;
   texto: string;
   imagen: string | null;
+  imagenes: string[] | null;
   archivo: string | null;
   archivo_nombre: string | null;
   utiles: number;
@@ -43,7 +44,7 @@ type Mensaje = {
   fijado: boolean;
 };
 
-const CAMPOS_MSG = "id, creado, user_id, autor, ruta, es_equipo, texto, imagen, archivo, archivo_nombre, utiles, oculto, aviso, fijado";
+const CAMPOS_MSG = "id, creado, user_id, autor, ruta, es_equipo, texto, imagen, imagenes, archivo, archivo_nombre, utiles, oculto, aviso, fijado";
 const CAMPOS_HILO = "id, titulo, autor, es_equipo, fijado, cerrado, respuestas, ultima_actividad, etiqueta";
 
 export default async function Comunidad({ searchParams }: Props) {
@@ -101,7 +102,7 @@ export default async function Comunidad({ searchParams }: Props) {
 
   const todos = [...fijados, ...mensajes];
   const ids = [...new Set(todos.map((x) => x.id))];
-  const rutas = [...new Set(todos.flatMap((x) => [x.imagen, x.archivo]).filter((x): x is string => !!x))];
+  const rutas = [...new Set(todos.flatMap((x) => [x.imagen, x.archivo, ...(x.imagenes ?? [])]).filter((x): x is string => !!x))];
   const [{ data: us }, firmadas] = await Promise.all([
     ids.length ? supabase.from("utiles").select("mensaje_id").in("mensaje_id", ids) : Promise.resolve({ data: [] as { mensaje_id: number }[] }),
     rutas.length ? admin.storage.from("comunidad").createSignedUrls(rutas, 3600) : Promise.resolve({ data: [] }),
@@ -156,7 +157,7 @@ export default async function Comunidad({ searchParams }: Props) {
           <button type="submit" className={s.btnOro}>
             {tema ? "Publicar tema" : "Enviar"}
           </button>
-          <Archivo name="adjunto" accept="image/png,image/jpeg,image/webp,application/pdf" texto="Agregar imagen o PDF" />
+          <Archivo name="adjunto" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" texto="Agregar imágenes o PDF" multiple />
           {equipo && (
             <label className={s.ayuda}>
               <input type="checkbox" name="aviso" value="si" /> Aviso para todos
@@ -174,7 +175,7 @@ export default async function Comunidad({ searchParams }: Props) {
   const Msg = ({ x }: { x: Mensaje }) => {
     const mio = x.user_id === m.user.id;
     const util = misUtiles.has(x.id);
-    const img = x.imagen ? enlaces.get(x.imagen) : null;
+    const imgs = [x.imagen, ...(x.imagenes ?? [])].map((r) => (r ? enlaces.get(r) : null)).filter((u): u is string => !!u);
     const pdf = x.archivo ? enlaces.get(x.archivo) : null;
     return (
       <article id={`m${x.id}`} className={`${s.msg} ${x.es_equipo ? s.msgEq : ""} ${x.aviso ? s.msgAviso : ""} ${x.oculto ? s.msgOculto : ""}`}>
@@ -193,11 +194,15 @@ export default async function Comunidad({ searchParams }: Props) {
               {x.oculto ? " · Oculto para los alumnos" : ""}
             </span>
           </span>
-          {!(x.texto === "Adjunto" && (img || pdf)) && <Texto texto={x.texto} />}
-          {img && (
-            <a href={img} target="_blank" rel="noopener noreferrer">
-              <img className={s.img} src={img} alt={`Imagen que compartió ${x.autor}`} loading="lazy" />
-            </a>
+          {!(x.texto === "Adjunto" && (imgs.length || pdf)) && <Texto texto={x.texto} />}
+          {imgs.length > 0 && (
+            <div className={imgs.length > 1 ? s.galeria : undefined}>
+              {imgs.map((u, i) => (
+                <a key={i} href={u} target="_blank" rel="noopener noreferrer">
+                  <img className={imgs.length > 1 ? s.imgMini : s.img} src={u} alt={`Imagen ${imgs.length > 1 ? `${i + 1} ` : ""}que compartió ${x.autor}`} loading="lazy" />
+                </a>
+              ))}
+            </div>
           )}
           {pdf && (
             <a className={s.pdf} href={pdf} target="_blank" rel="noopener noreferrer">

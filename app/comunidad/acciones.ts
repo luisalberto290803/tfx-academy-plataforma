@@ -8,7 +8,7 @@ import { estadoDeSala } from "@/lib/sala";
 import { rolDe } from "@/lib/roles";
 import { autorCorto } from "@/lib/academia";
 import { CANALES, nombreReal } from "@/lib/comunidad";
-import { subirAdjunto } from "@/lib/comunidad-servidor";
+import { subirAdjuntos } from "@/lib/comunidad-servidor";
 import type { Onboarding } from "@/lib/rutas";
 
 // Todas las escrituras pasan por aquí: se revisa la sesión y la sala, y el servidor pone el autor.
@@ -59,8 +59,9 @@ export async function publicar(datos: FormData) {
   if (canal.publica === "equipo" && !q.equipo) redirect(volver(canal.slug, hiloId, "&e=equipo"));
   if (canal.tipo === "foro" && !hiloId && !nuevoTema) redirect(volver(canal.slug));
   if (nuevoTema && titulo.length < 3) redirect(volver(canal.slug, null, "&nuevo=1&e=vacio"));
-  const archivo = datos.get("adjunto");
-  if (!texto && !(archivo instanceof File && archivo.size > 0)) redirect(volver(canal.slug, hiloId, `${extraNuevo}&e=vacio`));
+  const archivos = datos.getAll("adjunto");
+  const hayArchivo = archivos.some((a) => a instanceof File && a.size > 0);
+  if (!texto && !hayArchivo) redirect(volver(canal.slug, hiloId, `${extraNuevo}&e=vacio`));
 
   let hilo: { id: number; canal: string; cerrado: boolean } | null = null;
   if (hiloId) {
@@ -70,7 +71,7 @@ export async function publicar(datos: FormData) {
     hilo = data;
   }
   if (!q.equipo && (await demasiados(q.user.id))) redirect(volver(canal.slug, hiloId, "&e=limite"));
-  const adj = await subirAdjunto(q.user.id, archivo);
+  const adj = await subirAdjuntos(q.user.id, archivos);
   if (adj === "error") redirect(volver(canal.slug, hiloId, `${extraNuevo}&e=adjunto`));
 
   if (nuevoTema) {

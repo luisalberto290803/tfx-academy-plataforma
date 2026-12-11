@@ -61,6 +61,9 @@ html.tfx-int .panel{border-radius:16px}
 #tfxLado .plan b{font-weight:700;color:var(--ink)}
 #tfxLado .plan .cuenta{margin-top:4px;font-size:13px;font-weight:600;color:var(--gold);text-decoration:none}
 #tfxLado .plan .cuenta:hover{text-decoration:underline}
+#tfxLado .salir{margin:10px 0 0}
+#tfxLado .salir button{width:100%;background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--muted);font:600 14px "Schibsted Grotesk",Arial,sans-serif;cursor:pointer;text-align:left}
+#tfxLado .salir button:hover{color:var(--ink);border-color:var(--line-strong)}
 
 /* La barra de la terminal queda como franja arriba del contenido */
 html.tfx-int body{padding-left:var(--lado)}
@@ -154,5 +157,6 @@ export function menuLateral(plan: string, conPortal: boolean): string {
 <a href="/cuenta">Mi cuenta</a>
 </nav>
 <div class="plan"><span>Tu plan · activo</span><b>${escapar(plan)}</b>${portal}</div>
+<form class="salir" action="/salir" method="post"><button type="submit">Cerrar sesión</button></form>
 </aside>`;
 }

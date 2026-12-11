@@ -11,6 +11,9 @@
 .plan span { font-size: 13px; color: var(--muted); }
 .plan span:first-child { font-weight: 600; }
 .plan b { font-weight: 700; }
+.salir { margin: 10px 0 0; }
+.salir button { width: 100%; background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--muted); font: 600 14px var(--font-schibsted), Arial, sans-serif; cursor: pointer; text-align: left; }
+.salir button:hover { color: var(--ink); border-color: var(--line-strong); }
 .plan a { font-size: 13px; font-weight: 600; margin-top: 4px; text-decoration: none; }
 .cuerpo { flex: 999 1 560px; min-width: 0; padding: 32px clamp(20px, 3vw, 48px) 64px; display: flex; flex-direction: column; gap: 28px; box-sizing: border-box; animation: up .48s cubic-bezier(.16,1,.3,1) both; }
 .cuadricula { background-image: linear-gradient(var(--gold-soft) 1px, transparent 1px), linear-gradient(90deg, var(--gold-soft) 1px, transparent 1px); background-size: 56px 56px; }

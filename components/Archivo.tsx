@@ -3,10 +3,10 @@
 import { useRef, useState } from "react";
 import s from "./archivo.module.css";
 
-type Props = { name: string; accept: string; texto?: string; ayuda?: string; id?: string };
+type Props = { name: string; accept: string; texto?: string; ayuda?: string; id?: string; multiple?: boolean };
 
 // Botón propio para elegir archivo: el input nativo ("Choose File") va escondido detrás de un botón en español.
-export default function Archivo({ name, accept, texto = "Agregar archivo", ayuda, id }: Props) {
+export default function Archivo({ name, accept, texto = "Agregar archivo", ayuda, id, multiple }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const [nombre, setNombre] = useState("");
 
@@ -21,15 +21,19 @@ export default function Archivo({ name, accept, texto = "Agregar archivo", ayuda
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M21 11.5 12.5 20a5 5 0 0 1-7-7L14 4.5a3.3 3.3 0 0 1 4.7 4.7L10.2 17.7a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        {nombre ? "Cambiar archivo" : texto}
+        {nombre ? (multiple ? "Cambiar archivos" : "Cambiar archivo") : texto}
         <input
           ref={ref}
           id={id}
           name={name}
           type="file"
           accept={accept}
+          multiple={multiple}
           className={s.oculto}
-          onChange={(e) => setNombre(e.target.files?.[0]?.name ?? "")}
+          onChange={(e) => {
+            const fs = e.target.files;
+            setNombre(!fs || fs.length === 0 ? "" : fs.length === 1 ? fs[0].name : `${fs.length} archivos`);
+          }}
         />
       </label>
       {nombre ? (

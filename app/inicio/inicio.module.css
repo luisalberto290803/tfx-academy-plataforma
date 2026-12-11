@@ -22,3 +22,5 @@
 .vivo a { background: var(--gold); color: var(--on-gold) !important; border-radius: 999px; padding: 12px 20px; font-weight: 700; font-size: 15px; text-decoration: none; white-space: nowrap; }
 .proxima { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 14px 20px; font-size: 15px; color: var(--text-2); }
 .proxima b { color: var(--ink); }
+.banner { flex: 1 1 100%; display: block; border-radius: 12px; overflow: hidden; }
+.banner img { display: block; width: 100%; max-height: 360px; object-fit: cover; }

@@ -56,6 +56,9 @@ export default function Marco({ m, activo, ceja, titulo, acciones, cuadricula, c
           {plan.nota && <span>{plan.nota}</span>}
           <a href="/cuenta">{m.sala.tipo === "activa" ? "Administrar mi plan" : "Ver mi cuenta"}</a>
         </div>
+        <form action="/salir" method="post" className={s.salir}>
+          <button type="submit">Cerrar sesión</button>
+        </form>
       </aside>
       <main className={`${s.cuerpo} ${cuadricula ? s.cuadricula : ""}`}>
         <div className={s.cabeza}>

@@ -1,13 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type Sesion = { id: number; titulo: string; enlace: string; inicia: string; en_vivo: boolean };
+export type Sesion = { id: number; titulo: string; enlace: string; inicia: string; en_vivo: boolean; banner: string | null };
 
 // La que está en vivo ahora y la próxima programada (si no ha terminado y no pasaron 3 horas de su inicio).
 export async function sesionesVivo(supabase: SupabaseClient): Promise<{ vivo: Sesion | null; proxima: Sesion | null }> {
   const desde = new Date(Date.now() - 3 * 3600 * 1000).toISOString();
   const { data } = await supabase
     .from("sesiones_vivo")
-    .select("id, titulo, enlace, inicia, en_vivo")
+    .select("id, titulo, enlace, inicia, en_vivo, banner")
     .is("termino", null)
     .gte("inicia", desde)
     .order("inicia")
