@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -12,10 +12,37 @@ const schibsted = localFont({
   display: "swap",
 });
 
+const DESCRIPCION = "Terminal macro, academia e ideas de trading en una sola sala.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tfxmacrotrading.com"),
   title: "TFX Academy",
-  description: "Terminal macro, academia e ideas de trading.",
+  description: DESCRIPCION,
+  // Pestaña: el SVG cambia de color con el tema del navegador; ICO y PNG quedan de respaldo.
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+      { url: "/favicon-16x16.png", type: "image/png", sizes: "16x16" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/site.webmanifest",
+  // Vista previa al compartir el enlace en WhatsApp y redes.
+  openGraph: {
+    type: "website",
+    locale: "es_MX",
+    siteName: "TFX Academy",
+    url: "/",
+    title: "TFX Academy",
+    description: DESCRIPCION,
+    images: [{ url: "/og-tfx.jpg", width: 1200, height: 630, alt: "TFX Academy: opera con el contexto de la economía" }],
+  },
+  twitter: { card: "summary_large_image", title: "TFX Academy", description: DESCRIPCION, images: ["/og-tfx.jpg"] },
 };
+
+export const viewport: Viewport = { themeColor: "#0F1C2E" };
 
 // Aplica el tema guardado antes de pintar, para que no parpadee al cargar.
 const temaGuardado = `try{var t=localStorage.getItem('tfx-tema');if(t){document.documentElement.dataset.theme=t}}catch(e){}`;
