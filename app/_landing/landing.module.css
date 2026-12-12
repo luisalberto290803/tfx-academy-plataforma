@@ -77,3 +77,42 @@
 .barraC span { display: flex; justify-content: space-between; font-size: 15px; }
 .barraC i { height: 10px; border-radius: 5px; background: var(--line-strong); display: block; }
 .notaP { margin: 0; color: var(--muted); font-size: 14px; }
+/* método, curva y resultados */
+.seccion { position: relative; border-top: 1px solid var(--line-soft); }
+.cabSec { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+.intro { margin: 0; font-size: 18px; line-height: 1.6; color: var(--text-2); }
+.pasos { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
+.paso { flex: 1 1 320px; min-width: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.paso > p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-2); }
+.pasoCab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pasoN { font-weight: 700; font-size: 40px; line-height: 1; color: var(--gold); }
+.pasoMod { font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 12px; }
+.pasoTit { display: flex; flex-direction: column; gap: 6px; }
+.pasoTit span { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.pasoTit h3 { margin: 0; font-size: 22px; line-height: 1.25; }
+.pasoPie { margin: auto 0 0; display: grid; gap: 6px 0; border-top: 1px solid var(--line); padding-top: 16px; }
+.pasoPie dt { font-size: 13px; font-weight: 600; color: var(--muted); }
+.pasoPie dd { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.curva { display: flex; flex-wrap: wrap; gap: 16px; }
+.curvaCol { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.curvaPilar { font-size: 14px; font-weight: 700; color: var(--gold); padding-bottom: 6px; border-bottom: 2px solid var(--gold); }
+.objetivo { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+.objetivo div { display: flex; align-items: baseline; gap: 10px; }
+.objetivo span { font-size: 14px; font-weight: 700; color: var(--muted); }
+.objetivo b { font-size: 18px; }
+.objetivo p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-2); }
+.resCab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.videos { display: flex; flex-wrap: wrap; gap: 14px; }
+.video { margin: 0; flex: 0 1 230px; min-width: 180px; display: flex; flex-direction: column; gap: 10px; }
+.video video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 14px; border: 1px solid var(--line-strong); background: #000; display: block; }
+.video figcaption, .destacado figcaption, .captura figcaption { display: flex; flex-direction: column; gap: 4px; }
+.video b, .captura b { font-size: 15px; }
+.video span, .captura span, .destacado span { font-size: 14px; line-height: 1.5; color: var(--muted); }
+.destacados { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.destacado { margin: 0; flex: 1 1 420px; min-width: 0; border: 1px solid var(--gold-mid); border-radius: 16px; background: var(--surface); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.destacado img, .captura img { width: 100%; height: auto; border-radius: 10px; display: block; }
+.destacado small { font-size: 13px; font-weight: 600; color: var(--gold); }
+.destacado b { font-size: 19px; line-height: 1.35; }
+.capturas { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.captura { margin: 0; flex: 1 1 240px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.avisoRes { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); max-width: 900px; }

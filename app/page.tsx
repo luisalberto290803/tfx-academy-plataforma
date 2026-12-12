@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Tema from "@/components/Tema";
 import { cinta } from "@/lib/datos-terminal";
 import Precios from "./_landing/Precios";
+import Metodo from "./_landing/Metodo";
+import Resultados from "./_landing/Resultados";
 import s from "./_landing/landing.module.css";
 
 export const metadata: Metadata = {
@@ -44,6 +46,8 @@ export default async function Landing() {
           </a>
           <nav className={s.nav} aria-label="Principal">
             <a href="#sala">La sala</a>
+            <a href="#metodo">Método</a>
+            <a href="#resultados">Resultados</a>
             <a href="#mentoria">Mentoría</a>
             <a href="#precios">Precios</a>
             <a href="#faq">Preguntas</a>
@@ -124,6 +128,9 @@ export default async function Landing() {
           </div>
         </div>
       </section>
+
+      <Metodo />
+      <Resultados />
 
       <section id="mentoria" className={s.mentoria}>
         <div className={s.mentoriaTxt}>
