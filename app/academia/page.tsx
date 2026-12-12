@@ -5,6 +5,7 @@ import { miembro } from "@/lib/miembro";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { PROGRAMA, pct, temario } from "@/lib/academia";
 import { duracionTexto, reloj } from "@/lib/stream";
+import { materiales } from "@/lib/material";
 import s from "./academia.module.css";
 
 export const metadata: Metadata = { title: "Academia · TFX Academy" };
@@ -13,7 +14,9 @@ export const dynamic = "force-dynamic";
 export default async function Academia() {
   const m = await miembro("/academia", "academia");
   const supabase = await supabaseServidor();
-  const { lecciones, avance, vistas, siguiente, total, error } = await temario(supabase);
+  const [{ lecciones, avance, vistas, siguiente, total, error }, material] = await Promise.all([temario(supabase), materiales()]);
+  const conMaterial = new Map<number, number>();
+  material.forEach((x) => x.lecciones.forEach((n) => conMaterial.set(n, (conMaterial.get(n) ?? 0) + 1)));
 
   const titulo = (
     <>
@@ -62,6 +65,16 @@ export default async function Academia() {
         )}
       </section>
 
+      {material.length > 0 && (
+        <a className={s.matAcceso} href="/academia/material">
+          <span>
+            <b>Material de estudio</b>
+            <small>{material.length} archivos: los PDF de cada clase y las hojas de Excel para practicar.</small>
+          </span>
+          <span className={s.filaCta}>Ver material</span>
+        </a>
+      )}
+
       <ol className={s.lista} aria-label="Lecciones del programa">
         {lecciones.map((l) => {
           const a = avance.get(l.id);
@@ -76,6 +89,7 @@ export default async function Academia() {
                     {l.codigo} · {duracionTexto(l.duracion)}
                   </span>
                 </span>
+                {conMaterial.get(l.orden) ? <span className={s.filaMat}>Con material</span> : null}
                 {estado && <span className={`${s.filaEstado} ${a?.vista ? s.filaHecha : ""}`}>{a?.vista ? "✓ Vista" : estado}</span>}
                 <span className={s.filaCta}>{a?.vista ? "Repasar" : a && a.segundos > 30 ? "Continuar" : "Ver"}</span>
               </a>

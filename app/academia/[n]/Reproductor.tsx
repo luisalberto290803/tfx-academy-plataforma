@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ListaMaterial from "@/components/sala/ListaMaterial";
+import type { MaterialVista } from "@/lib/material-comun";
 import { guardarAvance, guardarNota, marcarVista, preguntar, type PreguntaVista } from "../acciones";
 import s from "../academia.module.css";
 
@@ -30,6 +32,7 @@ type Props = {
   marca: string;
   nota: string;
   preguntas: PreguntaVista[];
+  material: MaterialVista[];
 };
 
 const SDK = "https://embed.cloudflarestream.com/embed/sdk.latest.js";
@@ -45,7 +48,7 @@ const reloj = (seg: number) => {
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Mexico_City" });
 
-export default function Reproductor({ leccion, total, src, poster, vista: vistaInicial, inicio, siguiente, marca, nota: notaInicial, preguntas: pregsIniciales }: Props) {
+export default function Reproductor({ leccion, total, src, poster, vista: vistaInicial, inicio, siguiente, marca, nota: notaInicial, preguntas: pregsIniciales, material }: Props) {
   const iframe = useRef<HTMLIFrameElement>(null);
   const caja = useRef<HTMLDivElement>(null);
   const player = useRef<StreamPlayer | null>(null);
@@ -54,7 +57,7 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
   const [vista, setVista] = useState(vistaInicial);
   const [velocidad, setVelocidad] = useState(1);
   const [pos, setPos] = useState(0);
-  const [tab, setTab] = useState<"resumen" | "notas" | "preguntas">(leccion.resumen || leccion.momentos.length ? "resumen" : "preguntas");
+  const [tab, setTab] = useState<"resumen" | "notas" | "preguntas" | "material">(leccion.resumen || leccion.momentos.length ? "resumen" : "preguntas");
   const [nota, setNota] = useState(notaInicial);
   const [notaEstado, setNotaEstado] = useState("");
   const [pregs, setPregs] = useState(pregsIniciales);
@@ -230,6 +233,7 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
             ["resumen", "Resumen"],
             ["notas", "Mis notas"],
             ["preguntas", `Preguntas${pregs.length ? ` (${pregs.length})` : ""}`],
+            ...(material.length ? ([["material", `Material (${material.length})`]] as const) : []),
           ] as const
         ).map(([k, t]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={`${s.tab} ${tab === k ? s.tabOn : ""}`} onClick={() => setTab(k)}>
@@ -296,6 +300,13 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
               {notaEstado}
             </span>
           </div>
+        </div>
+      )}
+
+      {tab === "material" && (
+        <div className={s.panel} role="tabpanel">
+          <p>Los archivos de esta clase. Todo el material del programa está en <a href="/academia/material" className={s.enlace}>Material de estudio</a>.</p>
+          <ListaMaterial lista={material} />
         </div>
       )}
 

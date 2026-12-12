@@ -5,6 +5,7 @@ import { miembro } from "@/lib/miembro";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { PROGRAMA, pct, temario } from "@/lib/academia";
 import { STREAM_HOST, tokenDe } from "@/lib/stream";
+import { materialDe, vista } from "@/lib/material";
 import Reproductor from "./Reproductor";
 import s from "../academia.module.css";
 
@@ -28,10 +29,11 @@ export default async function Leccion({ params }: Props) {
   const l = lecciones.find((x) => x.orden === orden);
   if (!l) notFound();
 
-  const [token, { data: nota }, { data: pregs }] = await Promise.all([
+  const [token, { data: nota }, { data: pregs }, material] = await Promise.all([
     tokenDe(l.stream_uid),
     supabase.from("notas").select("texto").eq("leccion_id", l.id).maybeSingle(),
     supabase.from("preguntas").select("id, creado, autor, pregunta, respuesta, user_id").eq("leccion_id", l.id).order("creado", { ascending: false }).limit(100),
+    materialDe(l.orden),
   ]);
 
   const a = avance.get(l.id);
@@ -83,6 +85,7 @@ export default async function Leccion({ params }: Props) {
           siguiente={siguiente ? `/academia/${siguiente.orden}` : null}
           marca={m.user.email ?? ""}
           nota={nota?.texto ?? ""}
+          material={material.map(vista)}
           preguntas={(pregs ?? []).map((q) => ({ id: q.id, creado: q.creado, autor: q.autor, pregunta: q.pregunta, respuesta: q.respuesta, mia: q.user_id === m.user.id }))}
         />
 
