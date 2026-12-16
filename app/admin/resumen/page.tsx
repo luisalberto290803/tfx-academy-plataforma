@@ -2,6 +2,7 @@ import { exigirEquipo } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { miembros, pesos } from "@/lib/admin-datos";
 import { fechaCorta, TIPOS, type Publicacion } from "@/lib/publicaciones";
+import { secreto } from "@/lib/entorno";
 import s from "../admin.module.css";
 
 // Porcentaje de miembros activos que ya hicieron la bienvenida (diagnóstico y ruta).
@@ -33,7 +34,9 @@ export default async function Resumen() {
   const avance = Math.min(100, Math.round((recurrente / 72000) * 100));
 
   const enSemana = filas.filter((f) => f.manual && f.estado === "cancela" && f.fecha && Date.parse(f.fecha) - Date.now() < 7 * 86400000).length;
+  const correosListos = !!secreto("RESEND_API_KEY") && !!secreto("CORREO_REMITENTE");
   const atencion = [
+    !correosListos && { t: "Los correos no están saliendo", d: "Falta la conexión con el servicio de correo: a los miembros no les llegan avisos.", href: "/admin/correos", cta: "Ver detalle" },
     enSemana > 0 && { t: `${enSemana} ${enSemana === 1 ? "alta manual vence" : "altas manuales vencen"} esta semana`, d: "Si no agregan su tarjeta, se les cierra la sala en su fecha de corte.", href: "/admin/miembros?filtro=activos", cta: "Ver quiénes" },
     rechazados > 0 && { t: `${rechazados} ${rechazados === 1 ? "cobro rechazado" : "cobros rechazados"}`, d: "Stripe los reintenta solo; si no pasan, toca escribirles.", href: "/admin/miembros?filtro=rechazado", cta: "Ver lista" },
     (aplicaciones ?? 0) > 0 && { t: `${aplicaciones} ${aplicaciones === 1 ? "aplicación nueva" : "aplicaciones nuevas"} a mentoría`, d: "Escríbeles por WhatsApp para confirmar la llamada.", href: "/admin/mentoria", cta: "Ver aplicaciones" },
@@ -102,6 +105,12 @@ export default async function Resumen() {
           </a>
         </section>
       </div>
+      <p className={s.notaForma}>
+        Correos: {correosListos ? "el envío está activo" : "el envío no está activo"} ·{" "}
+        <a href="/admin/correos" style={{ color: "var(--gold)" }}>
+          ver cómo le llegan a los miembros
+        </a>
+      </p>
     </>
   );
 }
