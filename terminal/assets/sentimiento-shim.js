@@ -89,6 +89,7 @@
     for (const k of Object.keys(memo)) delete memo[k];
     drawAll();
     document.querySelectorAll('.dash-skeleton').forEach((el) => el.classList.remove('dash-skeleton'));
+    requestAnimationFrame(() => document.dispatchEvent(new Event('tfx-listo'))); // la plataforma quita la animación de carga
     window.addEventListener('resize', onResize);
   });
 })();
