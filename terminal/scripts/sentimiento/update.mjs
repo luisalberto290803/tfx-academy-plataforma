@@ -49,9 +49,9 @@ async function riesgo() {
     audjpy_chg20: r(f.chg.audjpy, 2), spx_chg20: r(f.chg.spx, 2), ust10y_chg20_bp: Math.round(f.chg.ust10y),
   }));
 
-  // Semanal 2000-2023 con sustitutos de historia larga: BAA10Y por el HY y Nasdaq Composite por el S&P 500.
+  // Semanal desde 2000 con sustitutos de historia larga: BAA10Y por el HY y Nasdaq Composite por el S&P 500.
   const largo = semanal(scoreDiario(fechas, { vix, hy: al("BAA10Y"), audjpy, spx: al("NASDAQCOM"), ust10y: dgs10 }, "2000-01-01"))
-    .filter((f) => f.fecha < "2024-01-01")
+    .filter((f) => f.fecha < rr[0].date) // cubre también 2024, hasta que el HY de ICE tiene un año de historia en FRED
     .map((f) => ({
       date: f.fecha, score: r(f.score, 1),
       s_vix: Math.round(f.s.vix), s_credit: Math.round(f.s.hy), s_audjpy: Math.round(f.s.audjpy), s_equity: Math.round(f.s.spx), s_ust10y: Math.round(f.s.ust10y),
