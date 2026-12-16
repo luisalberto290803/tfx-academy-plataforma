@@ -5,7 +5,7 @@
 //   node scripts/terminal/r2.mjs subir macro.json cot.json ...   sube los que cambiaron desde que se bajaron
 //   node scripts/terminal/r2.mjs codigo                          sube la página, assets/ y los datos que se editan a mano
 //
-// Los datos (salvo manual.json y tv-config.json, que se editan a mano y viven en el repo) ya no se guardan
+// Los datos (salvo tv-config.json, que vive en el repo; manual.json se edita en el panel) ya no se guardan
 // en git: los procesos de .github/workflows los bajan del bucket, los recalculan y suben solo lo que cambió.
 // Necesita CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID, o haber hecho `npx wrangler login`.
 
