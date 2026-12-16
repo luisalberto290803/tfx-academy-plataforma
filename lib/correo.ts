@@ -9,7 +9,7 @@ import { miembros } from "./admin-datos";
 //   CORREO_REMITENTE   por ejemplo: TFX Academy <avisos@tudominio.com> (el dominio verificado en Resend)
 //   URL_PUBLICA        opcional, por ejemplo https://tfxmacrotrading.com (si falta, se usa la dirección de la petición)
 
-export type Aviso = "ideas" | "semanal" | "vivo" | "comunidad";
+export type Aviso = "ideas" | "semanal" | "vivo" | "comunidad" | "anuncios";
 export type Correo = { asunto: string; html: string; texto: string };
 
 export async function urlBase(): Promise<string> {

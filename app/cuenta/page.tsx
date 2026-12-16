@@ -169,7 +169,7 @@ export default async function Cuenta() {
         nombre={(meta.nombre as string) ?? ""}
         correo={m.user.email ?? ""}
         whatsapp={(meta.whatsapp as string) ?? ""}
-        avisos={{ ideas: true, semanal: true, vivo: true, comunidad: true, ...((meta.avisos as Record<string, boolean>) ?? {}) }}
+        avisos={{ ideas: true, semanal: true, vivo: true, comunidad: true, anuncios: true, ...((meta.avisos as Record<string, boolean>) ?? {}) }}
       />
 
       <div className={s.pie}>

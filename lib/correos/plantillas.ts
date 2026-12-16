@@ -157,3 +157,19 @@ export function correoSemanal(d: { pubs: Publicacion[]; sesiones: { titulo: stri
     }\n\n${RIESGO}\n\nElige tus avisos en ${base}/cuenta`,
   };
 }
+
+// Anuncio que escribe el equipo a mano en Administración → Mandar correo.
+// En el título, lo que vaya entre asteriscos sale en dorado: "Abrimos la *sala anual*".
+export type Anuncio = { asunto: string; titulo: string; texto: string; botonTexto?: string; botonUrl?: string; riesgo: boolean };
+
+export function correoAnuncio(a: Anuncio, base: string): Correo {
+  const parrafos = a.texto.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+  const cuerpo = parrafos.map((t) => `<p style="margin:0 0 12px;">${esc(t).replace(/\n/g, "<br>")}</p>`).join("");
+  const titulo = esc(a.titulo).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  const boton = a.botonTexto && a.botonUrl && /^https:\/\//.test(a.botonUrl) ? { texto: a.botonTexto, url: a.botonUrl } : undefined;
+  return {
+    asunto: a.asunto,
+    html: marco({ previo: parrafos[0]?.slice(0, 120) || a.asunto, ceja: "Aviso del equipo", titulo, cuerpo, boton, riesgo: a.riesgo, base }),
+    texto: `${a.titulo.replace(/\*/g, "")}\n\n${parrafos.join("\n\n")}${boton ? `\n\n${boton.texto}: ${boton.url}` : ""}${a.riesgo ? `\n\n${RIESGO}` : ""}\n\nElige qué avisos recibir en ${base}/cuenta`,
+  };
+}

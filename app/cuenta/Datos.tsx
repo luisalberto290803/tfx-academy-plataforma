@@ -11,6 +11,7 @@ const AVISOS = [
   ["semanal", "Resumen semanal de la idea de la semana"],
   ["vivo", "Correo cuando empieza una sesión en vivo"],
   ["comunidad", "Correo con los avisos del equipo en la comunidad"],
+  ["anuncios", "Anuncios que manda el equipo por correo"],
 ] as const;
 
 export default function Datos({ nombre, correo, whatsapp, avisos }: Props) {

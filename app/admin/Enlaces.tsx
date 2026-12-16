@@ -13,6 +13,7 @@ const VISTAS = [
   ["/admin/canales", "Canales"],
   ["/admin/testimonios", "Testimonios"],
   ["/admin/sentimiento", "Sentimiento"],
+  ["/admin/correo", "Mandar correo"],
   ["/admin/miembros", "Miembros"],
   ["/admin/mentoria", "Mentoría"],
 ] as const;
