@@ -1,0 +1,46 @@
+name: Motivos del día (borrador)
+
+# Claude redacta los 5 motivos del día y el resumen overnight con las noticias de hoy y los precios de la terminal.
+# Queda como borrador en el bucket privado (privado/sentimiento-borrador.json): no se publica hasta que alguien del
+# equipo lo aprueba en Administración → Sentimiento. Corre después del proceso de datos de la mañana.
+
+on:
+  schedule:
+    - cron: '45 12 * * 1-5'  # 7:45 NY (horario estándar) / 8:45 (verano)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: motivos
+  cancel-in-progress: false
+
+jobs:
+  borrador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g wrangler@4
+      - name: Traer los datos de Sentimiento
+        run: node scripts/terminal/r2.mjs bajar sentimiento.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Redactar el borrador
+        working-directory: terminal
+        run: node scripts/sentimiento/motivos.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Guardar el borrador en privado
+        run: |
+          if [ -f terminal/data/sentimiento-borrador.json ]; then
+            wrangler r2 object put tfx-terminal/privado/sentimiento-borrador.json --remote --file terminal/data/sentimiento-borrador.json --content-type application/json
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
