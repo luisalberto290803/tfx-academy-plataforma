@@ -2,7 +2,6 @@ name: Vigilante de datos
 
 # Revisa todos los días que los datos de la terminal no estén atrasados. Si algo se atrasa abre (o actualiza)
 # un issue en este repo y, si hay DISCORD_WEBHOOK_URL, avisa por Discord. Lo cierra solo cuando todo vuelve a estar al día.
-# Apagado hasta el cambio (variable TERMINAL_PROPIA = si).
 
 on:
   schedule:
@@ -19,7 +18,6 @@ concurrency:
 
 jobs:
   check:
-    if: vars.TERMINAL_PROPIA == 'si'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:

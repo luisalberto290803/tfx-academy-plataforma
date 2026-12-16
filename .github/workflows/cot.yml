@@ -1,8 +1,7 @@
 name: COT CFTC
 
 # Proceso de datos de la terminal. Baja del bucket privado los datos que necesita, los recalcula con
-# terminal/scripts y sube solo lo que cambió. Apagado hasta el cambio: se enciende con la variable
-# del repo TERMINAL_PROPIA = si (Settings → Secrets and variables → Actions → Variables).
+# terminal/scripts y sube solo lo que cambió.
 # cron-job.org lo lanza a la hora exacta (workflow_dispatch); los cron de abajo son el respaldo.
 
 on:
@@ -22,7 +21,6 @@ concurrency:
 
 jobs:
   update:
-    if: vars.TERMINAL_PROPIA == 'si'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
