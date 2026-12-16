@@ -63,7 +63,7 @@ const md = [
   ...(problems.length ? ['', '### Atrasados', ...problems.map(p => `- ${p}`)] : []),
   '', '### Al día', ...ok.map(p => `- ${p}`),
   ...(frozen ? ['', `_${frozen}_`] : []),
-  '', 'Qué hacer: abrir GitHub → Actions y revisar el proceso indicado (o volver a lanzarlo con *Run workflow*); para la captura manual, editar `data/manual.json`. Este aviso se cierra solo cuando todo vuelve a estar al día.',
+  '', 'Qué hacer: abrir GitHub → Actions y revisar el proceso indicado (o volver a lanzarlo con *Run workflow*); para la captura manual, subir la plantilla en Administración → Datos manuales. Este aviso se cierra solo cuando todo vuelve a estar al día.',
 ].join('\n');
 await writeFile('watchdog-report.md', md);
 console.log(md);

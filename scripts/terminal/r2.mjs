@@ -26,7 +26,7 @@ export const DATOS = [
   "markets.json", "mkt-live.json", "nowcast.json", "reports.json", "seas.json", "sectors.json",
   "sentimiento.json", "sentimiento-motivos.json", "snapshot.json", "tv.json", "vol.json",
 ];
-const MANUALES = ["manual.json", "tv-config.json"];
+const MANUALES = ["tv-config.json"]; // manual.json se edita en Administración → Datos manuales y vive en el bucket
 
 let base = ["wrangler"];
 try {

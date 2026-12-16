@@ -10,5 +10,5 @@
 
 ## Terminal (`terminal/`)
 - Código de la terminal macro, con su propio `terminal/CLAUDE.md` (léelo antes de tocar algo ahí). No reescribirla ni pasarla a React.
-- Los datos no van en git: viven en el bucket privado R2 `tfx-terminal`. En el repo solo `terminal/data/manual.json` y `terminal/data/tv-config.json`.
+- Los datos no van en git: viven en el bucket privado R2 `tfx-terminal`. En el repo solo `terminal/data/tv-config.json`; `manual.json` (ISM, Conference Board, UMich, tasas) se edita en Administración → Datos manuales con la plantilla .md y vive en el bucket (la copia del repo es solo respaldo).
 - Procesos de datos en `.github/workflows/` (macro, carry, markets, cot, fxindex, sectors, tv, watchdog). Corren solos desde el 16-dic-2026; el repo viejo `tfxbasket` quedó archivado.
