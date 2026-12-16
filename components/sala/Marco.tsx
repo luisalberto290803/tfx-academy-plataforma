@@ -1,6 +1,7 @@
 import type { Miembro } from "@/lib/miembro";
 import { estadoPlan, nombrePlan } from "@/lib/miembro";
 import Tema from "@/components/Tema";
+import Plegar from "./Plegar";
 import s from "./sala.module.css";
 
 export const SECCIONES = [
@@ -30,12 +31,15 @@ export default function Marco({ m, activo, ceja, titulo, acciones, cuadricula, c
   return (
     <div className={s.marco}>
       <aside className={s.lado}>
+        <div className={s.ladoCabeza}>
         <a className={s.marca} href="/inicio">
           <svg width="26" height="30" viewBox="0 0 30 34" aria-hidden="true">
             <path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinejoin="round" />
           </svg>
           <span>TFX Academy</span>
         </a>
+        <Plegar className={s.plegar} />
+        </div>
         <nav className={s.menu} aria-label="Menú del miembro">
           {SECCIONES.map(([t, href]) => (
             <a key={href} href={href} className={`${s.item} ${t === activo ? s.itemOn : ""}`} aria-current={t === activo ? "page" : undefined}>

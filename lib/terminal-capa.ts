@@ -46,6 +46,18 @@ html.tfx-int .panel{border-radius:16px}
   background:var(--panel);border-right:1px solid var(--line);font-family:var(--f-body);overflow-y:auto}
 #tfxLado .marca{display:flex;align-items:center;gap:10px;padding:0 8px;color:var(--ink);text-decoration:none;font-weight:700;font-size:17px}
 #tfxLado .marca svg{width:24px;height:28px;flex:none}
+#tfxLado .cabeza{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tfxLado .plegar{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;padding:0}
+#tfxLado .plegar:hover{color:var(--ink);background:var(--soft)}
+#tfxLado .plegar svg{transition:transform .25s ease}
+#tfxLado,html.tfx-int body,#tfxCarga{transition:width .25s ease,padding-left .25s ease,left .25s ease}
+html.tfx-int.tfx-corto{--lado:62px}
+html.tfx-corto #tfxLado{padding:22px 8px;align-items:center;overflow:hidden}
+html.tfx-corto #tfxLado .cabeza{flex-direction:column;gap:14px}
+html.tfx-corto #tfxLado .marca{padding:0}
+html.tfx-corto #tfxLado .marca span,html.tfx-corto #tfxLado nav,html.tfx-corto #tfxLado .sub,html.tfx-corto #tfxLado .plan,html.tfx-corto #tfxLado .salir{display:none}
+html.tfx-corto #tfxLado .plegar svg{transform:scaleX(-1)}
+@media (prefers-reduced-motion:reduce){#tfxLado,html.tfx-int body,#tfxCarga,#tfxLado .plegar svg{transition:none}}
 #tfxLado nav{display:flex;flex-direction:column;gap:2px}
 #tfxLado nav>a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:600;color:var(--i-text-2)}
 #tfxLado nav>a:hover{background:var(--soft);color:var(--ink)}
@@ -105,6 +117,9 @@ html.tfx-int main{max-width:none}
   #tfxLado nav>a{padding:8px 10px;white-space:nowrap}
   #tfxLado nav>a small{display:none}
   #tfxLado .marca{font-size:0;gap:0;padding:0}
+  #tfxLado .marca span,#tfxLado .plegar{display:none}
+  html.tfx-corto #tfxLado nav,html.tfx-corto #tfxLado .sub{display:flex}
+  html.tfx-corto #tfxLado{padding:10px 14px}
   #tfxLado .sub button{white-space:nowrap}
   #tfxLado .plan{display:none}
 }
@@ -117,10 +132,14 @@ export const CAPA_JS = `
   var d=document.documentElement;d.classList.add('tfx-int','nointro');
   var t=null;try{t=localStorage.getItem('tfx-tema')||localStorage.getItem('tfx-theme');}catch(e){}
   if(t!=='light'&&t!=='dark')t='dark';
+  try{if(localStorage.getItem('tfx-lado')==='corto')d.classList.add('tfx-corto');}catch(e){}
   d.setAttribute('data-theme',t);try{localStorage.setItem('tfx-theme',t);localStorage.setItem('tfx-tema',t);sessionStorage.setItem('tfx-intro','1');}catch(e){}
   new MutationObserver(function(){var v=d.getAttribute('data-theme');if(v==='light'||v==='dark')try{localStorage.setItem('tfx-tema',v);}catch(e){}}).observe(d,{attributes:true,attributeFilter:['data-theme']});
   function listo(){
     var lado=document.getElementById('tfxLado');if(!lado)return;
+    var pl=document.getElementById('tfxPlegar');
+    function etiqueta(){var c=d.classList.contains('tfx-corto');pl.setAttribute('aria-expanded',String(!c));pl.setAttribute('aria-label',c?'Mostrar menú':'Ocultar menú');pl.title=c?'Mostrar menú':'Ocultar menú';}
+    if(pl){etiqueta();pl.addEventListener('click',function(){var c=d.classList.toggle('tfx-corto');try{localStorage.setItem('tfx-lado',c?'corto':'');}catch(e){}etiqueta();setTimeout(function(){window.dispatchEvent(new Event('resize'));},260);});}
     var menu=document.getElementById('menu'),cinta=document.querySelector('.top .tape');
     if(menu&&cinta)cinta.insertAdjacentElement('afterend',menu);
     var enSent=/sentimiento\.html$/.test(location.pathname),PRIMERO={hoy:'hoy',contexto:'resumen',catalizadores:'catalizador',mercado:'distribucion',tv:'tv'};
@@ -167,7 +186,7 @@ export function menuLateral(plan: string, conPortal: boolean): string {
   void conPortal;
   const portal = `<a class="cuenta" href="/cuenta">Administrar mi plan</a>`;
   return `<aside id="tfxLado" aria-label="Menú de la sala">
-<a class="marca" href="/inicio">${RAYO}TFX Academy</a>
+<div class="cabeza"><a class="marca" href="/inicio">${RAYO}<span>TFX Academy</span></a><button type="button" id="tfxPlegar" class="plegar" aria-controls="tfxLado" aria-expanded="true" aria-label="Ocultar menú" title="Ocultar menú"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4v16" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 10-2 2 2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <nav aria-label="Menú del miembro">
 <a href="/inicio">Inicio</a>
 <a href="#hoy" data-seccion="terminal" class="on" onclick="return false">Terminal<small aria-hidden="true">▾</small></a>

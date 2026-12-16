@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0F1C2E" };
 
 // Aplica el tema guardado antes de pintar, para que no parpadee al cargar.
-const temaGuardado = `try{var t=localStorage.getItem('tfx-tema');if(t){document.documentElement.dataset.theme=t}}catch(e){}`;
+const temaGuardado = `try{var t=localStorage.getItem('tfx-tema');if(t){document.documentElement.dataset.theme=t}if(localStorage.getItem('tfx-lado')==='corto'){document.documentElement.classList.add('tfx-corto')}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
