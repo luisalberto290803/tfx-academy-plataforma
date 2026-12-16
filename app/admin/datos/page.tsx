@@ -4,7 +4,7 @@ import { exigirEquipo } from "@/lib/admin";
 import { leerPlantilla, PRINCIPALES, type Lectura, type Manual } from "@/lib/datos-manuales";
 import { bucketMaterial } from "@/lib/material";
 import Archivo from "@/components/Archivo";
-import { CLAVE, guardarJson, leerJson, manualActual, PROPUESTA } from "./manual";
+import { CLAVE, guardarJson, lanzarCalculo, leerJson, manualActual, PROPUESTA } from "./manual";
 import s from "../admin.module.css";
 
 export const dynamic = "force-dynamic";
@@ -45,8 +45,9 @@ async function confirmar() {
   const nuevo: Manual = { ...actual, ...p.nuevo, _actualizado: new Date().toISOString(), _por: email };
   await guardarJson(CLAVE, nuevo);
   await bucketMaterial()?.delete(PROPUESTA);
+  const lanzado = await lanzarCalculo();
   revalidatePath(IR);
-  redirect(`${IR}?ok=1`);
+  redirect(`${IR}?ok=${lanzado ? "1" : "2"}`);
 }
 
 async function descartar() {
@@ -71,9 +72,10 @@ export default async function DatosManuales({ searchParams }: Props) {
         Datos <span style={{ color: "var(--gold)" }}>manuales</span>
       </h1>
       <p className={s.sub}>
-        ISM, Conference Board y UMich no se descargan solos porque tienen licencia. Baja la plantilla, cambia los números cuando salga un dato nuevo y súbela. La terminal los toma en su siguiente actualización: entre semana, después de los datos de las 8:30 de Nueva York y al cierre.
+        ISM, Conference Board y UMich no se descargan solos porque tienen licencia. Baja la plantilla, cambia los números cuando salga un dato nuevo y súbela. Al confirmar, la terminal se recalcula y los muestra en unos minutos.
       </p>
-      {q.ok && <p className={s.ok}>Listo, datos guardados. La terminal los muestra después de su siguiente actualización (mañana o cierre de Nueva York, entre semana).</p>}
+      {q.ok === "1" && <p className={s.ok}>Listo, datos guardados. La terminal se está recalculando y los muestra en unos 3 minutos.</p>}
+      {q.ok === "2" && <p className={s.ok}>Datos guardados. No se pudo lanzar el cálculo ahora; la terminal los muestra en su siguiente actualización (mañana o cierre de Nueva York, entre semana).</p>}
       {q.error && ERRORES[q.error] && <p className={s.malo}>{ERRORES[q.error]}</p>}
 
       {propuesta && (

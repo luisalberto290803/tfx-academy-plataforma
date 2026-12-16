@@ -1,0 +1,25 @@
+name: Configurar el disparador de datos manuales
+
+# Se corre una vez (o cuando se cambie el token): copia el secreto DISPARADOR_TOKEN de GitHub al Worker como
+# GITHUB_DISPARADOR, para que Administración → Datos manuales recalcule la terminal al guardar.
+# El token nunca se escribe en el repo ni en los registros.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  token:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Copiar el token al Worker
+        env:
+          DISPARADOR_TOKEN: ${{ secrets.DISPARADOR_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$DISPARADOR_TOKEN" || { echo "Falta el secreto DISPARADOR_TOKEN en GitHub"; exit 1; }
+          printf '%s' "$DISPARADOR_TOKEN" | npx --yes wrangler@4 secret put GITHUB_DISPARADOR --name tfx-academy-plataforma
