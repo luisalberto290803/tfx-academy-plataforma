@@ -66,6 +66,7 @@ const dato = (k: string, v: string) =>
 // Idea, reporte o aviso nuevo publicado en Ideas y reportes.
 export function correoPublicacion(pub: Publicacion, base: string): Correo {
   const tipo = TIPOS[pub.tipo];
+  const nuevo = pub.tipo === "idea" ? "nueva" : "nuevo"; // "Idea nueva", "Reporte nuevo", "Aviso nuevo"
   const resumen = (pub.resumen ?? "").trim();
   const niveles = pub.niveles?.length ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 14px;">${pub.niveles.map((n) => dato(n.k, n.v)).join("")}</table>` : "";
   const pares = pub.pares?.length ? p(`Pares: ${pub.pares.join(", ")}`) : "";
@@ -73,8 +74,8 @@ export function correoPublicacion(pub: Publicacion, base: string): Correo {
   return {
     asunto: `${tipo}: ${pub.titulo}`,
     html: marco({
-      previo: resumen.slice(0, 120) || `${tipo} nueva en la sala`,
-      ceja: `${tipo} nueva`,
+      previo: resumen.slice(0, 120) || `${tipo} ${nuevo} en la sala`,
+      ceja: `${tipo} ${nuevo}`,
       titulo: esc(pub.titulo),
       cuerpo: (resumen ? p(resumen) : "") + pares + niveles + (pub.invalidacion ? p(`Qué la invalidaría: ${pub.invalidacion}`) : ""),
       boton: { texto: pub.tipo === "idea" ? "Ver la idea completa" : "Abrir en la sala", url },
