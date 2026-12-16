@@ -8,7 +8,6 @@ type Props = { nombre: string; correo: string; whatsapp: string; avisos: Record<
 
 const AVISOS = [
   ["ideas", "Correo con ideas nuevas y datos importantes"],
-  ["semanal", "Resumen semanal de la idea de la semana"],
   ["vivo", "Correo cuando empieza una sesión en vivo"],
   ["comunidad", "Correo con los avisos del equipo en la comunidad"],
   ["anuncios", "Anuncios que manda el equipo por correo"],

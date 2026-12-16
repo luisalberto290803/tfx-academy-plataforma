@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { secreto } from "@/lib/entorno";
 import { destinatarios, urlBase } from "@/lib/correo";
 import { CAMPOS, type Publicacion } from "@/lib/publicaciones";
-import { correoAvisoComunidad, correoEnVivo, correoPublicacion, correoSemanal } from "@/lib/correos/plantillas";
+import { correoAvisoComunidad, correoEnVivo, correoPublicacion } from "@/lib/correos/plantillas";
 import s from "../admin.module.css";
 
 export const dynamic = "force-dynamic";
@@ -13,14 +13,13 @@ export default async function AdminCorreos() {
   await exigirEquipo();
   const db = supabaseAdmin();
   const base = await urlBase();
-  const [{ data: pubs }, { data: ses }, { data: msg }, ideas, vivo, comunidad, semanal] = await Promise.all([
+  const [{ data: pubs }, { data: ses }, { data: msg }, ideas, vivo, comunidad] = await Promise.all([
     db.from("publicaciones").select(CAMPOS).not("publicado_en", "is", null).order("publicado_en", { ascending: false }).limit(5),
     db.from("sesiones_vivo").select("id, titulo, inicia").eq("cancelada", false).order("inicia", { ascending: false }).limit(3),
     db.from("mensajes").select("id, canal, hilo_id, texto").eq("es_equipo", true).eq("oculto", false).order("creado", { ascending: false }).limit(1),
     destinatarios("ideas"),
     destinatarios("vivo"),
     destinatarios("comunidad"),
-    destinatarios("semanal"),
   ]);
   const ejemplo: Publicacion = {
     id: 0,
@@ -45,7 +44,6 @@ export default async function AdminCorreos() {
     { nombre: "Idea o reporte nuevo", a: ideas.length, c: correoPublicacion(lista[0] ?? ejemplo, base) },
     { nombre: "Sesión en vivo", a: vivo.length, c: correoEnVivo(sesion, base) },
     { nombre: "Aviso en la comunidad", a: comunidad.length, c: correoAvisoComunidad({ id: aviso.id, canal: aviso.canal, nombreCanal: aviso.canal, texto: aviso.texto, hilo: aviso.hilo_id }, base) },
-    { nombre: "Resumen semanal", a: semanal.length, c: correoSemanal({ pubs: lista, sesiones: [], desde: "" }, base) },
   ];
   const listo = !!secreto("RESEND_API_KEY") && !!secreto("CORREO_REMITENTE");
 
