@@ -1,0 +1,46 @@
+name: Sentimiento de mercado
+
+# Proceso de datos de la terminal (sección Sentimiento). Baja del bucket privado el archivo actual, lo recalcula con
+# terminal/scripts/sentimiento (FRED, CFTC y Yahoo) y sube solo lo que cambió.
+# Corre antes de la apertura de Nueva York (overnight y cierres de Asia y Europa), a media sesión y después del cierre.
+
+on:
+  schedule:
+    - cron: '20 12 * * 1-5'  # 7:20 NY (horario estándar) / 8:20 (verano)
+    - cron: '0 15 * * 1-5'   # media sesión de NY
+    - cron: '30 22 * * 1-5'  # después del cierre: score del día cuando FRED publica
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-sentimiento
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g wrangler@4
+      - name: Traer los datos actuales
+        run: node scripts/terminal/r2.mjs bajar sentimiento.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Descargar, calcular y validar
+        working-directory: terminal
+        run: node scripts/sentimiento/update.mjs
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+      - name: Subir lo que cambió
+        run: node scripts/terminal/r2.mjs subir sentimiento.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

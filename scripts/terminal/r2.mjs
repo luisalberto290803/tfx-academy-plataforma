@@ -24,7 +24,7 @@ const HUELLAS = join(RAIZ, ".r2-huellas.json"); // qué se bajó y con qué cont
 export const DATOS = [
   "calendar.json", "carry.json", "charts.json", "cot.json", "dist.json", "fxindex.json", "macro.json",
   "markets.json", "mkt-live.json", "nowcast.json", "reports.json", "seas.json", "sectors.json",
-  "snapshot.json", "tv.json", "vol.json",
+  "sentimiento.json", "sentimiento-motivos.json", "snapshot.json", "tv.json", "vol.json",
 ];
 const MANUALES = ["manual.json", "tv-config.json"];
 
@@ -88,7 +88,7 @@ function archivos(dir) {
 
 // La página y su código se publican cuando cambian en main (workflow terminal.yml).
 function codigo() {
-  const lista = ["index.html", ...archivos(join(RAIZ, "assets")).map((p) => relative(RAIZ, p).split(sep).join("/")), ...MANUALES.map((m) => `data/${m}`)];
+  const lista = ["index.html", "sentimiento.html", ...archivos(join(RAIZ, "assets")).map((p) => relative(RAIZ, p).split(sep).join("/")), ...MANUALES.map((m) => `data/${m}`)];
   const tmp = join(RAIZ, ".r2-codigo.json");
   let anterior = {};
   try {
