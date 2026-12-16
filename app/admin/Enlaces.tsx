@@ -12,6 +12,7 @@ const VISTAS = [
   ["/admin/comunidad", "Comunidad"],
   ["/admin/canales", "Canales"],
   ["/admin/testimonios", "Testimonios"],
+  ["/admin/sentimiento", "Sentimiento"],
   ["/admin/correos", "Correos"],
   ["/admin/miembros", "Miembros"],
   ["/admin/mentoria", "Mentoría"],
@@ -19,7 +20,7 @@ const VISTAS = [
 
 export default function Enlaces({ admin }: { admin: boolean }) {
   const ruta = usePathname();
-  const vistas = admin ? VISTAS : VISTAS.filter(([href]) => href === "/admin/publicar" || href === "/admin/academia" || href === "/admin/material" || href === "/admin/en-vivo" || href === "/admin/comunidad" || href === "/admin/canales" || href === "/admin/testimonios");
+  const vistas = admin ? VISTAS : VISTAS.filter(([href]) => href === "/admin/publicar" || href === "/admin/academia" || href === "/admin/material" || href === "/admin/en-vivo" || href === "/admin/comunidad" || href === "/admin/canales" || href === "/admin/testimonios" || href === "/admin/sentimiento");
   return (
     <>
       {vistas.map(([href, t]) => (
