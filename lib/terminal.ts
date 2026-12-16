@@ -26,7 +26,7 @@ export function bucketTerminal(): BucketR2 | null {
 }
 
 // Solo se entrega lo que la terminal necesita. Cualquier otra ruta da 404.
-const PERMITIDO = /^(index\.html|assets\/[\w.-]+|data\/[\w.-]+\.json|reports\/[\w-]+\/[^/]+)$/;
+const PERMITIDO = /^(index\.html|sentimiento\.html|assets\/[\w.-]+|data\/[\w.-]+\.json|reports\/[\w-]+\/[^/]+)$/;
 
 export function claveValida(ruta: string): boolean {
   return PERMITIDO.test(ruta) && !ruta.includes("..");

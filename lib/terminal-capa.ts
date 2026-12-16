@@ -111,11 +111,15 @@ export const CAPA_JS = `
     var lado=document.getElementById('tfxLado');if(!lado)return;
     var menu=document.getElementById('menu'),cinta=document.querySelector('.top .tape');
     if(menu&&cinta)cinta.insertAdjacentElement('afterend',menu);
+    var enSent=/sentimiento\.html$/.test(location.pathname),PRIMERO={hoy:'hoy',contexto:'resumen',catalizadores:'catalizador',mercado:'distribucion',tv:'tv'};
     lado.querySelectorAll('[data-ir]').forEach(function(b){b.addEventListener('click',function(){
-      var g=document.querySelector('#groups [data-g="'+b.getAttribute('data-ir')+'"]');if(g)g.click();
+      var ir=b.getAttribute('data-ir');
+      if(ir==='sentimiento'){if(!enSent)location.href='/terminal/sentimiento.html';return;}
+      if(enSent){location.href='/terminal#'+(PRIMERO[ir]||'hoy');return;}
+      var g=document.querySelector('#groups [data-g="'+ir+'"]');if(g)g.click();
     });});
     function marcar(){
-      var a=document.querySelector('#groups [aria-current="true"]'),g=a?a.getAttribute('data-g'):'hoy';
+      var a=document.querySelector('#groups [aria-current="true"]'),g=enSent?'sentimiento':a?a.getAttribute('data-g'):'hoy';
       lado.querySelectorAll('[data-ir]').forEach(function(b){var on=b.getAttribute('data-ir')===g;b.setAttribute('aria-current',String(on));});
 
     }
@@ -139,6 +143,7 @@ export function menuLateral(plan: string, conPortal: boolean): string {
     ["contexto", "Contexto"],
     ["catalizadores", "Catalizadores"],
     ["mercado", "Mercado"],
+    ["sentimiento", "Sentimiento"],
     ["tv", "TV"],
   ]
     .map(([g, t]) => `<button type="button" data-ir="${g}" aria-current="false">${t}</button>`)

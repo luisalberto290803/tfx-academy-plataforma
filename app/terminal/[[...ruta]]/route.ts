@@ -32,7 +32,7 @@ function nombrePlan(sala?: EstadoSala): string {
 export async function GET(request: NextRequest, { params }: { params: Promise<{ ruta?: string[] }> }) {
   const { ruta = [] } = await params;
   const clave = ruta.length === 0 ? "index.html" : ruta.map(decodeURIComponent).join("/");
-  const esPagina = clave === "index.html";
+  const esPagina = clave === "index.html" || clave === "sentimiento.html";
 
   const { acceso, sala } = await permiso();
   if (acceso !== "ok") {
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     destino.search = "";
     if (acceso === "sin-sesion") {
       destino.pathname = "/acceso";
-      destino.searchParams.set("siguiente", "/terminal");
+      destino.searchParams.set("siguiente", clave === "sentimiento.html" ? "/terminal/sentimiento.html" : "/terminal");
     } else {
       destino.pathname = "/sin-acceso";
       destino.searchParams.set("lugar", "terminal");
@@ -61,7 +61,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   };
 
   if (esPagina) {
-    const objeto = await bucket.get("index.html");
+    const objeto = await bucket.get(clave);
     if (!objeto) return new NextResponse("La terminal se está cargando. Intenta en unos minutos.", { status: 503 });
     const integrada = { plan: nombrePlan(sala), portal: sala?.tipo === "activa" && Boolean(sala.clienteId) };
     return new NextResponse(prepararPagina(await objeto.text(), { integrada }), { headers: encabezados });
