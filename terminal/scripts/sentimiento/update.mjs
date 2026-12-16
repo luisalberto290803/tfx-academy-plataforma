@@ -168,7 +168,8 @@ async function regionales() {
 // Cada bloque es independiente: si uno falla se conserva lo que había en el archivo anterior.
 async function main() {
   if (!KEY) throw new Error("Falta el secreto FRED_API_KEY");
-  const previo = existsSync(SALIDA) ? JSON.parse(readFileSync(SALIDA, "utf8")) : {};
+  let previo = {};
+  try { if (existsSync(SALIDA)) previo = JSON.parse(readFileSync(SALIDA, "utf8")); } catch { console.log("Sin archivo anterior válido: se arma desde cero."); }
   const nuevo = { ...previo };
   const bloques = { riesgo, rv: volatilidad, cot, ratios, overnight, regional: regionales };
   let fallos = 0;
