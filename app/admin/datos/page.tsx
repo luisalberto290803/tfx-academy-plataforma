@@ -71,9 +71,9 @@ export default async function DatosManuales({ searchParams }: Props) {
         Datos <span style={{ color: "var(--gold)" }}>manuales</span>
       </h1>
       <p className={s.sub}>
-        ISM, Conference Board y UMich no se descargan solos porque tienen licencia. Baja la plantilla, cambia los números cuando salga un dato nuevo y súbela. La terminal los toma en su siguiente actualización (varias veces al día).
+        ISM, Conference Board y UMich no se descargan solos porque tienen licencia. Baja la plantilla, cambia los números cuando salga un dato nuevo y súbela. La terminal los toma en su siguiente actualización: entre semana, después de los datos de las 8:30 de Nueva York y al cierre.
       </p>
-      {q.ok && <p className={s.ok}>Listo, datos guardados. La terminal los toma en su siguiente actualización.</p>}
+      {q.ok && <p className={s.ok}>Listo, datos guardados. La terminal los muestra después de su siguiente actualización (mañana o cierre de Nueva York, entre semana).</p>}
       {q.error && ERRORES[q.error] && <p className={s.malo}>{ERRORES[q.error]}</p>}
 
       {propuesta && (
