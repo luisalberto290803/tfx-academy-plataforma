@@ -1,5 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { CAPA_CSS, CAPA_JS, menuLateral } from "./terminal-capa";
+import { CAPA_CSS, CAPA_JS, CARGANDO, menuLateral } from "./terminal-capa";
 
 // La terminal (página, código, datos y reportes) vive en el bucket privado de R2 "tfx-terminal".
 // La llena .github/workflows/terminal.yml. Nada de esto se publica como archivo estático:
@@ -78,7 +78,7 @@ return f(u,o).then(function(r){if(r.status===401){location.href='/acceso?siguien
   if (opciones.integrada) {
     // Las letras de la terminal (Montserrat, Syncopate, IBM Plex Mono) ya no se usan: va Schibsted Grotesk local.
     salida = salida.replace(/<link[^>]+fonts\.googleapis\.com\/css2[^>]*>/i, "");
-    salida = salida.replace(/<body([^>]*)>/i, `<body$1>${menuLateral(opciones.integrada.plan, opciones.integrada.portal)}`);
+    salida = salida.replace(/<body([^>]*)>/i, `<body$1>${menuLateral(opciones.integrada.plan, opciones.integrada.portal)}${CARGANDO}`);
   }
   salida = salida.replace(/<\/body>/i, `${pie}</body>`);
   return salida;

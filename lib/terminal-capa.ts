@@ -82,6 +82,18 @@ html.tfx-int #lvl button[aria-pressed="true"]{background:var(--gold);color:var(-
 html.tfx-int .tk b{font-size:14px}
 html.tfx-int main{max-width:none}
 
+/* Animación de carga: el rayo se dibuja mientras llegan los datos; se va sola con el evento tfx-listo */
+#tfxCarga{position:fixed;top:0;right:0;bottom:0;left:var(--lado);z-index:35;display:grid;place-items:center;background:var(--bg);transition:opacity .35s ease,visibility .35s}
+#tfxCarga.fuera{opacity:0;visibility:hidden}
+#tfxCarga div{display:flex;flex-direction:column;align-items:center;gap:18px;font:600 15px var(--f-body);color:var(--i-text-2)}
+#tfxCarga svg{width:54px;height:62px;overflow:visible}
+#tfxCarga path{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90;animation:tfxRayo 1.4s ease-in-out infinite}
+#tfxCarga .barra{width:160px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+#tfxCarga .barra i{display:block;height:100%;width:40%;background:var(--gold);border-radius:2px;animation:tfxBarra 1.2s ease-in-out infinite}
+@keyframes tfxRayo{0%{stroke-dashoffset:90}55%{stroke-dashoffset:0}100%{stroke-dashoffset:-90}}
+@keyframes tfxBarra{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#tfxCarga path{animation:none;stroke-dashoffset:0}#tfxCarga .barra i{animation:none;width:100%}}
+
 /* Aviso de riesgo al pie */
 .tfx-riesgo{margin:32px 0 24px;padding:14px clamp(16px,2.4vw,32px) 0;border-top:1px solid var(--line);font:13px/1.6 var(--f-body);color:var(--muted)}
 
@@ -128,8 +140,12 @@ export const CAPA_JS = `
     marcar();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',listo);else listo();
+  function quitar(){var c=document.getElementById('tfxCarga');if(!c||c.classList.contains('fuera'))return;c.classList.add('fuera');setTimeout(function(){c.remove();},400);}
+  document.addEventListener('tfx-listo',quitar);setTimeout(quitar,25000);
 })();
 `;
+
+export const CARGANDO = `<div id="tfxCarga" role="status" aria-live="polite"><div><svg viewBox="0 0 30 34" aria-hidden="true"><path d="M24 2 6 18h9l-9 14 18-17h-9z"></path></svg><span class="barra"><i></i></span><span>Cargando la terminal</span></div></div>`;
 
 const RAYO = `<svg viewBox="0 0 30 34" aria-hidden="true"><path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"></path></svg>`;
 
