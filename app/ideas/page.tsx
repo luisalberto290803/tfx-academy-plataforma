@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Marco from "@/components/sala/Marco";
 import { miembro } from "@/lib/miembro";
 import { supabaseServidor } from "@/lib/supabase/server";
-import { fechaCorta, parrafos, publicadas, RIESGO, TIPOS, type Publicacion } from "@/lib/publicaciones";
+import { conEnlaces, fechaCorta, parrafos, publicadas, RIESGO, TIPOS, vistaEnlace, type Publicacion } from "@/lib/publicaciones";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import YouTube from "@/components/sala/YouTube";
 import { reportesTerminal } from "@/lib/datos-terminal";
 import s from "./ideas.module.css";
 
@@ -61,6 +63,19 @@ export default async function Ideas({ searchParams }: { searchParams: Promise<{ 
 
   const visibles = entradas.filter((e) => f === "todo" || e.grupo === f);
   const sel = visibles.find((e) => e.clave === p) ?? visibles[0];
+  // Imágenes de la publicación abierta: enlaces firmados que vencen en una hora (el bucket es privado).
+  const imgs = sel?.pub?.imagenes ?? [];
+  const firmadas = imgs.length ? (await supabaseAdmin().storage.from("reportes").createSignedUrls(imgs.map((im) => im.ruta), 3600)).data ?? [] : [];
+  const conLinks = (t: string) =>
+    conEnlaces(t).map((x, i) =>
+      x.url ? (
+        <a key={i} href={x.url} target="_blank" rel="noopener noreferrer">
+          {x.t}
+        </a>
+      ) : (
+        x.t
+      ),
+    );
   const enlace = (clave: string) => `/ideas?${new URLSearchParams({ ...(f !== "todo" ? { f } : {}), p: clave })}`;
 
   return (
@@ -106,7 +121,7 @@ export default async function Ideas({ searchParams }: { searchParams: Promise<{ 
             <h2>{sel.titulo}</h2>
             {sel.pub ? (
               <>
-                {sel.pub.resumen && <p className={s.resumen}>{sel.pub.resumen}</p>}
+                {sel.pub.resumen && <p className={s.resumen}>{conLinks(sel.pub.resumen)}</p>}
                 {sel.pub.niveles.length > 0 && (
                   <div className={s.niveles}>
                     {sel.pub.niveles.map((n) => (
@@ -117,13 +132,28 @@ export default async function Ideas({ searchParams }: { searchParams: Promise<{ 
                     ))}
                   </div>
                 )}
+                {imgs.length > 0 && (
+                  <div className={s.galeria}>
+                    {imgs.map((im, i) =>
+                      firmadas[i]?.signedUrl ? (
+                        <figure key={im.ruta}>
+                          <a href={firmadas[i].signedUrl} target="_blank" rel="noopener">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={firmadas[i].signedUrl} alt={im.pie || `Imagen ${i + 1} de ${sel.titulo}`} loading="lazy" decoding="async" />
+                          </a>
+                          {im.pie && <figcaption>{im.pie}</figcaption>}
+                        </figure>
+                      ) : null,
+                    )}
+                  </div>
+                )}
                 {(sel.pub.contexto || sel.pub.invalidacion) && (
                   <div className={s.texto}>
                     {sel.pub.contexto && (
                       <>
                         <h3>Contexto</h3>
                         {parrafos(sel.pub.contexto).map((t, i) => (
-                          <p key={i}>{t}</p>
+                          <p key={i}>{conLinks(t)}</p>
                         ))}
                       </>
                     )}
@@ -131,13 +161,35 @@ export default async function Ideas({ searchParams }: { searchParams: Promise<{ 
                       <>
                         <h3>Qué invalidaría la idea</h3>
                         {parrafos(sel.pub.invalidacion).map((t, i) => (
-                          <p key={i}>{t}</p>
+                          <p key={i}>{conLinks(t)}</p>
                         ))}
                       </>
                     )}
                   </div>
                 )}
+                {(sel.pub.enlaces ?? []).map((e) => {
+                  const v = vistaEnlace(e.url);
+                  if (v.tipo === "youtube") return <YouTube key={e.url} id={v.id} titulo={e.texto || sel.titulo} />;
+                  if (v.tipo === "tradingview")
+                    return (
+                      <a key={e.url} className={s.galeria} href={e.url} target="_blank" rel="noopener noreferrer">
+                        <figure>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={v.imagen} alt={e.texto || "Gráfico de TradingView"} loading="lazy" decoding="async" />
+                          {e.texto && <figcaption>{e.texto}</figcaption>}
+                        </figure>
+                      </a>
+                    );
+                  return null;
+                })}
                 <div className={s.botones}>
+                  {(sel.pub.enlaces ?? [])
+                    .filter((e) => vistaEnlace(e.url).tipo === "link")
+                    .map((e) => (
+                      <a key={e.url} className={s.boton2} href={e.url} target="_blank" rel="noopener noreferrer">
+                        {e.texto || `Abrir en ${(vistaEnlace(e.url) as { sitio: string }).sitio}`}
+                      </a>
+                    ))}
                   {sel.pub.tipo !== "aviso" && (
                     <a className={s.boton} href="/terminal#posicion">
                       Ver el activo en la terminal

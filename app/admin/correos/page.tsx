@@ -35,6 +35,8 @@ export default async function AdminCorreos() {
     niveles: [{ k: "Entrada", v: "Ejemplo" }],
     pdf_path: null,
     autor: null,
+    imagenes: [],
+    enlaces: [],
   };
   const lista = (pubs ?? []) as Publicacion[];
   const sesion = ses?.[0] ?? { id: 0, titulo: "Ejemplo de sesión en vivo", inicia: new Date().toISOString() };

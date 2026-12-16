@@ -87,3 +87,10 @@
 .canalBorrar label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); cursor: pointer; }
 .canalBorrar input { accent-color: var(--gold); width: 18px; height: 18px; }
 .btnMini:disabled, .btnOro:disabled { opacity: 0.4; cursor: default; }
+/* Publicar: imágenes y enlaces */
+.imgsPub { display: flex; flex-wrap: wrap; gap: 12px; }
+.imgPub { flex: 0 1 180px; min-width: 150px; display: flex; flex-direction: column; gap: 6px; }
+.imgPub img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.quitarImg { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.enlacePub { display: flex; flex-wrap: wrap; gap: 8px; }
+.enlacePub input { flex: 1 1 220px; min-width: 0; }
