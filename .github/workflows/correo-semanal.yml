@@ -1,7 +1,7 @@
 name: Correo semanal de la sala
 
-# Domingo 18:00 de CDMX (lunes 00:00 UTC). Solo corre si la variable del repo CORREOS_ACTIVOS = si.
-# Necesita el secreto CRON_TOKEN (el mismo valor que el secreto CRON_TOKEN del Worker principal).
+# Domingo 18:00 de CDMX (lunes 00:00 UTC).
+# Necesita el secreto CRON_TOKEN de GitHub; el proceso configurar-correo-semanal.yml copia ese mismo valor al Worker.
 on:
   schedule:
     - cron: "0 0 * * 1"
@@ -9,7 +9,6 @@ on:
 
 jobs:
   semanal:
-    if: vars.CORREOS_ACTIVOS == 'si' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -1,0 +1,24 @@
+name: Configurar el correo semanal
+
+# Se corre una vez (o cuando se cambie la llave): copia el secreto CRON_TOKEN de GitHub al Worker principal, para
+# que la plataforma acepte la llamada del domingo. La llave nunca se escribe en el repo ni en los registros.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  llave:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Copiar CRON_TOKEN al Worker
+        env:
+          CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CRON_TOKEN" || { echo "Falta el secreto CRON_TOKEN en GitHub"; exit 1; }
+          printf '%s' "$CRON_TOKEN" | npx --yes wrangler@4 secret put CRON_TOKEN --name tfx-academy-plataforma
