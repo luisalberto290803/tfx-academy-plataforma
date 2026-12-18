@@ -45,6 +45,10 @@ async function main() {
   }
   const now = new Date(), next = build(raw, now.toISOString());
   const problems = validate(next, prev, now.toISOString().slice(0, 10));
+  // Por la noche Yahoo a veces devuelve un corte de un día antes durante un rato. No es un error: se conserva el
+  // archivo publicado sin marcar fallo (evita correos de GitHub) y la siguiente corrida lo toma.
+  const atrasado = problems.filter(p => p.startsWith('el corte nuevo'));
+  if (atrasado.length && atrasado.length === problems.length) { console.log('::notice::Yahoo devolvió un corte atrasado; se conserva el publicado. ' + atrasado[0]); return; }
   if (problems.length) { console.error('Validación fallida; se conserva el archivo anterior:\n- ' + problems.join('\n- ')); process.exit(1); }
   const norm = o => JSON.stringify({ ...o, at: null });
   if (prev && norm(prev) === norm(next)) { console.log('Sin datos nuevos.'); return; }
