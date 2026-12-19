@@ -652,25 +652,29 @@ const tvClone=x=>JSON.parse(JSON.stringify(x));
 // TFX en vivo: cuando el equipo transmite por YouTube (sesión marcada "en vivo" en Administración), la plataforma la
 // entrega en /api/vivo y aparece como primer canal, con el chat de YouTube en el panel lateral. /terminal?vivo=1#tv
 // (botón "Ver en vivo" de Inicio) la abre directamente.
-let tvTFX=null,tvVerChat=true,tvQuiereVivo=new URLSearchParams(location.search).has('vivo');
+const TFXOFF={id:'tfx-vivo',n:'TFX en vivo',sub:'Transmisiones del equipo de TFX',cat:'mercados',lang:'es',k:'off',v:'',tfx:true,prox:null};
+let tvTFX=TFXOFF,tvVerChat=true,tvQuiereVivo=new URLSearchParams(location.search).has('vivo');
 const tvBase=()=>Array.isArray(S.tvcfg)&&S.tvcfg.length?S.tvcfg:[TVBB];
-const tvCh=()=>tvTFX?[tvTFX,...tvBase()]:tvBase();
+const tvCh=()=>[tvTFX,...tvBase()];
+// Sin transmisión, el canal de TFX queda en la lista pero no se elige solo: se abre el primer canal de noticias.
+const tvFirst=()=>{const L=tvCh();return L.find(c=>c.k!=='off')||L[0];};
 const tvHost=u=>{try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return u;}};
 let tv=Object.assign({sel:'',mini:false,wide:false,cat:'todos',tab:'notas',tag:'todas'},store.get('tv2',{}));
 tv.full=false;tv.hold=false;
 let tvBox=null,tvKey='',tvLoop=0,tvRO=null,tvDraft=store.get('tvdraft',''),tvTag=null,tvTick=0,tvZ='';
 const tvSv=()=>store.set('tv2',{sel:tv.sel,mini:tv.mini,wide:tv.wide,cat:tv.cat,tab:tv.tab,tag:tv.tag});
-const tvCur=()=>{const L=tvCh();return L.find(c=>c.id===tv.sel)||L[0];};
+const tvCur=()=>{const L=tvCh();return L.find(c=>c.id===tv.sel)||tvFirst();};
 // A channel plays through the live video found by .github/workflows/tv.yml (data/tv.json); without it, through the
 // channel's own live embed, which not every channel answers (Yahoo Finance, Fox Business and Reuters do not).
 const tvLiveId=c=>c.k==='channel'&&S.tvlive&&S.tvlive[c.v]?S.tvlive[c.v].v:'';
-const tvProg=c=>c.k==='channel'&&S.tvlive&&S.tvlive[c.v]?(S.tvlive[c.v].t||''):'';
+const tvWhenTFX=t=>new Date(t).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:TZ});
+const tvProg=c=>c.tfx?(c.k==='off'?(c.prox?`Próximo en vivo: ${tvWhenTFX(c.prox.inicia)}`:''):(c.sub||'')):c.k==='channel'&&S.tvlive&&S.tvlive[c.v]?(S.tvlive[c.v].t||''):'';
 const tvKnown=()=>!!(S.tvlive&&Object.keys(S.tvlive).length);
-const tvIsLive=c=>c.k!=='channel'?true:tvKnown()?!!tvLiveId(c):null;
+const tvIsLive=c=>c.tfx?c.k==='video':c.k!=='channel'?true:tvKnown()?!!tvLiveId(c):null;
 const tvSrc=c=>{const L=tvLiveId(c);return c.k==='channel'&&!L
   ?`https://www.youtube.com/embed/live_stream?channel=${c.v}&rel=0&modestbranding=1`
   :`https://www.youtube.com/embed/${L||c.v}?rel=0&modestbranding=1`;};
-const tvLink=c=>c.k==='web'?c.v:c.k==='video'?`https://www.youtube.com/watch?v=${c.v}`:`https://www.youtube.com/channel/${c.v}/live`;
+const tvLink=c=>c.k==='off'?'':c.k==='web'?c.v:c.k==='video'?`https://www.youtube.com/watch?v=${c.v}`:`https://www.youtube.com/channel/${c.v}/live`;
 const tvMono=n=>n.replace(/\(.*?\)/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const TVIC={prev:'<path d="M15 5l-7 7 7 7"></path>',next:'<path d="M9 5l7 7-7 7"></path>',mini:'<rect x="3" y="4" width="18" height="14" rx="2"></rect><rect x="12" y="11" width="7" height="5" rx="1"></rect>',
   wide:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path>',page:'<rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8"></path>',open:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>',
@@ -692,6 +696,13 @@ function tvStop(){
 }
 function tvLoad(){
   const C=tvCur(),stage=$('tvStage');if(!stage)return;
+  if(C.k==='off'){
+    tvStop();stage.classList.remove('tall');
+    stage.innerHTML=`<div class="tv-off"><b>TFX en vivo</b><span>No hay transmisión en este momento.</span>`
+      +(C.prox?`<span>Próxima sesión: <b>${repEsc(C.prox.titulo)}</b> · ${repEsc(tvWhenTFX(C.prox.inicia))}</span>`:'<span>Cuando el equipo esté en vivo, la transmisión y su chat aparecen aquí.</span>')+`</div>`;
+    return;
+  }
+  if(stage.firstChild)stage.innerHTML='';
   const web=C.k==='web',crop=web&&C.crop&&!tv.full;
   stage.classList.toggle('tall',web&&!crop);
   tvBoxEnsure();
@@ -719,7 +730,7 @@ function tvPlace(){
   if(!tvBox)return;
   const st=$('tvStage'),onTV=view==='tv'&&st&&st.offsetParent!==null,playing=!!tvBox.querySelector('iframe');
   if(!playing){
-    if(onTV&&!tv.hold&&tvCh().length){tvLoad();}
+    if(onTV&&!tv.hold&&tvCh().length&&tvCur().k!=='off'){tvLoad();}
     return;
   }
   let mode;
@@ -771,7 +782,7 @@ function tvBar(){
     +`<button type="button" class="po-ib${tv.mini?' on':''}" data-a="mini" aria-pressed="${tv.mini}" title="Sigue viendo el canal en una ventana pequeña mientras navegas por otros módulos o bajas en esta página">${tvI('mini')}<span>Mini al navegar</span></button>`
     +`<button type="button" class="po-ib${tv.wide?' on':''}" data-a="wide" aria-pressed="${tv.wide}" title="Video grande, con las notas debajo">${tvI('wide')}<span>${tv.wide?'Compacto':'Cine'}</span></button>`
     +(web&&C.crop?`<button type="button" class="po-ib${tv.full?' on':''}" data-a="full" aria-pressed="${tv.full}" title="Si ${repEsc(tvHost(C.v))} pide comprobar que no eres un robot, usa la página completa, complétalo y vuelve a Solo el video">${tvI('page')}<span>${tv.full?'Solo el video':'Página completa'}</span></button>`:'')
-    +`<a class="po-ib" href="${repEsc(tvLink(C))}" target="_blank" rel="noopener" title="Abrir en ${web?'una ventana aparte':'YouTube'}">${tvI('open')}<span>Abrir</span></a>`
+    +(tvLink(C)?`<a class="po-ib" href="${repEsc(tvLink(C))}" target="_blank" rel="noopener" title="Abrir en ${web?'una ventana aparte':'YouTube'}">${tvI('open')}<span>Abrir</span></a>`:'')
     +`<button type="button" class="po-ib sq" id="tvInfoBtn" aria-expanded="false" aria-controls="tvInfo" aria-label="Cómo usar esta sección" title="Cómo usar esta sección">${tvI('info')}</button></div>`;
   $('tvBar').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
     if(a==='prev')tvStep(-1);else if(a==='next')tvStep(1);
@@ -795,8 +806,8 @@ function tvMd(L){
     +L.map(n=>`- **${tvWhen(n.t)} · ${n.ch}${n.tag?` · #${n.tag}`:''}** — ${n.text.replace(/\n+/g,' ')}`).join('\n')+'\n';
 }
 function tvSide(){
-  const C=tvCur(),chat=!!C.tfx&&tvVerChat,H=document.querySelector('#tv .tvs-h');
-  if(H)H.innerHTML=C.tfx
+  const C=tvCur(),enVivo=!!C.tfx&&C.k==='video',chat=enVivo&&tvVerChat,H=document.querySelector('#tv .tvs-h');
+  if(H)H.innerHTML=enVivo
     ?`<span class="tvs-tabs"><button type="button" data-t="chat" aria-pressed="${chat}" class="${chat?'on':''}">Chat del en vivo</button><button type="button" data-t="notas" aria-pressed="${!chat}" class="${chat?'':'on'}">Mis notas</button></span><span class="rep-n" id="tvnCount" hidden></span>`
     :'Mis notas <span class="rep-n" id="tvnCount" hidden></span>';
   if(H)H.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tvVerChat=b.dataset.t==='chat';tvSide();});
@@ -808,13 +819,13 @@ function tvSide(){
   tvCtx();
 }
 async function tvVivo(){
-  let v=null;
-  try{const r=await fetch('/api/vivo',{cache:'no-store',credentials:'same-origin'});if(r.ok)v=(await r.json()).vivo||null;}catch(e){}
-  const antes=tvTFX?tvTFX.v:'';
-  tvTFX=v&&v.video?{id:'tfx-vivo',n:'TFX en vivo',sub:v.titulo||'Sesión en vivo del equipo',cat:'mercados',lang:'es',k:'video',v:v.video,tfx:true}:null;
-  if(tvQuiereVivo&&tvTFX){tv.sel='tfx-vivo';tv.full=false;tv.hold=false;tvVerChat=true;}
+  let v=null,p=null;
+  try{const r=await fetch('/api/vivo',{cache:'no-store',credentials:'same-origin'});if(r.ok){const d=await r.json();v=d.vivo||null;p=d.proxima||null;}}catch(e){}
+  const antes=JSON.stringify(tvTFX);
+  tvTFX=v&&v.video?{...TFXOFF,sub:v.titulo||'Sesión en vivo del equipo',k:'video',v:v.video}:{...TFXOFF,prox:p&&p.inicia?p:null};
+  if(tvQuiereVivo&&tvTFX.k==='video'){tv.sel='tfx-vivo';tv.full=false;tv.hold=false;tvVerChat=true;}
   if(tvQuiereVivo){tvQuiereVivo=false;try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}}
-  if((tvTFX?tvTFX.v:'')!==antes&&view==='tv')renderTV();
+  if(JSON.stringify(tvTFX)!==antes&&view==='tv')renderTV();
 }
 tvVivo();setInterval(()=>{if(!document.hidden)tvVivo();},60000);
 function tvNotesUI(){
@@ -882,7 +893,7 @@ function tvCtx(){
 }
 
 function renderTV(){
-  const L=tvCh();if(!L.some(c=>c.id===tv.sel))tv.sel=L[0].id;
+  const L=tvCh();if(!L.some(c=>c.id===tv.sel))tv.sel=tvFirst().id;
   const live=L.filter(c=>tvIsLive(c)).length;
   $('tvStamp').textContent=`${L.length} canales · ${tvKnown()?`${live} en vivo ahora`:'en vivo'}`;
   $('tvGrid').classList.toggle('wide',tv.wide);

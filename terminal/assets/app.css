@@ -1113,3 +1113,4 @@ dialog#dlg::backdrop{background:color-mix(in srgb,#000 62%,transparent);backdrop
 /* TFX en vivo: chat de YouTube en el panel lateral de TV */
 .tv-chat{width:100%;height:min(68vh,560px);border:0;border-radius:10px;background:var(--panel)}
 .tvs-tabs{display:inline-flex;gap:6px}.tvs-tabs button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer}.tvs-tabs button.on{color:var(--ink);border-color:var(--gold)}
+.tv-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:var(--muted);background:var(--panel);border-radius:inherit}.tv-off>b{color:var(--ink);font-size:20px}.tv-off span b{color:var(--gold)}
