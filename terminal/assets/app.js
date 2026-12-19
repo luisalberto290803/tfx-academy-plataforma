@@ -649,7 +649,12 @@ function spxGdpRead(h){
 // to a corner when the stage is out of view or another module is open; otherwise leaving TV stops the stream.
 const TVBB={id:'bloomberg',n:'Bloomberg TV',sub:'EE.UU. · mercados',cat:'mercados',k:'video',v:'QB5BNdBFujE'};
 const tvClone=x=>JSON.parse(JSON.stringify(x));
-const tvCh=()=>Array.isArray(S.tvcfg)&&S.tvcfg.length?S.tvcfg:[TVBB];
+// TFX en vivo: cuando el equipo transmite por YouTube (sesión marcada "en vivo" en Administración), la plataforma la
+// entrega en /api/vivo y aparece como primer canal, con el chat de YouTube en el panel lateral. /terminal?vivo=1#tv
+// (botón "Ver en vivo" de Inicio) la abre directamente.
+let tvTFX=null,tvVerChat=true,tvQuiereVivo=new URLSearchParams(location.search).has('vivo');
+const tvBase=()=>Array.isArray(S.tvcfg)&&S.tvcfg.length?S.tvcfg:[TVBB];
+const tvCh=()=>tvTFX?[tvTFX,...tvBase()]:tvBase();
 const tvHost=u=>{try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return u;}};
 let tv=Object.assign({sel:'',mini:false,wide:false,cat:'todos',tab:'notas',tag:'todas'},store.get('tv2',{}));
 tv.full=false;tv.hold=false;
@@ -731,7 +736,7 @@ function tvLoopStart(){if(!tvLoop)tvLoop=requestAnimationFrame(tvLoopRun);}
 
 // ----- channel rail -----
 const TVCATS=[['todos','Todos'],['mercados','Mercados'],['noticias','Noticias'],['es','Español']];
-const tvInCat=(c,k)=>k==='todos'||(k==='es'?c.lang==='es':c.cat===k);
+const tvInCat=(c,k)=>k==='todos'||c.tfx||(k==='es'?c.lang==='es':c.cat===k);
 function tvRail(){
   const L=tvCh();if(!TVCATS.some(x=>x[0]===tv.cat))tv.cat='todos';
   chipset($('tvCats'),TVCATS.map(([k,l])=>({id:k,label:`${l} · ${L.filter(c=>tvInCat(c,k)).length}`})),tv.cat,id=>{tv.cat=id;tvSv();tvRail();},'chip sm');
@@ -747,7 +752,7 @@ function tvRail(){
 }
 function tvSel(id){
   if(!tvCh().some(c=>c.id===id))return;
-  tv.sel=id;tv.full=false;tv.hold=false;tvSv();tvRail();tvBar();tvLoad();
+  tv.sel=id;tv.full=false;tv.hold=false;tvSv();tvRail();tvBar();tvLoad();tvSide();
   const nc=$('tvnCh');if(nc)nc.textContent=tvCur().n;
 }
 function tvStep(d){
@@ -789,7 +794,29 @@ function tvMd(L){
   return `# Notas de TV · ${new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:TZ})}\n\n`
     +L.map(n=>`- **${tvWhen(n.t)} · ${n.ch}${n.tag?` · #${n.tag}`:''}** — ${n.text.replace(/\n+/g,' ')}`).join('\n')+'\n';
 }
-function tvSide(){tvNotesUI();tvCtx();}
+function tvSide(){
+  const C=tvCur(),chat=!!C.tfx&&tvVerChat,H=document.querySelector('#tv .tvs-h');
+  if(H)H.innerHTML=C.tfx
+    ?`<span class="tvs-tabs"><button type="button" data-t="chat" aria-pressed="${chat}" class="${chat?'on':''}">Chat del en vivo</button><button type="button" data-t="notas" aria-pressed="${!chat}" class="${chat?'':'on'}">Mis notas</button></span><span class="rep-n" id="tvnCount" hidden></span>`
+    :'Mis notas <span class="rep-n" id="tvnCount" hidden></span>';
+  if(H)H.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tvVerChat=b.dataset.t==='chat';tvSide();});
+  if(chat){
+    const src=`https://www.youtube.com/live_chat?v=${encodeURIComponent(C.v)}&embed_domain=${encodeURIComponent(location.hostname)}`,B=$('tvSideBody');
+    if(!B.querySelector(`iframe[src="${src}"]`))B.innerHTML=`<iframe class="tv-chat" src="${src}" title="Chat del en vivo de TFX"></iframe>`
+      +`<p class="po-mut">Para escribir en el chat entra con tu cuenta de YouTube. <a href="https://www.youtube.com/live_chat?v=${encodeURIComponent(C.v)}" target="_blank" rel="noopener">Abrir el chat en otra ventana</a></p>`;
+  }else tvNotesUI();
+  tvCtx();
+}
+async function tvVivo(){
+  let v=null;
+  try{const r=await fetch('/api/vivo',{cache:'no-store',credentials:'same-origin'});if(r.ok)v=(await r.json()).vivo||null;}catch(e){}
+  const antes=tvTFX?tvTFX.v:'';
+  tvTFX=v&&v.video?{id:'tfx-vivo',n:'TFX en vivo',sub:v.titulo||'Sesión en vivo del equipo',cat:'mercados',lang:'es',k:'video',v:v.video,tfx:true}:null;
+  if(tvQuiereVivo&&tvTFX){tv.sel='tfx-vivo';tv.full=false;tv.hold=false;tvVerChat=true;}
+  if(tvQuiereVivo){tvQuiereVivo=false;try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}}
+  if((tvTFX?tvTFX.v:'')!==antes&&view==='tv')renderTV();
+}
+tvVivo();setInterval(()=>{if(!document.hidden)tvVivo();},60000);
 function tvNotesUI(){
   const all=tvNotes(),F=TVTAGS.some(t=>t[0]===tv.tag)?tv.tag:'todas',L=all.filter(x=>F==='todas'||x.tag===F);
   const C=tvCur(),cn=$('tvnCount');cn.hidden=!all.length;cn.textContent=all.length;

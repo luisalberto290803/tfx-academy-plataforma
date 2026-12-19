@@ -1110,3 +1110,6 @@ dialog#dlg::backdrop{background:color-mix(in srgb,#000 62%,transparent);backdrop
 #fiTbl td,#fiTbl th{padding:9px 10px;white-space:nowrap}
 #fiTbl .sub{margin-left:10px}
 @media (max-width:900px){.fi-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* TFX en vivo: chat de YouTube en el panel lateral de TV */
+.tv-chat{width:100%;height:min(68vh,560px);border:0;border-radius:10px;background:var(--panel)}
+.tvs-tabs{display:inline-flex;gap:6px}.tvs-tabs button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer}.tvs-tabs button.on{color:var(--ink);border-color:var(--gold)}

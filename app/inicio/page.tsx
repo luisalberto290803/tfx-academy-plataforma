@@ -9,6 +9,7 @@ import { fechaCorta, ultimaIdea } from "@/lib/publicaciones";
 import { PROGRAMA, pct, temario } from "@/lib/academia";
 import { reloj } from "@/lib/stream";
 import { sesionesVivo } from "@/lib/vivo";
+import { youtubeId } from "@/lib/comunidad";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { hace } from "@/lib/comunidad";
 import { canales } from "@/lib/canales";
@@ -37,6 +38,7 @@ export default async function Inicio() {
   ]);
   const sig = curso.siguiente;
   const sesionAviso = sesiones.vivo ?? sesiones.proxima;
+  const enYoutube = !!sesiones.vivo && !!youtubeId(sesiones.vivo.enlace);
   const banner = sesionAviso?.banner ? (await supabaseAdmin().storage.from("comunidad").createSignedUrl(sesionAviso.banner, 3600)).data?.signedUrl ?? null : null;
   const enSig = sig ? curso.avance.get(sig.id) : undefined;
   const nombre = m.nombre.split(" ")[0];
@@ -60,9 +62,11 @@ export default async function Inicio() {
           <div>
             <span className={s.k}>Estamos en vivo</span>
             <b>{sesiones.vivo.titulo}</b>
-            <span>Empezó {fechaHoraCdmx(sesiones.vivo.inicia)}. Entra con tu cuenta de la sala.</span>
+            <span>
+              Empezó {fechaHoraCdmx(sesiones.vivo.inicia)}. {enYoutube ? "Se ve dentro de la terminal, con el chat al lado." : "Entra con tu cuenta de la sala."}
+            </span>
           </div>
-          <a href={`/en-vivo/${sesiones.vivo.id}`}>Entrar a la sesión</a>
+          <a href={`/en-vivo/${sesiones.vivo.id}`}>{enYoutube ? "Ver en vivo" : "Entrar a la sesión"}</a>
         </section>
       ) : sesiones.proxima ? (
         <section className={s.proxima} aria-label="Próxima sesión en vivo">

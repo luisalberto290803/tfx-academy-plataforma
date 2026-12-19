@@ -94,7 +94,7 @@ export default async function AdminEnVivo({ searchParams }: Props) {
       <h1 className={s.titulo}>
         Sesiones <span style={{ color: "var(--gold)" }}>en vivo</span>
       </h1>
-      <p className={s.sub}>Cuando marcas una sesión en vivo, los miembros ven el aviso al entrar a Inicio con un botón para unirse y les llega un correo (si tienen encendido ese aviso). El enlace solo lo reciben quienes tienen la sala activa.</p>
+      <p className={s.sub}>Cuando marcas una sesión en vivo, los miembros ven el aviso al entrar a Inicio con un botón para unirse y les llega un correo (si tienen encendido ese aviso). El enlace solo lo reciben quienes tienen la sala activa. Si el enlace es de YouTube, la transmisión y su chat se ven dentro de la terminal, en TV → TFX en vivo.</p>
       {error && <p className={s.malo}>Falta correr la migración 008 en Supabase.</p>}
       {q.ok === "vivo" && <p className={s.ok}>Listo, ya aparece el aviso de en vivo en Inicio.</p>}
       {q.ok === "banner" && <p className={s.ok}>Banner guardado. Ya se ve en Inicio cuando esa sesión sea la próxima o esté en vivo.</p>}
