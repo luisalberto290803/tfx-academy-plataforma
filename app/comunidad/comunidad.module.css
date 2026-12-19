@@ -17,6 +17,7 @@
 .fijado { font-weight: 700; color: var(--gold); }
 .hilo b { line-height: 1.35; overflow-wrap: anywhere; }
 .conv { padding: 22px clamp(16px, 2.4vw, 30px); display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.nuevosAviso { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 30; background: var(--gold); color: var(--on-gold); border: 0; border-radius: 999px; padding: 10px 18px; font: 700 14px var(--font-schibsted), Arial, sans-serif; cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
 .convCab { display: flex; flex-direction: column; gap: 8px; }
 .convCab > span { font-size: 14px; color: var(--gold); font-weight: 600; }
 .convCab h2 { margin: 0; font-size: clamp(20px, 2vw, 26px); line-height: 1.2; overflow-wrap: anywhere; }

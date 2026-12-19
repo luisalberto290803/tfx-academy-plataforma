@@ -8,6 +8,7 @@ import { canales } from "@/lib/canales";
 import { darBienvenida } from "@/lib/comunidad-servidor";
 import { marcarUtil, moderar, publicar, reportar } from "./acciones";
 import Texto from "./Texto";
+import EnVivo from "./EnVivo";
 import Archivo from "@/components/Archivo";
 import s from "./comunidad.module.css";
 
@@ -335,6 +336,7 @@ export default async function Comunidad({ searchParams }: Props) {
             <a className={`${s.btnLinea} ${s.volver}`} href={`${base}&lista=1`}>
               Ver temas de # {canal.nombre}
             </a>
+            {(enFeed || (!nuevo && hilo)) && <EnVivo canal={canal.slug} hilo={hilo?.id ?? null} ultimo={mensajes.length ? mensajes[mensajes.length - 1].id : 0} />}
             {q.ok === "reporte" && <p className={s.aviso}>Gracias. El equipo revisa el mensaje que reportaste.</p>}
             {aviso && <p className={s.aviso}>{aviso}</p>}
 
