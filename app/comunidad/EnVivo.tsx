@@ -23,17 +23,30 @@ export default function EnVivo({ canal, hilo, ultimo }: { canal: string; hilo: n
     const alAbrir = primera.current;
     primera.current = false;
     if (alAbrir && hilo) return;
-    if (abajo.current) document.getElementById(`m${ultimo}`)?.scrollIntoView({ block: "nearest" });
+    if (!abajo.current) return;
+    // Dentro de la caja de mensajes se baja solo esa caja (sin mover la página).
+    const c = document.getElementById("convMsgs");
+    if (c && getComputedStyle(c).overflowY !== "visible") c.scrollTop = c.scrollHeight;
+    else document.getElementById(`m${ultimo}`)?.scrollIntoView({ block: "nearest" });
   }, [ultimo, hilo]);
 
   useEffect(() => {
-    const cercaDelFinal = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 320;
+    const caja = () => {
+      const c = document.getElementById("convMsgs");
+      return c && c.scrollHeight > c.clientHeight + 2 && getComputedStyle(c).overflowY !== "visible" ? c : null;
+    };
+    const cercaDelFinal = () => {
+      const c = caja();
+      return c ? c.scrollTop + c.clientHeight >= c.scrollHeight - 200 : window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 320;
+    };
     const alMover = () => {
       abajo.current = cercaDelFinal();
       if (abajo.current) setNuevos(0);
     };
     alMover();
     window.addEventListener("scroll", alMover, { passive: true });
+    const contenedor = document.getElementById("convMsgs");
+    contenedor?.addEventListener("scroll", alMover, { passive: true });
 
     let vivo = true;
     let espera: ReturnType<typeof setTimeout> | undefined;
@@ -69,6 +82,7 @@ export default function EnVivo({ canal, hilo, ultimo }: { canal: string; hilo: n
       vivo = false;
       clearTimeout(espera);
       window.removeEventListener("scroll", alMover);
+      contenedor?.removeEventListener("scroll", alMover);
       document.removeEventListener("visibilitychange", alVolver);
     };
   }, [canal, hilo, router]);

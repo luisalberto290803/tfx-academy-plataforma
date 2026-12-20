@@ -358,15 +358,17 @@ export default async function Comunidad({ searchParams }: Props) {
                   <span># {canal.nombre}</span>
                   <span className={s.desc}>{canal.desc}</span>
                 </div>
-                {fijados.length > 0 && (
-                  <div className={s.fijados}>
-                    <span className={s.k}>Fijados</span>
-                    {fijados.map((x) => (
-                      <Msg key={`f${x.id}`} x={x} />
-                    ))}
-                  </div>
-                )}
-                {mensajes.length === 0 ? (fijados.length ? null : <p className={s.vacio}>Todavía no hay mensajes en este canal.</p>) : mensajes.map((x) => <Msg key={x.id} x={x} />)}
+                <div className={s.mensajes} id="convMsgs">
+                  {fijados.length > 0 && (
+                    <div className={s.fijados}>
+                      <span className={s.k}>Fijados</span>
+                      {fijados.map((x) => (
+                        <Msg key={`f${x.id}`} x={x} />
+                      ))}
+                    </div>
+                  )}
+                  {mensajes.length === 0 ? (fijados.length ? null : <p className={s.vacio}>Todavía no hay mensajes en este canal.</p>) : mensajes.map((x) => <Msg key={x.id} x={x} />)}
+                </div>
                 {puedePublicar ? <Composer tema={false} /> : <p className={s.vacio}>En este canal solo publica el equipo de TFX.</p>}
               </>
             )}
@@ -404,9 +406,11 @@ export default async function Comunidad({ searchParams }: Props) {
                     ))}
                   </div>
                 )}
-                {mensajes.map((x) => (
-                  <Msg key={x.id} x={x} />
-                ))}
+                <div className={s.mensajes} id="convMsgs">
+                  {mensajes.map((x) => (
+                    <Msg key={x.id} x={x} />
+                  ))}
+                </div>
                 {puedeResponder ? (
                   <Composer tema={false} />
                 ) : (

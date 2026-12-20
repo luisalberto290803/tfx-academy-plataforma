@@ -65,6 +65,13 @@
 .etq { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text-2) !important; font-size: 13px; font-weight: 600; text-decoration: none; }
 .etqOn { background: var(--ink); border-color: var(--ink); color: var(--bg) !important; }
 .etqMini { font-size: 12px; font-weight: 700; color: var(--gold); border: 1px solid var(--gold-mid); border-radius: 4px; padding: 0 5px; }
+@media (min-width: 1101px) {
+  .tablero { height: calc(100dvh - 150px); min-height: 520px; }
+  .canales, .hilos { overflow-y: auto; min-height: 0; }
+  .conv { min-height: 0; overflow: hidden; }
+  .mensajes { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: -10px; padding-right: 10px; }
+}
+.mensajes { display: flex; flex-direction: column; gap: 16px; }
 @media (max-width: 1100px) {
   .tablero { grid-template-columns: 1fr; min-height: 0; }
   .canales { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px; }

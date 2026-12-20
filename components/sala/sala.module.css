@@ -35,6 +35,9 @@
 .ceja::before { content: ""; height: 2px; width: 40px; background: var(--gold); }
 .titulo { margin: 0; font-size: clamp(26px, 2.8vw, 36px); font-weight: 700; line-height: 1.1; }
 .acciones { display: flex; align-items: center; gap: 12px; }
+@media (min-width: 861px) {
+  .lado { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; align-self: flex-start; }
+}
 @media (max-width: 860px) {
   .lado { max-width: none; flex-basis: 100%; flex-direction: row; align-items: center; gap: 12px; padding: 10px 14px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
   .marca span { display: none; }
