@@ -2,7 +2,7 @@ import { exigirEquipo } from "@/lib/admin";
 import { nombreValido } from "@/lib/nombre";
 import { fechaLarga } from "@/lib/sala";
 import { miembros, pesos, type Fila } from "@/lib/admin-datos";
-import { agregarMiembros, cambiarCorte } from "./acciones";
+import { agregarMiembros, cambiarCorte, reenviarInvitacion } from "./acciones";
 import s from "../admin.module.css";
 
 const FILTROS = [
@@ -24,11 +24,11 @@ const ETIQUETA: Record<Fila["estado"], [string, string]> = {
 const URL_SALA = "https://tfxmacrotrading.com/acceso";
 const aFecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" }) : "");
 
-type Params = { filtro?: string; agregados?: string; correo?: string; error?: string; actualizado?: string };
+type Params = { filtro?: string; agregados?: string; correo?: string; error?: string; actualizado?: string; invitados?: string; invitacion?: string };
 
 export default async function Miembros({ searchParams }: { searchParams: Promise<Params> }) {
   await exigirEquipo(true);
-  const { filtro = "todos", agregados, correo, error, actualizado } = await searchParams;
+  const { filtro = "todos", agregados, correo, error, actualizado, invitados, invitacion } = await searchParams;
   const todas = await miembros();
 
   const activas = todas.filter((f) => f.estado === "activa" || f.estado === "cancela");
@@ -49,13 +49,19 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
 
       {agregados && (
         <div className={s.ok} role="status">
-          {agregados === "1" ? `Listo, ${correo} ya tiene acceso hasta su fecha de corte.` : `Listo, ${agregados} miembros ya tienen acceso hasta su fecha de corte.`} Mándales este mensaje:
+          {agregados === "1" ? `Listo, ${correo} ya tiene acceso hasta su fecha de corte.` : `Listo, ${agregados} miembros ya tienen acceso hasta su fecha de corte.`}{" "}
+          {Number(invitados) > 0 ? `Les llegó el correo para crear su cuenta (${invitados}). Si quieres, mándales también este mensaje:` : "Ya tenían cuenta, o el correo no salió. Si hace falta, mándales este mensaje:"}
           <span style={{ display: "block", marginTop: 8, color: "var(--text-2)" }}>
             “Ya está lista la nueva plataforma de TFX. Entra a {URL_SALA}, elige ‘Crea tu cuenta’ con este mismo correo y listo: tu acceso sigue igual hasta tu fecha de corte. Si quieres, desde Mi cuenta agregas tu tarjeta y el primer cobro cae ese día.”
           </span>
         </div>
       )}
       {actualizado && <div className={s.ok} role="status">Fecha de corte actualizada para {actualizado}.</div>}
+      {invitacion !== undefined && (
+        <div className={Number(invitacion) > 0 ? s.ok : s.malo} role="status">
+          {Number(invitacion) > 0 ? `Listo, salió el correo para crear su cuenta (${invitacion}).` : "No salió ningún correo: ya tenían cuenta o falló el envío."}
+        </div>
+      )}
       {error && (
         <div className={s.malo} role="alert">
           {error === "guardar" ? "No se pudo guardar. Intenta de nuevo." : error === "fecha" ? "Revisa la fecha." : error === "vacio" ? "Escribe al menos un correo con su fecha." : `Estas líneas no se agregaron (revisa correo y fecha): ${error}`}
@@ -129,6 +135,13 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
         </div>
       </div>
 
+      {todas.some((f) => !f.cuenta && (f.estado === "activa" || f.estado === "cancela")) && (
+        <form action={reenviarInvitacion} style={{ marginBottom: 12 }}>
+          <button type="submit" className={s.btnMini}>
+            Mandar el correo para crear cuenta a los {todas.filter((f) => !f.cuenta && (f.estado === "activa" || f.estado === "cancela")).length} que tienen acceso y aún no la crean
+          </button>
+        </form>
+      )}
       <div className={s.filtros} role="group" aria-label="Filtro">
         {FILTROS.map(([clave, texto]) => (
           <a key={clave} href={clave === "todos" ? "/admin/miembros" : `/admin/miembros?filtro=${clave}`} className={`${s.filtro} ${filtro === clave ? s.filtroOn : ""}`} aria-current={filtro === clave ? "page" : undefined}>
@@ -185,6 +198,14 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
                       </div>
                     ) : (
                       <span style={{ color: "var(--faint)", fontSize: 14 }}>Paga con tarjeta</span>
+                    )}
+                    {!f.cuenta && f.estado !== "vencida" && f.estado !== "rechazado" && (
+                      <form action={reenviarInvitacion} style={{ marginTop: 6 }}>
+                        <input type="hidden" name="email" value={f.email} />
+                        <button type="submit" className={s.btnMini}>
+                          Mandar correo para crear cuenta
+                        </button>
+                      </form>
                     )}
                   </td>
                 </tr>

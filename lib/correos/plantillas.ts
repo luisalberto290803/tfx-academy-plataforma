@@ -173,3 +173,18 @@ export function correoAnuncio(a: Anuncio, base: string): Correo {
     texto: `${a.titulo.replace(/\*/g, "")}\n\n${parrafos.join("\n\n")}${boton ? `\n\n${boton.texto}: ${boton.url}` : ""}${a.riesgo ? `\n\n${RIESGO}` : ""}\n\nElige qué avisos recibir en ${base}/cuenta`,
   };
 }
+
+// Invitación a crear la cuenta: le llega a quien pagó o a quien el equipo dio de alta y todavía no tiene cuenta.
+export function correoCrearCuenta(email: string, base: string, vence?: string | null): Correo {
+  const url = `${base}/acceso?modo=crear&correo=${encodeURIComponent(email)}`;
+  const hasta = vence ? new Date(vence).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Mexico_City" }) : "";
+  const cuerpo =
+    `<p style="margin:0 0 12px;">Ya tienes acceso a la sala de TFX Academy${hasta ? ` hasta el ${esc(hasta)}` : ""}. Solo falta un paso: crear tu cuenta.</p>` +
+    `<p style="margin:0 0 12px;">Entra con el botón, elige <b>Crea tu cuenta</b> y usa este mismo correo: <b>${esc(email)}</b>. Pon tu nombre y apellido y una contraseña, y listo.</p>` +
+    `<p style="margin:0;color:${SUAVE};">El enlace para entrar sin contraseña solo funciona cuando ya creaste tu cuenta.</p>`;
+  return {
+    asunto: "Crea tu cuenta en TFX Academy",
+    html: marco({ previo: "Ya tienes acceso a la sala. Solo falta crear tu cuenta.", ceja: "Bienvenido a la sala", titulo: "Crea tu <em>cuenta</em>", cuerpo, boton: { texto: "Crear mi cuenta", url }, base }),
+    texto: `Ya tienes acceso a la sala de TFX Academy${hasta ? ` hasta el ${hasta}` : ""}. Solo falta crear tu cuenta.\n\nEntra a ${url}, elige "Crea tu cuenta" y usa este mismo correo: ${email}.\n\nEl enlace para entrar sin contraseña solo funciona cuando ya creaste tu cuenta.`,
+  };
+}

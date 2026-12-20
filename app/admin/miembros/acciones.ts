@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { exigirEquipo } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { invitarACrearCuenta } from "@/lib/correos/invitacion";
 
 const CORREO = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
 const ORIGENES = ["Plataforma anterior", "Transferencia", "Cortesía"];
@@ -49,8 +50,11 @@ export async function agregarMiembros(datos: FormData) {
 
   const { error } = await supabaseAdmin().from("accesos_manuales").upsert(filas, { onConflict: "email" });
   if (error) redirect("/admin/miembros?error=guardar");
+  // A quien todavía no tiene cuenta le llega el correo para crearla (una sola vez por correo).
+  let invitados = 0;
+  for (const f of filas) if ((await invitarACrearCuenta(f.email, { vence: f.vence }).catch(() => ({ enviado: false }))).enviado) invitados++;
   revalidatePath("/admin/miembros");
-  const q = new URLSearchParams({ agregados: String(filas.length), ...(filas.length === 1 ? { correo: filas[0].email } : {}) });
+  const q = new URLSearchParams({ agregados: String(filas.length), invitados: String(invitados), ...(filas.length === 1 ? { correo: filas[0].email } : {}) });
   if (malas.length) q.set("error", malas.join(" · "));
   redirect(`/admin/miembros?${q}`);
 }
@@ -66,4 +70,19 @@ export async function cambiarCorte(datos: FormData) {
   if (error) redirect("/admin/miembros?error=guardar");
   revalidatePath("/admin/miembros");
   redirect(`/admin/miembros?actualizado=${encodeURIComponent(email)}`);
+}
+
+// Vuelve a mandar el correo para crear la cuenta: a uno (correo) o a todos los que tienen acceso y aún no tienen cuenta.
+export async function reenviarInvitacion(datos: FormData) {
+  await exigirEquipo(true);
+  const uno = String(datos.get("email") ?? "").trim().toLowerCase();
+  let lista: { email: string; vence: string | null }[] = [];
+  if (uno) lista = [{ email: uno, vence: null }];
+  else {
+    const { miembros } = await import("@/lib/admin-datos");
+    lista = (await miembros()).filter((f) => !f.cuenta && (f.estado === "activa" || f.estado === "cancela")).map((f) => ({ email: f.email, vence: f.manual ? f.fecha : null }));
+  }
+  let enviados = 0;
+  for (const f of lista) if ((await invitarACrearCuenta(f.email, { vence: f.vence, repetir: true }).catch(() => ({ enviado: false }))).enviado) enviados++;
+  redirect(`/admin/miembros?invitacion=${enviados}`);
 }

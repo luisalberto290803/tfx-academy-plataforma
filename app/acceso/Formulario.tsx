@@ -17,15 +17,17 @@ export default function Formulario({
   siguiente,
   errorInicial,
   modoInicial,
+  correoInicial = "",
 }: {
   siguiente: string;
   errorInicial: string;
   modoInicial: Modo;
+  correoInicial?: string;
 }) {
   const [modo, setModo] = useState<Modo>(modoInicial);
   const [envio, setEnvio] = useState<Envio>("enlace");
   const [nombre, setNombre] = useState("");
-  const [correo, setCorreo] = useState("");
+  const [correo, setCorreo] = useState(correoInicial);
   const [clave, setClave] = useState("");
   const [intento, setIntento] = useState(false);
   const [cargando, setCargando] = useState(false);
@@ -64,7 +66,16 @@ export default function Formulario({
       options: { shouldCreateUser: false, emailRedirectTo: vuelta(siguiente) },
     });
     setCargando(false);
-    if (error) return setError(errorEnEspanol(error.message));
+    if (error) {
+      // El enlace solo sirve con cuenta: si el correo aún no tiene, se le lleva a crearla con el mismo correo.
+      const m = error.message.toLowerCase();
+      if (m.includes("signups not allowed") || m.includes("signup is disabled") || m.includes("user not found")) {
+        setModo("crear");
+        setIntento(false);
+        return setError("Ese correo todavía no tiene cuenta. Créala aquí con el mismo correo con el que pagaste o te dieron de alta.");
+      }
+      return setError(errorEnEspanol(error.message));
+    }
     setEnvio("enlace");
     setModo("enviado");
   }

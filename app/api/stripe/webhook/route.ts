@@ -4,6 +4,7 @@ import { stripe, cripto } from "@/lib/stripe";
 import { secreto } from "@/lib/entorno";
 import { planDePrecio } from "@/lib/planes";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { invitarACrearCuenta } from "@/lib/correos/invitacion";
 
 // Stripe avisa aquí cada vez que un pago entra, falla, se renueva o se cancela.
 export async function POST(request: NextRequest) {
@@ -23,7 +24,9 @@ export async function POST(request: NextRequest) {
         const s = evento.data.object as Stripe.Checkout.Session;
         if (s.mode === "subscription" && s.subscription) {
           const sub = await stripe().subscriptions.retrieve(String(s.subscription));
-          await guardar(sub, s.customer_details?.email ?? s.customer_email ?? null, s.client_reference_id);
+          const email = await guardar(sub, s.customer_details?.email ?? s.customer_email ?? null, s.client_reference_id);
+          // Si pagó sin tener cuenta, le llega el correo para crearla (una sola vez por correo).
+          if (email) await invitarACrearCuenta(email).catch((e) => console.error("invitacion", e));
         }
         break;
       }
@@ -43,7 +46,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ ok: true });
 }
 
-async function guardar(sub: Stripe.Subscription, correo: string | null, userId: string | null) {
+async function guardar(sub: Stripe.Subscription, correo: string | null, userId: string | null): Promise<string | null> {
   const clienteId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   let email = correo;
   if (!email) {
@@ -69,4 +72,5 @@ async function guardar(sub: Stripe.Subscription, correo: string | null, userId: 
   if (uid) fila.user_id = uid;
   const { error } = await supabaseAdmin().from("suscripciones").upsert(fila, { onConflict: "stripe_subscription_id" });
   if (error) throw error;
+  return email ? email.toLowerCase() : null;
 }
