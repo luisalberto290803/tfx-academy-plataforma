@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { MAX_SESIONES, admitidas, cerrarSesion, dispositivo, revisarSesion, sesionActual, sesionesVivas } from "@/lib/sesiones";
 import Marca from "../../acceso/Marca";
@@ -28,7 +29,7 @@ async function cerrar(datos: FormData) {
   if (!user) redirect("/acceso");
   if (sid) await cerrarSesion(user.id, sid);
   // Si esta sesión estaba esperando lugar, ahora entra.
-  const estado = await revisarSesion(supabase, user.id);
+  const estado = await revisarSesion(supabase, user.id, (await headers()).get("user-agent"));
   redirect(estado === "ok" && datos.get("esperando") === "1" ? siguiente : `/cuenta/sesiones?siguiente=${encodeURIComponent(siguiente)}&ok=1`);
 }
 

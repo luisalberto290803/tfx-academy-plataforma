@@ -27,3 +27,6 @@ revoke all on function public.sesiones_de(uuid) from public, anon, authenticated
 revoke all on function public.cerrar_sesion_de(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.sesiones_de(uuid) to service_role;
 grant execute on function public.cerrar_sesion_de(uuid, uuid) to service_role;
+
+-- Navegador desde el que se abrió (auth.sessions no siempre lo guarda).
+alter table public.sesiones_admitidas add column if not exists agente text;

@@ -23,7 +23,12 @@ export async function sesionesVivas(userId: string): Promise<SesionViva[] | null
 
 export async function admitidas(userId: string, vivas: SesionViva[]): Promise<string[]> {
   const db = supabaseAdmin();
-  const { data } = await db.from("sesiones_admitidas").select("id").eq("user_id", userId);
+  const { data } = await db.from("sesiones_admitidas").select("id, agente").eq("user_id", userId);
+  // El navegador guardado al admitirla completa el de auth.sessions cuando falta.
+  for (const r of data ?? []) {
+    const v = vivas.find((x) => x.id === r.id);
+    if (v && !v.agente && r.agente) v.agente = r.agente as string;
+  }
   const ids = new Set(vivas.map((v) => v.id));
   const todas = (data ?? []).map((r) => r.id as string);
   const muertas = todas.filter((id) => !ids.has(id));
@@ -31,7 +36,7 @@ export async function admitidas(userId: string, vivas: SesionViva[]): Promise<st
   return todas.filter((id) => ids.has(id));
 }
 
-export async function revisarSesion(supabase: SupabaseClient, userId: string): Promise<EstadoSesion> {
+export async function revisarSesion(supabase: SupabaseClient, userId: string, agente?: string | null): Promise<EstadoSesion> {
   const sid = await sesionActual(supabase);
   if (!sid) return "ok";
   if ((recientes.get(sid) ?? 0) > Date.now()) return "ok";
@@ -41,7 +46,11 @@ export async function revisarSesion(supabase: SupabaseClient, userId: string): P
   const dentro = await admitidas(userId, vivas);
   if (!dentro.includes(sid)) {
     if (dentro.length >= MAX_SESIONES) return "limite";
-    await supabaseAdmin().from("sesiones_admitidas").upsert({ id: sid, user_id: userId });
+    const fila = { id: sid, user_id: userId, agente: agente ? agente.slice(0, 300) : null };
+    const { error } = await supabaseAdmin().from("sesiones_admitidas").upsert(fila);
+    if (error) await supabaseAdmin().from("sesiones_admitidas").upsert({ id: sid, user_id: userId });
+  } else if (agente) {
+    await supabaseAdmin().from("sesiones_admitidas").update({ agente: agente.slice(0, 300) }).eq("id", sid).is("agente", null);
   }
   if (recientes.size > 2000) recientes.clear();
   recientes.set(sid, Date.now() + 60_000);

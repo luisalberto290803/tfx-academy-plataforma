@@ -46,7 +46,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (acceso === "ok" && esPagina) {
     const supabase = await supabaseServidor();
     const uid = (await supabase.auth.getClaims()).data?.claims?.sub as string | undefined;
-    const sesion = uid ? await revisarSesion(supabase, uid) : "ok";
+    const sesion = uid ? await revisarSesion(supabase, uid, request.headers.get("user-agent")) : "ok";
     if (sesion === "cerrada") return NextResponse.redirect(new URL("/sesion-cerrada", request.url));
     if (sesion === "limite") return NextResponse.redirect(new URL(`/cuenta/sesiones?siguiente=${encodeURIComponent(rutaPagina)}`, request.url));
   }

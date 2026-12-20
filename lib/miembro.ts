@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import type { User } from "@supabase/supabase-js";
 import { supabaseServidor } from "./supabase/server";
 import { estadoDeSala, fechaLarga, type EstadoSala } from "./sala";
@@ -22,7 +23,7 @@ export async function miembro(ruta: string, exigirSala: false | "terminal" | "ac
   // Sin nombre no se entra: primero lo completa y luego vuelve a donde iba.
   if (!nombreValido(nombre)) redirect(rutaNombre(ruta));
   // Máximo 2 sesiones: si esta ya se cerró desde otro lado, sale; si no hay lugar, elige cuál cerrar.
-  const sesion = await revisarSesion(supabase, user.id);
+  const sesion = await revisarSesion(supabase, user.id, (await headers()).get("user-agent"));
   if (sesion === "cerrada") redirect("/sesion-cerrada");
   if (sesion === "limite") redirect(`/cuenta/sesiones?siguiente=${encodeURIComponent(ruta)}`);
   return { user, sala, rol, nombre };
