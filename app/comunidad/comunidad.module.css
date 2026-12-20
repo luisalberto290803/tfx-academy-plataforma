@@ -67,7 +67,7 @@
 .etqMini { font-size: 12px; font-weight: 700; color: var(--gold); border: 1px solid var(--gold-mid); border-radius: 4px; padding: 0 5px; }
 @media (min-width: 1101px) {
   .tablero { height: calc(100dvh - 190px); min-height: 520px; }
-  .reglas { position: sticky; bottom: 0; background: var(--surface); box-shadow: 0 -14px 18px var(--surface); }
+  .reglas { position: sticky; bottom: 0; background: var(--surface); box-shadow: 0 -14px 18px var(--surface), 0 18px 0 18px var(--surface); }
   .canales, .hilos { overflow-y: auto; min-height: 0; }
   .conv { min-height: 0; overflow: hidden; }
   .mensajes { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: -10px; padding-right: 10px; }
