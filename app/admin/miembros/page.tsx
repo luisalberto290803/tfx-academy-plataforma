@@ -9,6 +9,7 @@ const FILTROS = [
   ["activos", "Activos"],
   ["rechazado", "Pago rechazado"],
   ["vencidos", "Vencidos"],
+  ["sinnombre", "Sin nombre"],
 ] as const;
 
 
@@ -35,7 +36,7 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
 
   const filas = todas
     .filter((f) =>
-      filtro === "activos" ? activas.includes(f) : filtro === "rechazado" ? f.estado === "rechazado" : filtro === "vencidos" ? f.estado === "vencida" : true,
+      filtro === "activos" ? activas.includes(f) : filtro === "rechazado" ? f.estado === "rechazado" : filtro === "vencidos" ? f.estado === "vencida" : filtro === "sinnombre" ? f.cuenta && !f.nombre : true,
     )
     .sort((a, b) => a.email.localeCompare(b.email));
 
@@ -130,7 +131,7 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
       <div className={s.filtros} role="group" aria-label="Filtro">
         {FILTROS.map(([clave, texto]) => (
           <a key={clave} href={clave === "todos" ? "/admin/miembros" : `/admin/miembros?filtro=${clave}`} className={`${s.filtro} ${filtro === clave ? s.filtroOn : ""}`} aria-current={filtro === clave ? "page" : undefined}>
-            {texto}
+            {clave === "sinnombre" ? `${texto} · ${todas.filter((f) => f.cuenta && !f.nombre).length}` : texto}
           </a>
         ))}
       </div>
@@ -152,7 +153,10 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
             <tbody>
               {filas.map((f) => (
                 <tr key={f.email}>
-                  <td>{f.email}</td>
+                  <td>
+                    {f.nombre ? <b style={{ display: "block" }}>{f.nombre}</b> : f.cuenta ? <b style={{ display: "block", color: "var(--gold)" }}>Sin nombre</b> : <span style={{ display: "block", color: "var(--faint)", fontSize: 14 }}>Aún no crea su cuenta</span>}
+                    <span style={{ color: "var(--text-2)", fontSize: 14 }}>{f.email}</span>
+                  </td>
                   <td>{f.plan}</td>
                   <td>
                     <span className={`${s.estado} ${ETIQUETA[f.estado][1]}`}>{ETIQUETA[f.estado][0]}</span>

@@ -7,6 +7,8 @@ export type Fila = {
   fecha: string | null;
   mensual: number;
   manual: boolean;
+  cuenta: boolean; // ya creó su cuenta en la plataforma
+  nombre: string; // vacío si no lo ha puesto
 };
 
 
@@ -35,6 +37,8 @@ export async function miembros(): Promise<Fila[]> {
       fecha: r.periodo_fin,
       mensual: activa ? (POR_MES[r.plan ?? ""] ?? 0) : 0,
       manual: false,
+      cuenta: false,
+      nombre: "",
     });
   }
   for (const m of manuales ?? []) {
@@ -48,8 +52,31 @@ export async function miembros(): Promise<Fila[]> {
       fecha: m.vence,
       mensual: 0,
       manual: true,
+      cuenta: false,
+      nombre: "",
     });
+  }
+  const cuentas = await cuentasPorCorreo();
+  for (const f of porCorreo.values()) {
+    const c = cuentas.get(f.email);
+    if (c) {
+      f.cuenta = true;
+      f.nombre = c;
+    }
   }
   return [...porCorreo.values()];
 }
 
+
+// Nombre de cada cuenta creada, por correo ("" si la cuenta existe pero no tiene nombre).
+async function cuentasPorCorreo(): Promise<Map<string, string>> {
+  const db = supabaseAdmin();
+  const mapa = new Map<string, string>();
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error || !data) break;
+    for (const u of data.users) if (u.email) mapa.set(u.email.toLowerCase(), ((u.user_metadata?.nombre as string | undefined) ?? "").trim());
+    if (data.users.length < 1000) break;
+  }
+  return mapa;
+}

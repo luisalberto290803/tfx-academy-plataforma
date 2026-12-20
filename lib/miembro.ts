@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabaseServidor } from "./supabase/server";
 import { estadoDeSala, fechaLarga, type EstadoSala } from "./sala";
 import { rolDe, type Rol } from "./roles";
+import { nombreValido, rutaNombre } from "./nombre";
 
 export type Miembro = { user: User; sala: EstadoSala; rol: Rol | null; nombre: string };
 
@@ -17,6 +18,8 @@ export async function miembro(ruta: string, exigirSala: false | "terminal" | "ac
   const [sala, rol] = await Promise.all([estadoDeSala(supabase, user), rolDe(supabase)]);
   if (exigirSala && sala.tipo !== "activa") redirect(`/sin-acceso?lugar=${exigirSala}`);
   const nombre = (user.user_metadata?.nombre as string | undefined)?.trim() || "";
+  // Sin nombre no se entra: primero lo completa y luego vuelve a donde iba.
+  if (!nombreValido(nombre)) redirect(rutaNombre(ruta));
   return { user, sala, rol, nombre };
 }
 

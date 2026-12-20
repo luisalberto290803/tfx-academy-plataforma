@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { supabaseListo } from "@/lib/supabase/config";
 import { errorEnEspanol } from "@/lib/errores";
+import { limpiarNombre, nombreValido } from "@/lib/nombre";
 import s from "./acceso.module.css";
 
 type Modo = "entrar" | "crear" | "recuperar" | "enviado";
@@ -71,13 +72,13 @@ export default function Formulario({
   async function crear(e: FormEvent) {
     e.preventDefault();
     setIntento(true);
-    if (nombre.trim().length < 2 || !correoValido(correo) || !claveValida(clave)) return;
+    if (!nombreValido(nombre) || !correoValido(correo) || !claveValida(clave)) return;
     setCargando(true);
     setError("");
     const { data, error } = await supabaseNavegador().auth.signUp({
       email: correo.trim(),
       password: clave,
-      options: { data: { nombre: nombre.trim() }, emailRedirectTo: vuelta("/inicio") },
+      options: { data: { nombre: limpiarNombre(nombre) }, emailRedirectTo: vuelta("/inicio") },
     });
     setCargando(false);
     if (error) return setError(errorEnEspanol(error.message));
@@ -216,9 +217,9 @@ export default function Formulario({
               autoComplete="name"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
-              className={`${s.input} ${intento && nombre.trim().length < 2 ? s.inputError : ""}`}
+              className={`${s.input} ${intento && !nombreValido(nombre) ? s.inputError : ""}`}
             />
-            {intento && nombre.trim().length < 2 && <span role="alert" className={s.errorCampo}>Escribe tu nombre.</span>}
+            {intento && !nombreValido(nombre) && <span role="alert" className={s.errorCampo}>Escribe tu nombre.</span>}
           </div>
           {campoCorreo}
           <div className={s.campo}>

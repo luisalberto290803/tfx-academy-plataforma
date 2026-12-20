@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import s from "./cuenta.module.css";
+import { limpiarNombre, nombreValido } from "@/lib/nombre";
 
 type Props = { nombre: string; correo: string; whatsapp: string; avisos: Record<string, boolean> };
 
@@ -21,10 +22,11 @@ export default function Datos({ nombre, correo, whatsapp, avisos }: Props) {
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!nombreValido(f.nombre)) return setEstado({ tipo: "error", texto: "Escribe tu nombre. Es obligatorio." });
     setGuardando(true);
     setEstado(null);
     const supabase = supabaseNavegador();
-    const cambios: Parameters<typeof supabase.auth.updateUser>[0] = { data: { nombre: f.nombre.trim(), whatsapp: f.whatsapp.trim() } };
+    const cambios: Parameters<typeof supabase.auth.updateUser>[0] = { data: { nombre: limpiarNombre(f.nombre), whatsapp: f.whatsapp.trim() } };
     const nuevoCorreo = f.correo.trim().toLowerCase() !== correo.toLowerCase();
     if (nuevoCorreo) cambios.email = f.correo.trim();
     const { error } = await supabase.auth.updateUser(cambios);

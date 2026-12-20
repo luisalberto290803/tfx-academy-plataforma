@@ -3,6 +3,7 @@ import { supabaseServidor } from "@/lib/supabase/server";
 import { estadoDeSala, type EstadoSala } from "@/lib/sala";
 import { bucketTerminal, claveValida, prepararPagina, tipoDe } from "@/lib/terminal";
 import type { User } from "@supabase/supabase-js";
+import { nombreValido, rutaNombre } from "@/lib/nombre";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 // la respuesta se recuerda un minuto por alumno dentro del mismo Worker.
 const recientes = new Map<string, { sala: EstadoSala; hasta: number }>();
 
-async function permiso(): Promise<{ acceso: "sin-sesion" | "sin-sala" | "ok"; sala?: EstadoSala }> {
+async function permiso(): Promise<{ acceso: "sin-sesion" | "sin-sala" | "ok"; sala?: EstadoSala; conNombre?: boolean }> {
   const supabase = await supabaseServidor();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
@@ -21,7 +22,11 @@ async function permiso(): Promise<{ acceso: "sin-sesion" | "sin-sala" | "ok"; sa
     if (recientes.size > 500) recientes.clear();
     recientes.set(claims.sub, sala);
   }
-  return { acceso: sala.sala.tipo === "activa" ? "ok" : "sin-sala", sala: sala.sala };
+  const meta = claims.user_metadata as { nombre?: string } | undefined;
+  let conNombre = nombreValido(meta?.nombre ?? "");
+  // El token puede traer el dato viejo justo después de que lo guardó: se confirma con el usuario actual.
+  if (!conNombre) conNombre = nombreValido(((await supabase.auth.getUser()).data.user?.user_metadata?.nombre as string | undefined) ?? "");
+  return { acceso: sala.sala.tipo === "activa" ? "ok" : "sin-sala", sala: sala.sala, conNombre };
 }
 
 function nombrePlan(sala?: EstadoSala): string {
@@ -34,7 +39,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const clave = ruta.length === 0 ? "index.html" : ruta.map(decodeURIComponent).join("/");
   const esPagina = clave === "index.html" || clave === "sentimiento.html";
 
-  const { acceso, sala } = await permiso();
+  const { acceso, sala, conNombre } = await permiso();
+  if (acceso === "ok" && esPagina && !conNombre)
+    return NextResponse.redirect(new URL(rutaNombre(clave === "sentimiento.html" ? "/terminal/sentimiento.html" : "/terminal"), request.url));
   if (acceso !== "ok") {
     if (!esPagina) return new NextResponse(null, { status: acceso === "sin-sesion" ? 401 : 403 });
     const destino = request.nextUrl.clone();
