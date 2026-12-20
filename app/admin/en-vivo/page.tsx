@@ -57,7 +57,10 @@ async function ponerRepeticion(datos: FormData) {
   const quitar = datos.get("quitar") === "1";
   const url = enlaceSeguro(String(datos.get("repeticion") ?? ""));
   if (!quitar && (!url || !youtubeId(url))) redirect("/admin/en-vivo?error=repeticion");
-  const { error } = await supabaseAdmin().from("sesiones_vivo").update({ repeticion: quitar ? null : url }).eq("id", id);
+  const db = supabaseAdmin();
+  const { error } = await db.from("sesiones_vivo").update({ repeticion: quitar ? null : url }).eq("id", id);
+  // Una sesión que ya pasó y nunca se marcó como terminada se cierra al recibir su repetición (sale de Programadas).
+  if (!error && !quitar) await db.from("sesiones_vivo").update({ termino: new Date().toISOString(), en_vivo: false }).eq("id", id).is("termino", null).lt("inicia", new Date().toISOString());
   if (error) redirect("/admin/en-vivo?error=columna");
   revalidatePath("/admin/en-vivo");
   redirect(`/admin/en-vivo?ok=${quitar ? "sinrepeticion" : "repeticion"}`);
@@ -89,6 +92,27 @@ export default async function AdminEnVivo({ searchParams }: Props) {
   const vivo = lista.find((x) => x.en_vivo);
   const proximas = lista.filter((x) => !x.en_vivo && !x.termino && !x.cancelada).reverse();
   const pasadas = lista.filter((x) => x.termino && !x.cancelada).slice(0, 20);
+
+  const Repeticion = ({ x }: { x: { id: number; titulo: string; repeticion?: string | null } }) => (
+    <>
+      <form action={ponerRepeticion} style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+        <input type="hidden" name="id" value={x.id} />
+        <input name="repeticion" type="url" defaultValue={x.repeticion ?? ""} placeholder="Enlace de YouTube de la repetición" aria-label={`Repetición de ${x.titulo}`} className={s.archivo} style={{ flex: "1 1 260px", padding: "8px 10px", fontSize: 14 }} />
+        <button type="submit" className={s.btnMini}>
+          Guardar repetición
+        </button>
+      </form>
+      {x.repeticion && (
+        <form action={ponerRepeticion}>
+          <input type="hidden" name="id" value={x.id} />
+          <input type="hidden" name="quitar" value="1" />
+          <button type="submit" className={s.btnMini}>
+            Quitar repetición
+          </button>
+        </form>
+      )}
+    </>
+  );
 
   const Acciones = ({ id, botones }: { id: number; botones: [string, string, boolean][] }) => (
     <div className={s.pubAcc}>
@@ -199,6 +223,7 @@ export default async function AdminEnVivo({ searchParams }: Props) {
                     Guardar
                   </button>
                 </form>
+                {new Date(x.inicia).getTime() < Date.now() && <Repeticion x={x} />}
               </div>
             ))
           )}
@@ -211,22 +236,7 @@ export default async function AdminEnVivo({ searchParams }: Props) {
                   <span>
                     {fechaHoraCdmx(x.inicia)} · {x.repeticion ? "Con repetición" : "Sin repetición"}
                   </span>
-                  <form action={ponerRepeticion} style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
-                    <input type="hidden" name="id" value={x.id} />
-                    <input name="repeticion" type="url" defaultValue={x.repeticion ?? ""} placeholder="Enlace de YouTube de la repetición" aria-label={`Repetición de ${x.titulo}`} className={s.archivo} style={{ flex: "1 1 260px", padding: "8px 10px", fontSize: 14 }} />
-                    <button type="submit" className={s.btnMini}>
-                      Guardar
-                    </button>
-                  </form>
-                  {x.repeticion && (
-                    <form action={ponerRepeticion}>
-                      <input type="hidden" name="id" value={x.id} />
-                      <input type="hidden" name="quitar" value="1" />
-                      <button type="submit" className={s.btnMini}>
-                        Quitar repetición
-                      </button>
-                    </form>
-                  )}
+                  <Repeticion x={x} />
                 </div>
               ))}
             </>
