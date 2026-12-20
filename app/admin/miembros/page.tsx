@@ -1,8 +1,8 @@
 import { exigirEquipo } from "@/lib/admin";
 import { nombreValido } from "@/lib/nombre";
 import { fechaLarga } from "@/lib/sala";
-import { miembros, pesos, type Fila } from "@/lib/admin-datos";
-import { agregarMiembros, cambiarCorte, reenviarInvitacion } from "./acciones";
+import { avanceAcademia, miembros, pesos, type Fila } from "@/lib/admin-datos";
+import { agregarMiembros, cambiarCorte } from "./acciones";
 import s from "../admin.module.css";
 
 const FILTROS = [
@@ -24,12 +24,14 @@ const ETIQUETA: Record<Fila["estado"], [string, string]> = {
 const URL_SALA = "https://tfxmacrotrading.com/acceso";
 const aFecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" }) : "");
 
-type Params = { filtro?: string; agregados?: string; correo?: string; error?: string; actualizado?: string; invitados?: string; invitacion?: string };
+type Params = { filtro?: string; agregados?: string; correo?: string; error?: string; actualizado?: string; invitados?: string };
 
 export default async function Miembros({ searchParams }: { searchParams: Promise<Params> }) {
   await exigirEquipo(true);
-  const { filtro = "todos", agregados, correo, error, actualizado, invitados, invitacion } = await searchParams;
-  const todas = await miembros();
+  const { filtro = "todos", agregados, correo, error, actualizado, invitados } = await searchParams;
+  const [todas, academia] = await Promise.all([miembros(), avanceAcademia()]);
+  const pctAcademia = (f: Fila) => (f.userId && academia.total ? Math.round(((academia.vistas.get(f.userId) ?? 0) / academia.total) * 100) : null);
+  const BIENVENIDA = { hecha: "Hecha", omitida: "La saltó", pendiente: "Pendiente" } as const;
 
   const activas = todas.filter((f) => f.estado === "activa" || f.estado === "cancela");
   const rechazadas = todas.filter((f) => f.estado === "rechazado");
@@ -57,11 +59,6 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
         </div>
       )}
       {actualizado && <div className={s.ok} role="status">Fecha de corte actualizada para {actualizado}.</div>}
-      {invitacion !== undefined && (
-        <div className={Number(invitacion) > 0 ? s.ok : s.malo} role="status">
-          {Number(invitacion) > 0 ? `Listo, salió el correo para crear su cuenta (${invitacion}).` : "No salió ningún correo: ya tenían cuenta o falló el envío."}
-        </div>
-      )}
       {error && (
         <div className={s.malo} role="alert">
           {error === "guardar" ? "No se pudo guardar. Intenta de nuevo." : error === "fecha" ? "Revisa la fecha." : error === "vacio" ? "Escribe al menos un correo con su fecha." : `Estas líneas no se agregaron (revisa correo y fecha): ${error}`}
@@ -135,13 +132,6 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
         </div>
       </div>
 
-      {todas.some((f) => !f.cuenta && (f.estado === "activa" || f.estado === "cancela")) && (
-        <form action={reenviarInvitacion} style={{ marginBottom: 12 }}>
-          <button type="submit" className={s.btnMini}>
-            Mandar el correo para crear cuenta a los {todas.filter((f) => !f.cuenta && (f.estado === "activa" || f.estado === "cancela")).length} que tienen acceso y aún no la crean
-          </button>
-        </form>
-      )}
       <div className={s.filtros} role="group" aria-label="Filtro">
         {FILTROS.map(([clave, texto]) => (
           <a key={clave} href={clave === "todos" ? "/admin/miembros" : `/admin/miembros?filtro=${clave}`} className={`${s.filtro} ${filtro === clave ? s.filtroOn : ""}`} aria-current={filtro === clave ? "page" : undefined}>
@@ -158,6 +148,9 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
             <thead>
               <tr>
                 <th>Miembro</th>
+                <th>Academia</th>
+                <th>Bienvenida</th>
+                <th>Último acceso</th>
                 <th>Plan</th>
                 <th>Estado</th>
                 <th>Renueva o termina</th>
@@ -168,9 +161,17 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
               {filas.map((f) => (
                 <tr key={f.email}>
                   <td>
+                    {f.cuenta && (
+                      <a href={`/admin/miembros/ver?correo=${encodeURIComponent(f.email)}`} style={{ float: "right", fontSize: 13, color: "var(--gold)", fontWeight: 600 }}>
+                        Ver ficha
+                      </a>
+                    )}
                     {f.nombre && nombreValido(f.nombre) ? <b style={{ display: "block" }}>{f.nombre}</b> : f.cuenta ? <b style={{ display: "block", color: "var(--gold)" }}>{f.nombre ? `${f.nombre} · falta apellido` : "Sin nombre"}</b> : <span style={{ display: "block", color: "var(--faint)", fontSize: 14 }}>Aún no crea su cuenta</span>}
                     <span style={{ color: "var(--text-2)", fontSize: 14 }}>{f.email}</span>
                   </td>
+                  <td>{f.cuenta ? `${pctAcademia(f) ?? 0}%` : "—"}</td>
+                  <td>{f.cuenta ? BIENVENIDA[f.bienvenida] : "—"}</td>
+                  <td>{f.ultimoAcceso ? fechaLarga(f.ultimoAcceso) : "—"}</td>
                   <td>{f.plan}</td>
                   <td>
                     <span className={`${s.estado} ${ETIQUETA[f.estado][1]}`}>{ETIQUETA[f.estado][0]}</span>
@@ -198,14 +199,6 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
                       </div>
                     ) : (
                       <span style={{ color: "var(--faint)", fontSize: 14 }}>Paga con tarjeta</span>
-                    )}
-                    {!f.cuenta && f.estado !== "vencida" && f.estado !== "rechazado" && (
-                      <form action={reenviarInvitacion} style={{ marginTop: 6 }}>
-                        <input type="hidden" name="email" value={f.email} />
-                        <button type="submit" className={s.btnMini}>
-                          Mandar correo para crear cuenta
-                        </button>
-                      </form>
                     )}
                   </td>
                 </tr>

@@ -9,6 +9,9 @@ export type Fila = {
   manual: boolean;
   cuenta: boolean; // ya creó su cuenta en la plataforma
   nombre: string; // vacío si no lo ha puesto
+  userId: string | null;
+  ultimoAcceso: string | null;
+  bienvenida: "hecha" | "omitida" | "pendiente";
 };
 
 
@@ -39,6 +42,9 @@ export async function miembros(): Promise<Fila[]> {
       manual: false,
       cuenta: false,
       nombre: "",
+      userId: null,
+      ultimoAcceso: null,
+      bienvenida: "pendiente",
     });
   }
   for (const m of manuales ?? []) {
@@ -54,6 +60,9 @@ export async function miembros(): Promise<Fila[]> {
       manual: true,
       cuenta: false,
       nombre: "",
+      userId: null,
+      ultimoAcceso: null,
+      bienvenida: "pendiente",
     });
   }
   const cuentas = await cuentasPorCorreo();
@@ -61,22 +70,63 @@ export async function miembros(): Promise<Fila[]> {
     const c = cuentas.get(f.email);
     if (c) {
       f.cuenta = true;
-      f.nombre = c;
+      f.nombre = c.nombre;
+      f.userId = c.id;
+      f.ultimoAcceso = c.ultimoAcceso;
+      f.bienvenida = c.bienvenida;
     }
   }
   return [...porCorreo.values()];
 }
 
 
-// Nombre de cada cuenta creada, por correo ("" si la cuenta existe pero no tiene nombre).
-async function cuentasPorCorreo(): Promise<Map<string, string>> {
+export type Cuenta = {
+  id: string;
+  email: string;
+  nombre: string;
+  whatsapp: string;
+  creada: string;
+  ultimoAcceso: string | null;
+  bienvenida: "hecha" | "omitida" | "pendiente";
+  onboarding: Record<string, unknown> | null;
+};
+
+function aCuenta(u: { id: string; email?: string; created_at: string; last_sign_in_at?: string | null; user_metadata?: Record<string, unknown> }): Cuenta {
+  const m = u.user_metadata ?? {};
+  const ob = (m.onboarding ?? null) as { completado?: string; omitido?: boolean } | null;
+  return {
+    id: u.id,
+    email: (u.email ?? "").toLowerCase(),
+    nombre: String(m.nombre ?? "").trim(),
+    whatsapp: String(m.whatsapp ?? "").trim(),
+    creada: u.created_at,
+    ultimoAcceso: u.last_sign_in_at ?? null,
+    bienvenida: ob?.completado ? "hecha" : ob?.omitido ? "omitida" : "pendiente",
+    onboarding: ob as Record<string, unknown> | null,
+  };
+}
+
+// Todas las cuentas creadas, por correo.
+export async function cuentasPorCorreo(): Promise<Map<string, Cuenta>> {
   const db = supabaseAdmin();
-  const mapa = new Map<string, string>();
+  const mapa = new Map<string, Cuenta>();
   for (let page = 1; page <= 20; page++) {
     const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
     if (error || !data) break;
-    for (const u of data.users) if (u.email) mapa.set(u.email.toLowerCase(), ((u.user_metadata?.nombre as string | undefined) ?? "").trim());
+    for (const u of data.users) if (u.email) mapa.set(u.email.toLowerCase(), aCuenta(u));
     if (data.users.length < 1000) break;
   }
   return mapa;
+}
+
+// Avance de la academia de todos: lecciones vistas por alumno y total de lecciones.
+export async function avanceAcademia(): Promise<{ total: number; vistas: Map<string, number> }> {
+  const db = supabaseAdmin();
+  const [{ count }, { data }] = await Promise.all([
+    db.from("lecciones").select("id", { count: "exact", head: true }),
+    db.from("progreso").select("user_id").eq("vista", true).limit(50000),
+  ]);
+  const vistas = new Map<string, number>();
+  for (const r of data ?? []) vistas.set(r.user_id as string, (vistas.get(r.user_id as string) ?? 0) + 1);
+  return { total: count ?? 0, vistas };
 }

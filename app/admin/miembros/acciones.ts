@@ -72,17 +72,3 @@ export async function cambiarCorte(datos: FormData) {
   redirect(`/admin/miembros?actualizado=${encodeURIComponent(email)}`);
 }
 
-// Vuelve a mandar el correo para crear la cuenta: a uno (correo) o a todos los que tienen acceso y aún no tienen cuenta.
-export async function reenviarInvitacion(datos: FormData) {
-  await exigirEquipo(true);
-  const uno = String(datos.get("email") ?? "").trim().toLowerCase();
-  let lista: { email: string; vence: string | null }[] = [];
-  if (uno) lista = [{ email: uno, vence: null }];
-  else {
-    const { miembros } = await import("@/lib/admin-datos");
-    lista = (await miembros()).filter((f) => !f.cuenta && (f.estado === "activa" || f.estado === "cancela")).map((f) => ({ email: f.email, vence: f.manual ? f.fecha : null }));
-  }
-  let enviados = 0;
-  for (const f of lista) if ((await invitarACrearCuenta(f.email, { vence: f.vence, repetir: true }).catch(() => ({ enviado: false }))).enviado) enviados++;
-  redirect(`/admin/miembros?invitacion=${enviados}`);
-}

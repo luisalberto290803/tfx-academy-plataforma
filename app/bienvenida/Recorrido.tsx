@@ -3,15 +3,9 @@
 import { useState } from "react";
 import Tema from "@/components/Tema";
 import { supabaseNavegador } from "@/lib/supabase/client";
-import { CURSOS, RUTAS, rutaDe, type Respuestas } from "@/lib/rutas";
+import { CURSOS, PREGUNTAS, RUTAS, rutaDe, type Respuestas } from "@/lib/rutas";
 import s from "./bienvenida.module.css";
 
-const PREGUNTAS: { k: keyof Respuestas; t: string; a: string; multi?: boolean; o: [string, string][] }[] = [
-  { k: "exp", t: "¿Cuánto tiempo llevas operando?", a: "Para saber desde dónde arrancas.", o: [["nunca", "Nunca he operado"], ["menos1", "Menos de 1 año"], ["1a3", "De 1 a 3 años"], ["mas3", "Más de 3 años"]] },
-  { k: "meta", t: "¿Qué buscas en la sala?", a: "Elige la que más se acerque.", o: [["cero", "Aprender desde cero"], ["consistencia", "Ser consistente"], ["fondeo", "Pasar una prueba de fondeo"], ["macro", "Operar con análisis macro"]] },
-  { k: "inst", t: "¿Qué operas o quieres operar?", a: "Puedes elegir varias.", multi: true, o: [["divisas", "Divisas"], ["oro", "Oro"], ["indices", "Índices"], ["cripto", "Cripto"]] },
-  { k: "tiempo", t: "¿Cuánto tiempo tienes a la semana?", a: "Con esto calculamos tu ritmo.", o: [["menos3", "Menos de 3 horas"], ["3a7", "De 3 a 7 horas"], ["mas7", "Más de 7 horas"], ["nose", "Todavía no sé"]] },
-];
 
 // Paradas del recorrido sobre la captura de la terminal (posiciones en % de la imagen).
 const PARADAS = [
