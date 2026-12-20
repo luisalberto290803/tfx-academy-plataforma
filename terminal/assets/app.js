@@ -653,7 +653,7 @@ const tvClone=x=>JSON.parse(JSON.stringify(x));
 // entrega en /api/vivo y aparece como primer canal, con el chat de YouTube en el panel lateral. /terminal?vivo=1#tv
 // (botón "Ver en vivo" de Inicio) la abre directamente.
 const TFXOFF={id:'tfx-vivo',n:'TFX en vivo',sub:'Transmisiones del equipo de TFX',cat:'mercados',lang:'es',k:'off',v:'',tfx:true,prox:null};
-let tvTFX=TFXOFF,tvVerChat=true,tvQuiereVivo=new URLSearchParams(location.search).has('vivo');
+let tvTFX=TFXOFF,tvVerChat=true,tvVivoDatos={v:null,p:null,reps:[]},tvRepSel=null,tvQuiereVivo=new URLSearchParams(location.search).has('vivo');
 const tvBase=()=>Array.isArray(S.tvcfg)&&S.tvcfg.length?S.tvcfg:[TVBB];
 const tvCh=()=>[tvTFX,...tvBase()];
 // Sin transmisión, el canal de TFX queda en la lista pero no se elige solo: se abre el primer canal de noticias.
@@ -670,7 +670,7 @@ const tvLiveId=c=>c.k==='channel'&&S.tvlive&&S.tvlive[c.v]?S.tvlive[c.v].v:'';
 const tvWhenTFX=t=>new Date(t).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:TZ});
 const tvProg=c=>c.tfx?(c.k==='off'?(c.prox?`Próximo en vivo: ${tvWhenTFX(c.prox.inicia)}`:''):(c.sub||'')):c.k==='channel'&&S.tvlive&&S.tvlive[c.v]?(S.tvlive[c.v].t||''):'';
 const tvKnown=()=>!!(S.tvlive&&Object.keys(S.tvlive).length);
-const tvIsLive=c=>c.tfx?c.k==='video':c.k!=='channel'?true:tvKnown()?!!tvLiveId(c):null;
+const tvIsLive=c=>c.tfx?(c.k==='video'&&!c.rep):c.k!=='channel'?true:tvKnown()?!!tvLiveId(c):null;
 const tvSrc=c=>{const L=tvLiveId(c);return c.k==='channel'&&!L
   ?`https://www.youtube.com/embed/live_stream?channel=${c.v}&rel=0&modestbranding=1`
   :`https://www.youtube.com/embed/${L||c.v}?rel=0&modestbranding=1`;};
@@ -698,8 +698,11 @@ function tvLoad(){
   const C=tvCur(),stage=$('tvStage');if(!stage)return;
   if(C.k==='off'){
     tvStop();stage.classList.remove('tall');
-    stage.innerHTML=`<div class="tv-off"><b>TFX en vivo</b><span>No hay transmisión en este momento.</span>`
-      +(C.prox?`<span>Próxima sesión: <b>${repEsc(C.prox.titulo)}</b> · ${repEsc(tvWhenTFX(C.prox.inicia))}</span>`:'<span>Cuando el equipo esté en vivo, la transmisión y su chat aparecen aquí.</span>')+`</div>`;
+    const R=C.reps||[];
+    stage.innerHTML=`<div class="tv-off${R.length?' con-rep':''}"><b>TFX en vivo</b><span>No hay transmisión en este momento.</span>`
+      +(C.prox?`<span>Próxima sesión: <b>${repEsc(C.prox.titulo)}</b> · ${repEsc(tvWhenTFX(C.prox.inicia))}</span>`:'<span>Cuando el equipo esté en vivo, la transmisión y su chat aparecen aquí.</span>')
+      +(R.length?`<h4>Repeticiones</h4><div class="tv-reps">${R.map(x=>`<button type="button" data-rep="${repEsc(x.video)}"><b>${repEsc(x.titulo)}</b><small>${repEsc(tvWhenTFX(x.inicia))}</small></button>`).join('')}</div>`:'')+`</div>`;
+    stage.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{tvRepSel=R.find(x=>x.video===b.dataset.rep)||null;tvArmar();tvBar();tvLoad();tvSide();});
     return;
   }
   if(stage.firstChild)stage.innerHTML='';
@@ -775,8 +778,8 @@ function tvStep(d){
 function tvBar(){
   const C=tvCur(),lv=tvIsLive(C),web=C.k==='web',prog=tvProg(C);
   $('tvBar').innerHTML=
-    `<div class="tvbar-l"><span class="tv-live${lv===false?' off':''}"><i></i>${lv===false?'Sin señal':'En vivo'}</span><div class="tvbar-t"><b>${repEsc(C.n)}</b><span>${repEsc(prog||C.sub||'')}</span></div></div>`
-    +`<div class="tvbar-r">`
+    `<div class="tvbar-l"><span class="tv-live${lv===false?' off':''}"><i></i>${C.rep?'Repetición':lv===false?'Sin señal':'En vivo'}</span><div class="tvbar-t"><b>${repEsc(C.n)}</b><span>${repEsc(prog||C.sub||'')}</span></div></div>`
+    +`<div class="tvbar-r">`+(C.rep?`<button type="button" class="po-ib" data-a="reps" title="Volver a la lista de repeticiones">${tvI('prev')}<span>Repeticiones</span></button>`:'')
     +`<button type="button" class="po-ib sq" data-a="prev" aria-label="Canal anterior" title="Canal anterior">${tvI('prev')}</button>`
     +`<button type="button" class="po-ib sq" data-a="next" aria-label="Canal siguiente" title="Canal siguiente">${tvI('next')}</button>`
     +`<button type="button" class="po-ib${tv.mini?' on':''}" data-a="mini" aria-pressed="${tv.mini}" title="Sigue viendo el canal en una ventana pequeña mientras navegas por otros módulos o bajas en esta página">${tvI('mini')}<span>Mini al navegar</span></button>`
@@ -785,7 +788,8 @@ function tvBar(){
     +(tvLink(C)?`<a class="po-ib" href="${repEsc(tvLink(C))}" target="_blank" rel="noopener" title="Abrir en ${web?'una ventana aparte':'YouTube'}">${tvI('open')}<span>Abrir</span></a>`:'')
     +`<button type="button" class="po-ib sq" id="tvInfoBtn" aria-expanded="false" aria-controls="tvInfo" aria-label="Cómo usar esta sección" title="Cómo usar esta sección">${tvI('info')}</button></div>`;
   $('tvBar').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
-    if(a==='prev')tvStep(-1);else if(a==='next')tvStep(1);
+    if(a==='reps'){tvRepSel=null;tvArmar();tvBar();tvLoad();tvSide();}
+    else if(a==='prev')tvStep(-1);else if(a==='next')tvStep(1);
     else if(a==='mini'){tv.mini=!tv.mini;tvSv();tvBar();tvPlace();}
     else if(a==='wide'){tv.wide=!tv.wide;tvSv();$('tvGrid').classList.toggle('wide',tv.wide);tvBar();}
     else if(a==='full'){tv.full=!tv.full;tvBar();tvLoad();}});
@@ -806,7 +810,7 @@ function tvMd(L){
     +L.map(n=>`- **${tvWhen(n.t)} · ${n.ch}${n.tag?` · #${n.tag}`:''}** — ${n.text.replace(/\n+/g,' ')}`).join('\n')+'\n';
 }
 function tvSide(){
-  const C=tvCur(),enVivo=!!C.tfx&&C.k==='video',chat=enVivo&&tvVerChat,H=document.querySelector('#tv .tvs-h');
+  const C=tvCur(),enVivo=!!C.tfx&&C.k==='video'&&!C.rep,chat=enVivo&&tvVerChat,H=document.querySelector('#tv .tvs-h');
   if(H)H.innerHTML=enVivo
     ?`<span class="tvs-tabs"><button type="button" data-t="chat" aria-pressed="${chat}" class="${chat?'on':''}">Chat del en vivo</button><button type="button" data-t="notas" aria-pressed="${!chat}" class="${chat?'':'on'}">Mis notas</button></span><span class="rep-n" id="tvnCount" hidden></span>`
     :'Mis notas <span class="rep-n" id="tvnCount" hidden></span>';
@@ -818,11 +822,17 @@ function tvSide(){
   }else tvNotesUI();
   tvCtx();
 }
+// El canal de TFX según lo que haya: transmisión en vivo, una repetición elegida o el aviso con la lista de repeticiones.
+function tvArmar(){
+  const {v,p,reps}=tvVivoDatos;
+  if(v&&v.video){tvRepSel=null;tvTFX={...TFXOFF,sub:v.titulo||'Sesión en vivo del equipo',k:'video',v:v.video};return;}
+  if(tvRepSel&&!reps.some(x=>x.video===tvRepSel.video))tvRepSel=null;
+  tvTFX=tvRepSel?{...TFXOFF,sub:`Repetición · ${tvRepSel.titulo}`,k:'video',v:tvRepSel.video,rep:true,reps}:{...TFXOFF,prox:p&&p.inicia?p:null,reps};
+}
 async function tvVivo(){
-  let v=null,p=null;
-  try{const r=await fetch('/api/vivo',{cache:'no-store',credentials:'same-origin'});if(r.ok){const d=await r.json();v=d.vivo||null;p=d.proxima||null;}}catch(e){}
+  try{const r=await fetch('/api/vivo',{cache:'no-store',credentials:'same-origin'});if(r.ok){const d=await r.json();tvVivoDatos={v:d.vivo||null,p:d.proxima||null,reps:Array.isArray(d.repeticiones)?d.repeticiones:[]};}}catch(e){}
   const antes=JSON.stringify(tvTFX);
-  tvTFX=v&&v.video?{...TFXOFF,sub:v.titulo||'Sesión en vivo del equipo',k:'video',v:v.video}:{...TFXOFF,prox:p&&p.inicia?p:null};
+  tvArmar();
   if(tvQuiereVivo&&tvTFX.k==='video'){tv.sel='tfx-vivo';tv.full=false;tv.hold=false;tvVerChat=true;}
   if(tvQuiereVivo){tvQuiereVivo=false;try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}}
   if(JSON.stringify(tvTFX)!==antes&&view==='tv')renderTV();

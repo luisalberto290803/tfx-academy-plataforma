@@ -4,6 +4,7 @@ import { exigirEquipo } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { fechaHoraCdmx } from "@/lib/datos-terminal";
 import { enlaceSeguro } from "@/lib/vivo";
+import { youtubeId } from "@/lib/comunidad";
 import { subirImagen } from "@/lib/comunidad-servidor";
 import Archivo from "@/components/Archivo";
 import { enSegundoPlano } from "@/lib/correo";
@@ -48,6 +49,20 @@ async function cambiar(datos: FormData) {
   revalidatePath("/admin/en-vivo");
 }
 
+async function ponerRepeticion(datos: FormData) {
+  "use server";
+  await exigirEquipo();
+  const id = Number(datos.get("id"));
+  if (!id) return;
+  const quitar = datos.get("quitar") === "1";
+  const url = enlaceSeguro(String(datos.get("repeticion") ?? ""));
+  if (!quitar && (!url || !youtubeId(url))) redirect("/admin/en-vivo?error=repeticion");
+  const { error } = await supabaseAdmin().from("sesiones_vivo").update({ repeticion: quitar ? null : url }).eq("id", id);
+  if (error) redirect("/admin/en-vivo?error=columna");
+  revalidatePath("/admin/en-vivo");
+  redirect(`/admin/en-vivo?ok=${quitar ? "sinrepeticion" : "repeticion"}`);
+}
+
 async function ponerBanner(datos: FormData) {
   "use server";
   await exigirEquipo();
@@ -67,13 +82,13 @@ export default async function AdminEnVivo({ searchParams }: Props) {
   const q = await searchParams;
   const { data, error } = await supabaseAdmin()
     .from("sesiones_vivo")
-    .select("id, titulo, enlace, inicia, en_vivo, termino, cancelada, banner")
+    .select("*")
     .order("inicia", { ascending: false })
-    .limit(40);
+    .limit(60);
   const lista = data ?? [];
   const vivo = lista.find((x) => x.en_vivo);
   const proximas = lista.filter((x) => !x.en_vivo && !x.termino && !x.cancelada).reverse();
-  const pasadas = lista.filter((x) => x.termino || x.cancelada).slice(0, 10);
+  const pasadas = lista.filter((x) => x.termino && !x.cancelada).slice(0, 20);
 
   const Acciones = ({ id, botones }: { id: number; botones: [string, string, boolean][] }) => (
     <div className={s.pubAcc}>
@@ -100,7 +115,11 @@ export default async function AdminEnVivo({ searchParams }: Props) {
       {q.ok === "banner" && <p className={s.ok}>Banner guardado. Ya se ve en Inicio cuando esa sesión sea la próxima o esté en vivo.</p>}
       {q.ok === "programada" && <p className={s.ok}>Sesión programada. Aparece en Inicio como próxima sesión.</p>}
       {q.error === "banner" && <p className={s.malo}>El banner debe ser una imagen PNG, JPG, WEBP o GIF de hasta 10 MB.</p>}
-      {q.error && q.error !== "banner" && <p className={s.malo}>Revisa el título, el enlace (debe empezar con https://) y la fecha.</p>}
+      {q.ok === "repeticion" && <p className={s.ok}>Repetición guardada. Los miembros la ven en la terminal, en TV → TFX en vivo.</p>}
+      {q.ok === "sinrepeticion" && <p className={s.ok}>Repetición quitada.</p>}
+      {q.error === "repeticion" && <p className={s.malo}>La repetición tiene que ser un enlace de YouTube.</p>}
+      {q.error === "columna" && <p className={s.malo}>Falta preparar la base de datos para las repeticiones (migración 019).</p>}
+      {q.error && !["banner", "repeticion", "columna"].includes(q.error) && <p className={s.malo}>Revisa el título, el enlace (debe empezar con https://) y la fecha.</p>}
 
       {vivo && (
         <div className={s.caja2} style={{ borderColor: "var(--gold)" }}>
@@ -190,8 +209,24 @@ export default async function AdminEnVivo({ searchParams }: Props) {
                 <div key={x.id} className={s.pub}>
                   <b>{x.titulo}</b>
                   <span>
-                    {fechaHoraCdmx(x.inicia)} · {x.cancelada ? "Cancelada" : "Terminó"}
+                    {fechaHoraCdmx(x.inicia)} · {x.repeticion ? "Con repetición" : "Sin repetición"}
                   </span>
+                  <form action={ponerRepeticion} style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+                    <input type="hidden" name="id" value={x.id} />
+                    <input name="repeticion" type="url" defaultValue={x.repeticion ?? ""} placeholder="Enlace de YouTube de la repetición" aria-label={`Repetición de ${x.titulo}`} className={s.archivo} style={{ flex: "1 1 260px", padding: "8px 10px", fontSize: 14 }} />
+                    <button type="submit" className={s.btnMini}>
+                      Guardar
+                    </button>
+                  </form>
+                  {x.repeticion && (
+                    <form action={ponerRepeticion}>
+                      <input type="hidden" name="id" value={x.id} />
+                      <input type="hidden" name="quitar" value="1" />
+                      <button type="submit" className={s.btnMini}>
+                        Quitar repetición
+                      </button>
+                    </form>
+                  )}
                 </div>
               ))}
             </>

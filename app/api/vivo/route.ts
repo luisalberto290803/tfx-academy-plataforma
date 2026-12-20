@@ -16,12 +16,19 @@ export async function GET() {
   if (!user) return NextResponse.json({ vivo: null }, { status: 401 });
   const sala = await estadoDeSala(supabase, user);
   if (sala.tipo !== "activa") return NextResponse.json({ vivo: null }, { status: 403 });
-  const { vivo, proxima } = await sesionesVivo(supabase);
+  const [{ vivo, proxima }, { data: reps }] = await Promise.all([
+    sesionesVivo(supabase),
+    supabase.from("sesiones_vivo").select("id, titulo, inicia, repeticion").not("repeticion", "is", null).order("inicia", { ascending: false }).limit(30),
+  ]);
+  const repeticiones = (reps ?? [])
+    .map((r) => ({ id: r.id as number, titulo: r.titulo as string, inicia: r.inicia as string, video: youtubeId(String(r.repeticion ?? "")) ?? "" }))
+    .filter((r) => /^[\w-]{6,20}$/.test(r.video));
   const video = vivo ? youtubeId(vivo.enlace) : null;
   return NextResponse.json(
     {
       vivo: vivo && video && /^[\w-]{6,20}$/.test(video) ? { id: vivo.id, titulo: vivo.titulo, video } : null,
       proxima: proxima ? { titulo: proxima.titulo, inicia: proxima.inicia } : null,
+      repeticiones,
     },
     { headers: { "Cache-Control": "no-store" } },
   );
