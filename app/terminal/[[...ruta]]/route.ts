@@ -4,6 +4,7 @@ import { estadoDeSala, type EstadoSala } from "@/lib/sala";
 import { bucketTerminal, claveValida, prepararPagina, tipoDe } from "@/lib/terminal";
 import type { User } from "@supabase/supabase-js";
 import { nombreValido, rutaNombre } from "@/lib/nombre";
+import { revisarSesion } from "@/lib/sesiones";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +41,15 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const esPagina = clave === "index.html" || clave === "sentimiento.html";
 
   const { acceso, sala, conNombre } = await permiso();
-  if (acceso === "ok" && esPagina && !conNombre)
-    return NextResponse.redirect(new URL(rutaNombre(clave === "sentimiento.html" ? "/terminal/sentimiento.html" : "/terminal"), request.url));
+  const rutaPagina = clave === "sentimiento.html" ? "/terminal/sentimiento.html" : "/terminal";
+  if (acceso === "ok" && esPagina && !conNombre) return NextResponse.redirect(new URL(rutaNombre(rutaPagina), request.url));
+  if (acceso === "ok" && esPagina) {
+    const supabase = await supabaseServidor();
+    const uid = (await supabase.auth.getClaims()).data?.claims?.sub as string | undefined;
+    const sesion = uid ? await revisarSesion(supabase, uid) : "ok";
+    if (sesion === "cerrada") return NextResponse.redirect(new URL("/sesion-cerrada", request.url));
+    if (sesion === "limite") return NextResponse.redirect(new URL(`/cuenta/sesiones?siguiente=${encodeURIComponent(rutaPagina)}`, request.url));
+  }
   if (acceso !== "ok") {
     if (!esPagina) return new NextResponse(null, { status: acceso === "sin-sesion" ? 401 : 403 });
     const destino = request.nextUrl.clone();

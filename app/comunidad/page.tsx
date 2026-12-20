@@ -3,7 +3,7 @@ import Marco from "@/components/sala/Marco";
 import { miembro } from "@/lib/miembro";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { REGLAS, canalEn, hace, iniciales, nombreReal, type Canal } from "@/lib/comunidad";
+import { canalEn, hace, iniciales, nombreReal, type Canal } from "@/lib/comunidad";
 import { canales } from "@/lib/canales";
 import { darBienvenida } from "@/lib/comunidad-servidor";
 import { marcarUtil, moderar, publicar, reportar } from "./acciones";
@@ -273,9 +273,6 @@ export default async function Comunidad({ searchParams }: Props) {
                 })}
               </div>
             ))}
-            <div className={s.reglas}>
-              <strong>Reglas.</strong> {REGLAS}
-            </div>
           </nav>
 
           <section className={s.hilos} aria-label={`Temas de ${canal.nombre}`}>

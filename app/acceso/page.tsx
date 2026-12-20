@@ -17,7 +17,7 @@ export default async function Acceso({
     <main className={s.pagina}>
       <Marca />
       <div className={s.lado}>
-        <Formulario siguiente={destino} errorInicial={error === "enlace" ? "El enlace ya venció o ya se usó. Pide uno nuevo." : ""} modoInicial={modo === "crear" ? "crear" : "entrar"} correoInicial={typeof correo === "string" ? correo.slice(0, 200) : ""} />
+        <Formulario siguiente={destino} errorInicial={error === "enlace" ? "El enlace ya venció o ya se usó. Pide uno nuevo." : error === "sesion" ? "Tu sesión se cerró desde otro dispositivo. Vuelve a entrar." : ""} modoInicial={modo === "crear" ? "crear" : "entrar"} correoInicial={typeof correo === "string" ? correo.slice(0, 200) : ""} />
       </div>
     </main>
   );

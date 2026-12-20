@@ -135,6 +135,14 @@ export default async function Cuenta() {
       </section>
 
       <section className={s.caja}>
+        <h2>Sesiones iniciadas</h2>
+        <p style={{ margin: 0, color: "var(--text-2)" }}>Tu cuenta puede estar abierta en 2 lugares a la vez. Ve dónde está abierta y cierra la que ya no uses.</p>
+        <a href="/cuenta/sesiones" style={{ color: "var(--gold)", fontWeight: 600 }}>
+          Ver mis sesiones →
+        </a>
+      </section>
+
+      <section className={s.caja}>
         <h2>Tu ruta</h2>
         {ob?.ruta ? (
           <>

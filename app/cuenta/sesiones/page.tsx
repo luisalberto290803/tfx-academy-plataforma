@@ -1,0 +1,113 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { supabaseServidor } from "@/lib/supabase/server";
+import { MAX_SESIONES, admitidas, cerrarSesion, dispositivo, revisarSesion, sesionActual, sesionesVivas } from "@/lib/sesiones";
+import Marca from "../../acceso/Marca";
+import s from "../../acceso/acceso.module.css";
+
+export const metadata: Metadata = { title: "Sesiones iniciadas · TFX Academy" };
+export const dynamic = "force-dynamic";
+
+const interna = (r: string) => (r.startsWith("/") && !r.startsWith("//") && !r.startsWith("/cuenta/sesiones") ? r : "/inicio");
+const cuando = (iso: string) => {
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (min < 2) return "activa ahora";
+  if (min < 60) return `activa hace ${min} min`;
+  if (min < 1440) return `activa hace ${Math.round(min / 60)} h`;
+  return `activa hace ${Math.round(min / 1440)} días`;
+};
+
+async function cerrar(datos: FormData) {
+  "use server";
+  const siguiente = interna(String(datos.get("siguiente") ?? ""));
+  const sid = String(datos.get("sid") ?? "");
+  const supabase = await supabaseServidor();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/acceso");
+  if (sid) await cerrarSesion(user.id, sid);
+  // Si esta sesión estaba esperando lugar, ahora entra.
+  const estado = await revisarSesion(supabase, user.id);
+  redirect(estado === "ok" && datos.get("esperando") === "1" ? siguiente : `/cuenta/sesiones?siguiente=${encodeURIComponent(siguiente)}&ok=1`);
+}
+
+export default async function Sesiones({ searchParams }: { searchParams: Promise<{ siguiente?: string; ok?: string }> }) {
+  const q = await searchParams;
+  const siguiente = interna(q.siguiente ?? "/inicio");
+  const supabase = await supabaseServidor();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/acceso?siguiente=${encodeURIComponent("/cuenta/sesiones")}`);
+  const [actual, vivas] = await Promise.all([sesionActual(supabase), sesionesVivas(user.id)]);
+  const lista = vivas ?? [];
+  const dentro = await admitidas(user.id, lista);
+  const esperando = !!actual && !dentro.includes(actual) && dentro.length >= MAX_SESIONES;
+  const visibles = lista.filter((v) => dentro.includes(v.id) || v.id === actual);
+
+  return (
+    <main className={s.pagina}>
+      <Marca />
+      <div className={s.lado}>
+        <div className={s.caja}>
+          <h2 className={s.titulo}>
+            {esperando ? (
+              <>
+                Cierra una <span style={{ color: "var(--gold)" }}>sesión</span>
+              </>
+            ) : (
+              <>
+                Sesiones <span style={{ color: "var(--gold)" }}>iniciadas</span>
+              </>
+            )}
+          </h2>
+          <p className={s.sub}>
+            {esperando
+              ? `Tu cuenta ya tiene ${MAX_SESIONES} sesiones abiertas, que es el máximo. Cierra una para entrar desde aquí.`
+              : `Tu cuenta puede estar abierta en ${MAX_SESIONES} lugares a la vez. Si ves una sesión que no reconoces, ciérrala y cambia tu contraseña.`}
+          </p>
+          {q.ok && <p className={s.sub} style={{ color: "var(--gold)" }}>Listo, la sesión se cerró.</p>}
+          {visibles.map((v) => {
+            const esta = v.id === actual;
+            return (
+              <div key={v.id} style={{ border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  <b>
+                    {dispositivo(v.agente)}
+                    {esta && <span style={{ color: "var(--gold)" }}> · esta sesión</span>}
+                  </b>
+                  <span style={{ fontSize: 14, color: "var(--muted)" }}>
+                    {esta && esperando ? "esperando lugar" : cuando(v.actividad)} · inició el{" "}
+                    {new Date(v.creada).toLocaleDateString("es-MX", { day: "numeric", month: "short", timeZone: "America/Mexico_City" })}
+                  </span>
+                </div>
+                {esta ? (
+                  <form action="/salir" method="post">
+                    <button type="submit" className="btn" style={{ padding: "9px 16px", fontSize: 14, background: "transparent", color: "var(--ink)", border: "1px solid var(--line)" }}>
+                      Cerrar esta
+                    </button>
+                  </form>
+                ) : (
+                  <form action={cerrar}>
+                    <input type="hidden" name="sid" value={v.id} />
+                    <input type="hidden" name="siguiente" value={siguiente} />
+                    <input type="hidden" name="esperando" value={esperando ? "1" : "0"} />
+                    <button type="submit" className="btn" style={{ padding: "9px 16px", fontSize: 14 }}>
+                      Cerrar
+                    </button>
+                  </form>
+                )}
+              </div>
+            );
+          })}
+          {!esperando && (
+            <a href={siguiente === "/inicio" ? "/cuenta" : siguiente} style={{ color: "var(--gold)", fontWeight: 600, fontSize: 15 }}>
+              ← Volver
+            </a>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}

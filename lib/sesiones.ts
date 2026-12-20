@@ -1,0 +1,64 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { supabaseAdmin } from "./supabase/admin";
+
+// Máximo de sesiones iniciadas por cuenta. Una sesión nueva entra si hay lugar; si no, el miembro elige cuál cerrar.
+export const MAX_SESIONES = 2;
+
+export type SesionViva = { id: string; creada: string; actividad: string; agente: string | null; ip: string | null };
+export type EstadoSesion = "ok" | "cerrada" | "limite";
+
+// La respuesta se recuerda un minuto por sesión dentro del mismo Worker, para no consultar en cada página.
+const recientes = new Map<string, number>();
+
+export async function sesionActual(supabase: SupabaseClient): Promise<string | null> {
+  const { data } = await supabase.auth.getClaims();
+  return (data?.claims?.session_id as string | undefined) ?? null;
+}
+
+export async function sesionesVivas(userId: string): Promise<SesionViva[] | null> {
+  const { data, error } = await supabaseAdmin().rpc("sesiones_de", { uid: userId });
+  if (error) return null; // sin la migración 020 no se limita nada
+  return (data ?? []) as SesionViva[];
+}
+
+export async function admitidas(userId: string, vivas: SesionViva[]): Promise<string[]> {
+  const db = supabaseAdmin();
+  const { data } = await db.from("sesiones_admitidas").select("id").eq("user_id", userId);
+  const ids = new Set(vivas.map((v) => v.id));
+  const todas = (data ?? []).map((r) => r.id as string);
+  const muertas = todas.filter((id) => !ids.has(id));
+  if (muertas.length) await db.from("sesiones_admitidas").delete().in("id", muertas);
+  return todas.filter((id) => ids.has(id));
+}
+
+export async function revisarSesion(supabase: SupabaseClient, userId: string): Promise<EstadoSesion> {
+  const sid = await sesionActual(supabase);
+  if (!sid) return "ok";
+  if ((recientes.get(sid) ?? 0) > Date.now()) return "ok";
+  const vivas = await sesionesVivas(userId);
+  if (!vivas) return "ok";
+  if (!vivas.some((v) => v.id === sid)) return "cerrada";
+  const dentro = await admitidas(userId, vivas);
+  if (!dentro.includes(sid)) {
+    if (dentro.length >= MAX_SESIONES) return "limite";
+    await supabaseAdmin().from("sesiones_admitidas").upsert({ id: sid, user_id: userId });
+  }
+  if (recientes.size > 2000) recientes.clear();
+  recientes.set(sid, Date.now() + 60_000);
+  return "ok";
+}
+
+export async function cerrarSesion(userId: string, sid: string) {
+  recientes.delete(sid);
+  const db = supabaseAdmin();
+  await db.rpc("cerrar_sesion_de", { uid: userId, sid });
+  await db.from("sesiones_admitidas").delete().eq("id", sid).eq("user_id", userId);
+}
+
+// "Chrome en Mac", "Safari en iPhone"… a partir del navegador que abrió la sesión.
+export function dispositivo(agente: string | null): string {
+  const a = agente ?? "";
+  const nav = /Edg\//.test(a) ? "Edge" : /OPR\//.test(a) ? "Opera" : /Firefox\//.test(a) ? "Firefox" : /CriOS|Chrome\//.test(a) ? "Chrome" : /Safari\//.test(a) ? "Safari" : "Navegador";
+  const so = /iPhone/.test(a) ? "iPhone" : /iPad/.test(a) ? "iPad" : /Android/.test(a) ? "Android" : /Mac OS X|Macintosh/.test(a) ? "Mac" : /Windows/.test(a) ? "Windows" : /Linux/.test(a) ? "Linux" : "";
+  return so ? `${nav} en ${so}` : nav;
+}
