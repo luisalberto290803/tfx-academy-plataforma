@@ -181,10 +181,10 @@ export function correoCrearCuenta(email: string, base: string, vence?: string | 
   const cuerpo =
     `<p style="margin:0 0 12px;">Ya tienes acceso a la sala de TFX Academy${hasta ? ` hasta el ${esc(hasta)}` : ""}. Solo falta un paso: crear tu cuenta.</p>` +
     `<p style="margin:0 0 12px;">Entra con el botón, elige <b>Crea tu cuenta</b> y usa este mismo correo: <b>${esc(email)}</b>. Pon tu nombre y apellido y una contraseña, y listo.</p>` +
-    `<p style="margin:0;color:${SUAVE};">El enlace para entrar sin contraseña solo funciona cuando ya creaste tu cuenta.</p>`;
+    `<p style="margin:0;color:${SUAVE};">Después entras siempre con tu correo y tu contraseña. Si la olvidas, en la misma pantalla puedes crear una nueva.</p>`;
   return {
     asunto: "Crea tu cuenta en TFX Academy",
     html: marco({ previo: "Ya tienes acceso a la sala. Solo falta crear tu cuenta.", ceja: "Bienvenido a la sala", titulo: "Crea tu <em>cuenta</em>", cuerpo, boton: { texto: "Crear mi cuenta", url }, base }),
-    texto: `Ya tienes acceso a la sala de TFX Academy${hasta ? ` hasta el ${hasta}` : ""}. Solo falta crear tu cuenta.\n\nEntra a ${url}, elige "Crea tu cuenta" y usa este mismo correo: ${email}.\n\nEl enlace para entrar sin contraseña solo funciona cuando ya creaste tu cuenta.`,
+    texto: `Ya tienes acceso a la sala de TFX Academy${hasta ? ` hasta el ${hasta}` : ""}. Solo falta crear tu cuenta.\n\nEntra a ${url}, elige "Crea tu cuenta" y usa este mismo correo: ${email}.\n\nDespués entras siempre con tu correo y tu contraseña. Si la olvidas, en la misma pantalla puedes crear una nueva.`,
   };
 }

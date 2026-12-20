@@ -8,7 +8,7 @@ import { limpiarNombre, nombreValido } from "@/lib/nombre";
 import s from "./acceso.module.css";
 
 type Modo = "entrar" | "crear" | "recuperar" | "enviado";
-type Envio = "enlace" | "recuperar" | "confirmar";
+type Envio = "recuperar" | "confirmar";
 
 const correoValido = (c: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.trim());
 const claveValida = (c: string) => c.length >= 8 && /\d/.test(c);
@@ -25,7 +25,7 @@ export default function Formulario({
   correoInicial?: string;
 }) {
   const [modo, setModo] = useState<Modo>(modoInicial);
-  const [envio, setEnvio] = useState<Envio>("enlace");
+  const [envio, setEnvio] = useState<Envio>("confirmar");
   const [nombre, setNombre] = useState("");
   const [correo, setCorreo] = useState(correoInicial);
   const [clave, setClave] = useState("");
@@ -54,30 +54,6 @@ export default function Formulario({
     setCargando(false);
     if (error) return setError(errorEnEspanol(error.message));
     window.location.assign(siguiente);
-  }
-
-  async function mandarEnlace() {
-    setIntento(true);
-    if (!correoValido(correo)) return;
-    setCargando(true);
-    setError("");
-    const { error } = await supabaseNavegador().auth.signInWithOtp({
-      email: correo.trim(),
-      options: { shouldCreateUser: false, emailRedirectTo: vuelta(siguiente) },
-    });
-    setCargando(false);
-    if (error) {
-      // El enlace solo sirve con cuenta: si el correo aún no tiene, se le lleva a crearla con el mismo correo.
-      const m = error.message.toLowerCase();
-      if (m.includes("signups not allowed") || m.includes("signup is disabled") || m.includes("user not found")) {
-        setModo("crear");
-        setIntento(false);
-        return setError("Ese correo todavía no tiene cuenta. Créala aquí con el mismo correo con el que pagaste o te dieron de alta.");
-      }
-      return setError(errorEnEspanol(error.message));
-    }
-    setEnvio("enlace");
-    setModo("enviado");
   }
 
   async function crear(e: FormEvent) {
@@ -119,9 +95,7 @@ export default function Formulario({
     const r =
       envio === "recuperar"
         ? await sb.resetPasswordForEmail(correo.trim(), { redirectTo: vuelta("/acceso/nueva") })
-        : envio === "confirmar"
-          ? await sb.resend({ type: "signup", email: correo.trim(), options: { emailRedirectTo: vuelta("/inicio") } })
-          : await sb.signInWithOtp({ email: correo.trim(), options: { shouldCreateUser: false, emailRedirectTo: vuelta(siguiente) } });
+        : await sb.resend({ type: "signup", email: correo.trim(), options: { emailRedirectTo: vuelta("/inicio") } });
     setCargando(false);
     if (r.error) return setError(errorEnEspanol(r.error.message));
     setReenviado(true);
@@ -193,9 +167,6 @@ export default function Formulario({
           </div>
           <button type="submit" className={s.boton} disabled={cargando}>
             {cargando ? "Entrando…" : "Entrar"}
-          </button>
-          <button type="button" className={s.secundario} onClick={mandarEnlace} disabled={cargando}>
-            Mejor mándame un enlace al correo
           </button>
           <div className={s.pie}>
             <span>
@@ -282,9 +253,7 @@ export default function Formulario({
           <p className={s.sub}>
             {envio === "confirmar"
               ? `Mandamos un enlace a ${correo.trim()} para confirmar tu cuenta. Ábrelo y entras directo.`
-              : envio === "recuperar"
-                ? `Mandamos a ${correo.trim()} un enlace para crear una contraseña nueva.`
-                : `Mandamos a ${correo.trim()} un enlace para entrar sin contraseña.`}{" "}
+              : `Mandamos a ${correo.trim()} un enlace para crear una contraseña nueva.`}{" "}
             Si no llega en unos minutos, revisa spam o promociones.
           </p>
           {reenviado ? (
