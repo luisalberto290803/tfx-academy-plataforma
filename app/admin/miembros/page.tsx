@@ -1,4 +1,5 @@
 import { exigirEquipo } from "@/lib/admin";
+import { nombreValido } from "@/lib/nombre";
 import { fechaLarga } from "@/lib/sala";
 import { miembros, pesos, type Fila } from "@/lib/admin-datos";
 import { agregarMiembros, cambiarCorte } from "./acciones";
@@ -36,7 +37,7 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
 
   const filas = todas
     .filter((f) =>
-      filtro === "activos" ? activas.includes(f) : filtro === "rechazado" ? f.estado === "rechazado" : filtro === "vencidos" ? f.estado === "vencida" : filtro === "sinnombre" ? f.cuenta && !f.nombre : true,
+      filtro === "activos" ? activas.includes(f) : filtro === "rechazado" ? f.estado === "rechazado" : filtro === "vencidos" ? f.estado === "vencida" : filtro === "sinnombre" ? f.cuenta && !nombreValido(f.nombre) : true,
     )
     .sort((a, b) => a.email.localeCompare(b.email));
 
@@ -131,7 +132,7 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
       <div className={s.filtros} role="group" aria-label="Filtro">
         {FILTROS.map(([clave, texto]) => (
           <a key={clave} href={clave === "todos" ? "/admin/miembros" : `/admin/miembros?filtro=${clave}`} className={`${s.filtro} ${filtro === clave ? s.filtroOn : ""}`} aria-current={filtro === clave ? "page" : undefined}>
-            {clave === "sinnombre" ? `${texto} · ${todas.filter((f) => f.cuenta && !f.nombre).length}` : texto}
+            {clave === "sinnombre" ? `${texto} · ${todas.filter((f) => f.cuenta && !nombreValido(f.nombre)).length}` : texto}
           </a>
         ))}
       </div>
@@ -154,7 +155,7 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
               {filas.map((f) => (
                 <tr key={f.email}>
                   <td>
-                    {f.nombre ? <b style={{ display: "block" }}>{f.nombre}</b> : f.cuenta ? <b style={{ display: "block", color: "var(--gold)" }}>Sin nombre</b> : <span style={{ display: "block", color: "var(--faint)", fontSize: 14 }}>Aún no crea su cuenta</span>}
+                    {f.nombre && nombreValido(f.nombre) ? <b style={{ display: "block" }}>{f.nombre}</b> : f.cuenta ? <b style={{ display: "block", color: "var(--gold)" }}>{f.nombre ? `${f.nombre} · falta apellido` : "Sin nombre"}</b> : <span style={{ display: "block", color: "var(--faint)", fontSize: 14 }}>Aún no crea su cuenta</span>}
                     <span style={{ color: "var(--text-2)", fontSize: 14 }}>{f.email}</span>
                   </td>
                   <td>{f.plan}</td>

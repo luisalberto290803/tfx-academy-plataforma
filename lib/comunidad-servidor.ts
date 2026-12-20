@@ -67,6 +67,6 @@ export async function darBienvenida(userId: string, nombre: string, email: strin
     user_id: null,
     autor: "TFX",
     es_equipo: true,
-    texto: `¡Bienvenido ${quien} a TFX Academy! Para empezar: lee #reglas, pon tu nombre y apellido en Mi cuenta, revisa #conceptos y preséntate en #chat-miembros.`,
+    texto: `¡Bienvenido ${quien} a TFX Academy! Para empezar: lee #reglas, revisa #conceptos y preséntate en #chat-miembros.`,
   });
 }

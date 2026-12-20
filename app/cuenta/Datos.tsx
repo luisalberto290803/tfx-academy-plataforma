@@ -22,7 +22,7 @@ export default function Datos({ nombre, correo, whatsapp, avisos }: Props) {
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nombreValido(f.nombre)) return setEstado({ tipo: "error", texto: "Escribe tu nombre. Es obligatorio." });
+    if (!nombreValido(f.nombre)) return setEstado({ tipo: "error", texto: "Escribe tu nombre y tu apellido. Son obligatorios." });
     setGuardando(true);
     setEstado(null);
     const supabase = supabaseNavegador();

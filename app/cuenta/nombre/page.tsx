@@ -59,7 +59,7 @@ export default async function Nombre({ searchParams }: { searchParams: Promise<{
               Nombre y apellido
             </label>
             <input id="nombre" name="nombre" type="text" autoComplete="name" required minLength={2} maxLength={80} defaultValue={actual} placeholder="Ana Pérez" className={`${s.input} ${error ? s.inputError : ""}`} autoFocus />
-            {error === "1" && <span role="alert" className={s.errorCampo}>Escribe tu nombre.</span>}
+            {error === "1" && <span role="alert" className={s.errorCampo}>Escribe tu nombre y tu apellido.</span>}
             {error === "2" && <span role="alert" className={s.errorCampo}>No se pudo guardar. Intenta de nuevo.</span>}
           </div>
           <button type="submit" className="btn" style={{ alignSelf: "flex-start" }}>

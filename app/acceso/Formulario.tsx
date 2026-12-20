@@ -210,7 +210,7 @@ export default function Formulario({
           </p>
           <div className={s.campo}>
             <label htmlFor="nombre" className={s.etiqueta}>
-              Tu nombre
+              Nombre y apellido
             </label>
             <input
               id="nombre"
@@ -219,7 +219,7 @@ export default function Formulario({
               onChange={(e) => setNombre(e.target.value)}
               className={`${s.input} ${intento && !nombreValido(nombre) ? s.inputError : ""}`}
             />
-            {intento && !nombreValido(nombre) && <span role="alert" className={s.errorCampo}>Escribe tu nombre.</span>}
+            {intento && !nombreValido(nombre) && <span role="alert" className={s.errorCampo}>Escribe tu nombre y tu apellido.</span>}
           </div>
           {campoCorreo}
           <div className={s.campo}>
