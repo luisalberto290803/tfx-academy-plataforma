@@ -1,0 +1,26 @@
+name: Diagnóstico del Worker
+
+# Solo a mano. Cuenta peticiones y errores del Worker (sin datos de usuarios) para revisar límites de CPU.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar Cloudflare
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          DESDE=$(date -u -d '-24 hours' +%Y-%m-%dT%H:%M:%SZ); HASTA=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          Q='query($a:String!,$d:Time!,$h:Time!){viewer{accounts(filter:{accountTag:$a}){workersInvocationsAdaptive(limit:50,filter:{datetime_geq:$d,datetime_leq:$h,scriptName:"tfx-academy-plataforma"}){sum{requests errors subrequests}quantiles{cpuTimeP50 cpuTimeP99}dimensions{status}}}}}'
+          jq -n --arg q "$Q" --arg a "$CF_ACCOUNT" --arg d "$DESDE" --arg h "$HASTA" '{query:$q,variables:{a:$a,d:$d,h:$h}}' > q.json
+          curl -s https://api.cloudflare.com/client/v4/graphql -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" -d @q.json | jq '.errors, .data.viewer.accounts[0].workersInvocationsAdaptive'
+          echo "--- plan de Workers"
+          curl -s "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/account-settings" -H "Authorization: Bearer $CF_TOKEN" | jq -c '.result // .errors'
+          curl -s "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/subscriptions" -H "Authorization: Bearer $CF_TOKEN" | jq -c '[.result[]? | {producto: .rate_plan.public_name, precio: .price}] , .errors'
