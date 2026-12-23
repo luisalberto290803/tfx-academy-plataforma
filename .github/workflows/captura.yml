@@ -10,13 +10,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
-          A="D.US+XM+JP+GB+CA+CH+AU+NZ"
-          t(){ echo "== $1"; curl -sSL --max-time 50 -o o -w "%{http_code} %{size_download} %{time_total} %{content_type}\n" "${@:3}" "$2" || true; head -c 400 o | tr -d '\0' ; echo; }
-          t v1 "https://stats.bis.org/api/v1/data/WS_CBPOL/$A?startPeriod=2016-01-01&format=csv&detail=dataonly" -g
-          tail -3 o
-          t v1corto "https://stats.bis.org/api/v1/data/WS_CBPOL/$A?startPeriod=2026-12-01&format=csv&detail=dataonly" -g
-          t v1us "https://stats.bis.org/api/v1/data/WS_CBPOL/D.XM?lastNObservations=3&format=csv" -g
-          t v2 "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/$A?startPeriod=2026-12-01&format=csv" -g
-          tail -5 o
-          t v2c "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.XM,D.JP?lastNObservations=3&format=csv" -g
-          t bulk "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip" -I
+          curl -sS "https://stats.bis.org/api/v1/data/WS_CBPOL/D.XM?lastNObservations=3&format=csv" | sed 's/<[^>]*>//g' | grep -v '^ *$' | tail -12
+          curl -sSLo b.zip "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"; unzip -l b.zip; unzip -p b.zip > b.csv; wc b.csv; head -3 b.csv
+          for a in US XM JP GB CA CH AU NZ; do echo "-- $a"; grep -E "(^|,)\"?D: Daily" b.csv | grep -E "(^|,)\"?$a: " | tail -2; done
