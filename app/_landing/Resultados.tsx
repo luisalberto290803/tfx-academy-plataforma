@@ -8,7 +8,7 @@ import { textos } from "@/lib/idioma-servidor";
 import { riesgo } from "@/lib/publicaciones";
 import s from "./landing.module.css";
 
-// tr("Resultados de la comunidad", "Community results"): videos, resultados destacados y capturas (Administración → Testimonios).
+// "Resultados de la comunidad": videos, resultados destacados y capturas (Administración → Testimonios).
 // Los videos van con preload="none": solo se descargan cuando alguien les da play.
 
 const Img = ({ t, alt }: { t: Testimonio; alt: string }) => (
