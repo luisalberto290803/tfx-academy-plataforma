@@ -58,6 +58,7 @@
 .pieIn span { max-width: 760px; line-height: 1.6; }
 .pieIn nav { display: flex; gap: 14px; flex-wrap: wrap; }
 .pieIn nav a { color: var(--muted); font-weight: 600; text-decoration: none; }
+@media (max-width: 480px) { .botones { flex-wrap: wrap; gap: 8px; } .entrar { padding: 11px 13px; white-space: nowrap; } .unirme { padding: 11px 15px; white-space: nowrap; } }
 @media (max-width: 760px) { .nav { display: none; } .agua { display: none; } .marcoImg { transform: none; } }
 /* precios */
 .selector { align-self: flex-start; display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); }
