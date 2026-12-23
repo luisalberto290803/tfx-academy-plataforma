@@ -143,7 +143,7 @@ export default async function Landing() {
         </div>
       </section>
 
-      <MarketDesk cerrada={cerrada} />
+      <MarketDesk cerrada={cerrada} dia={dia} />
       <Metodo />
       <Resultados />
 
