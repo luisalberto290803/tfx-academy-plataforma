@@ -12,9 +12,13 @@ export const SECCIONES = [
   ["Terminal", "/terminal", "Terminal"],
   ["Academia", "/academia", "Academy"],
   ["Ideas y reportes", "/ideas", "Ideas and reports"],
+  ["Bitácora", "/bitacora", "Journal"],
   ["Comunidad", "/comunidad", "Community"],
   ["Mi cuenta", "/cuenta", "My account"],
 ] as const;
+
+// Secciones que todavía no se abren a los alumnos: en el menú solo las ve el equipo.
+const SOLO_EQUIPO: readonly string[] = ["Bitácora"];
 
 export type Seccion = (typeof SECCIONES)[number][0];
 
@@ -45,7 +49,7 @@ export default async function Marco({ m, activo, ceja, titulo, acciones, cuadric
         <Plegar className={s.plegar} />
         </div>
         <nav className={s.menu} aria-label={t("Menú del miembro", "Member menu")}>
-          {SECCIONES.map(([clave, href, en]) => (
+          {SECCIONES.filter(([clave]) => m.rol || !SOLO_EQUIPO.includes(clave)).map(([clave, href, en]) => (
             <a key={href} href={href} className={`${s.item} ${clave === activo ? s.itemOn : ""}`} aria-current={clave === activo ? "page" : undefined}>
               <i aria-hidden="true" />
               {t<string>(clave, en)}
