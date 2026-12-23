@@ -4,7 +4,9 @@ import { riesgo } from "@/lib/publicaciones";
 import type { T } from "@/lib/idioma";
 import Tema from "@/components/Tema";
 import { cinta } from "@/lib/datos-terminal";
+import { apertura, cuandoAbre, diaApertura } from "@/lib/apertura";
 import Precios from "./_landing/Precios";
+import Preregistro from "./_landing/Preregistro";
 import MarketDesk from "./_landing/MarketDesk";
 import Metodo from "./_landing/Metodo";
 import Resultados from "./_landing/Resultados";
@@ -31,9 +33,17 @@ const faq = (t: T) => [
 
 const SIMBOLOS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "XAUUSD", "SPX500", "NAS100", "WTI"];
 
+// Con la sala en preregistro, estas dos van primero.
+const faqPreregistro = (t: T, dia: string | null) => [
+  [t("¿Cuándo puedo entrar a la sala?", "When can I join the room?"), dia ? t(`La sala abre el ${dia}. Preregístrate y ese día te mandamos por correo el enlace para elegir tu plan y entrar.`, `The room opens on ${dia}. Pre-register and that day we'll email you the link to choose your plan and join.`) : t("La sala abre pronto. Preregístrate y te mandamos por correo el enlace para elegir tu plan y entrar.", "The room opens soon. Pre-register and we'll email you the link to choose your plan and join.")],
+  [t("Ya soy miembro, ¿cambia algo?", "I'm already a member. Does anything change?"), t("No. Entra con tu correo y tu contraseña como siempre. También puedes renovar o cambiar tu tarjeta desde tu cuenta.", "No. Sign in with your email and password as usual. You can also renew or change your card from your account.")],
+];
+
 export default async function Landing() {
   const { t, idioma } = await textos();
   const precios = await cinta(SIMBOLOS);
+  const { cerrada, fecha } = apertura();
+  const dia = cerrada && fecha ? diaApertura(fecha, idioma) : null;
   return (
     <div className={s.pagina}>
       <div className={s.piso} aria-hidden="true" />
@@ -52,15 +62,15 @@ export default async function Landing() {
             <a href="#metodo">{t("Método", "Method")}</a>
             <a href="#resultados">{t("Resultados", "Results")}</a>
             <a href="#mentoria">{t("Mentoría", "Mentoring")}</a>
-            <a href="#precios">{t("Precios", "Pricing")}</a>
+            {cerrada ? <a href="#preregistro">{t("Preregistro", "Pre-register")}</a> : <a href="#precios">{t("Precios", "Pricing")}</a>}
             <a href="#faq">{t("Preguntas", "FAQ")}</a>
           </nav>
           <div className={s.botones}>
             <a className={s.entrar} href="/acceso">
               {t("Entrar", "Sign in")}
             </a>
-            <a className={s.unirme} href="#precios">
-              {t("Unirme a la sala", "Join the room")}
+            <a className={s.unirme} href={cerrada ? "#preregistro" : "#precios"}>
+              {cerrada ? t("Preregistrarme", "Pre-register") : t("Unirme a la sala", "Join the room")}
             </a>
             <SelectorIdioma />
             <Tema />
@@ -88,7 +98,7 @@ export default async function Landing() {
           Macro
         </div>
         <div className={s.heroTxt}>
-          <span className={s.ceja}>{t("Criterio propio, con contexto y sin atajos", "Your own judgment, with context and no shortcuts")}</span>
+          <span className={s.ceja}>{cerrada ? cuandoAbre(fecha, idioma) : t("Criterio propio, con contexto y sin atajos", "Your own judgment, with context and no shortcuts")}</span>
           <h1 className={s.h1}>
             {t("Opera con el", "Trade with the")} <span style={{ color: "var(--gold)" }}>{t("contexto", "context")}</span> {t("de la economía", "of the economy")}
           </h1>
@@ -97,8 +107,8 @@ export default async function Landing() {
             {t("Siete años estudiando el mercado, puestos en una sola plataforma: la terminal macro, la academia completa y la comunidad donde se comparten las ideas de cada semana.", "Seven years of studying the market, brought together in one platform: the macro terminal, the full academy and the community where each week's ideas are shared.")}
           </p>
           <div className={s.ctas}>
-            <a className={s.cta} href="#precios">
-              {t("Entrar a la sala · desde $2,000 al mes", "Join the room · from $2,000 MXN a month")}
+            <a className={s.cta} href={cerrada ? "#preregistro" : "#precios"}>
+              {cerrada ? t("Preregistrarme a la sala", "Pre-register for the room") : t("Entrar a la sala · desde $2,000 al mes", "Join the room · from $2,000 MXN a month")}
             </a>
             <a className={s.cta2} href="/mentoria">
               {t("Quiero mentoría 1 a 1", "I want 1-on-1 mentoring")}
@@ -133,7 +143,7 @@ export default async function Landing() {
         </div>
       </section>
 
-      <MarketDesk />
+      <MarketDesk cerrada={cerrada} />
       <Metodo />
       <Resultados />
 
@@ -157,20 +167,39 @@ export default async function Landing() {
         </div>
       </section>
 
-      <section id="precios" className={s.banda}>
-        <div className={s.dentro} style={{ gap: 32 }}>
-          <h2 className={s.h2}>
-            {t("Elige cómo", "Choose how to")} <span style={{ color: "var(--gold)" }}>{t("entrar", "join")}</span>
-          </h2>
-          <Precios />
-        </div>
-      </section>
+      {cerrada ? (
+        <section id="preregistro" className={s.banda}>
+          <div className={`${s.dentro} ${s.pre}`} style={{ flexDirection: "row" }}>
+            <div className={s.preTxt}>
+              <span className={s.ceja}>{t("Preregistro", "Pre-registration")}</span>
+              <h2 className={s.h2}>
+                {dia ? t("La sala abre", "The room opens") : t("La sala abre muy", "The room opens very")} <span style={{ color: "var(--gold)" }}>{dia ? t(`el ${dia}`, `on ${dia}`) : t("pronto", "soon")}</span>
+              </h2>
+              <p>{t("Por ahora nadie nuevo puede entrar. Deja tu correo y te mandamos el enlace en cuanto se abra la puerta.", "Nobody new can join for now. Leave your email and we'll send you the link as soon as the doors open.")}</p>
+              <p>{t("Al abrir, la sala cuesta $2,000 MXN al mes con el plan anual o $2,400 MXN mes a mes. Incluye la terminal, la academia, las ideas, la comunidad y TFX Market Desk en vivo.", "When it opens, the room costs $2,000 MXN a month on the annual plan or $2,400 MXN month to month. It includes the terminal, the academy, the ideas, the community and TFX Market Desk live.")}</p>
+              <p>
+                {t("¿Ya eres miembro?", "Already a member?")} <a href="/acceso">{t("Entra a tu sala", "Enter your room")}</a>
+              </p>
+            </div>
+            <Preregistro dia={dia} />
+          </div>
+        </section>
+      ) : (
+        <section id="precios" className={s.banda}>
+          <div className={s.dentro} style={{ gap: 32 }}>
+            <h2 className={s.h2}>
+              {t("Elige cómo", "Choose how to")} <span style={{ color: "var(--gold)" }}>{t("entrar", "join")}</span>
+            </h2>
+            <Precios />
+          </div>
+        </section>
+      )}
 
       <section id="faq" className={s.faq}>
         <h2 className={s.h2} style={{ marginBottom: 16 }}>
           {t("Preguntas", "FAQ")}
         </h2>
-        {faq(t).map(([q, a]) => (
+        {[...(cerrada ? faqPreregistro(t, dia) : []), ...faq(t)].map(([q, a]) => (
           <details key={q}>
             <summary>{q}</summary>
             <p>{a}</p>

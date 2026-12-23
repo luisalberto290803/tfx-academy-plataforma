@@ -12,7 +12,7 @@ const dias = (t: T) => [
   [t("Viernes", "Friday"), t("Revisión de desempeño", "Trading Performance"), t("Trading Performance", ""), t("Qué funcionó, qué falló y qué ajustar la próxima semana.", "What worked, what didn't and what to adjust next week.")],
 ];
 
-export default async function MarketDesk() {
+export default async function MarketDesk({ cerrada }: { cerrada: boolean }) {
   const { t } = await textos();
   return (
     <section id="market-desk" className={s.seccion}>
@@ -42,8 +42,8 @@ export default async function MarketDesk() {
             <span>{t("8:30 a 10:30 ET · 7:30 a 9:30 CDMX", "8:30 to 10:30 a.m. ET · 7:30 to 9:30 a.m. Mexico City")}</span>
             <span>{t("Incluido en La sala", "Included in the room")}</span>
           </p>
-          <a className={s.cta} href="#precios">
-            {t("Entrar a la sala", "Join the room")}
+          <a className={s.cta} href={cerrada ? "#preregistro" : "#precios"}>
+            {cerrada ? t("Preregistrarme", "Pre-register") : t("Entrar a la sala", "Join the room")}
           </a>
         </div>
       </div>

@@ -22,6 +22,11 @@
   "env": {
     "prueba": {
       "name": "tfx-academy-plataforma-prueba",
+      // PREREGISTRO: ver lib/apertura.ts. En producción se enciende con un bloque "vars" igual, fuera de "env".
+      "vars": {
+        "PREREGISTRO": "2027-01-04T00:00:00-06:00",
+        "VISTA_PREVIA": "si"
+      },
       "r2_buckets": [
         {
           "binding": "TERMINAL",

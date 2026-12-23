@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Marco, { type Seccion } from "@/components/sala/Marco";
 import { miembro } from "@/lib/miembro";
 import { fechaLarga } from "@/lib/sala";
+import { apertura, cuandoAbre } from "@/lib/apertura";
 import type { T } from "@/lib/idioma";
 import s from "./sin-acceso.module.css";
 
@@ -28,6 +29,9 @@ export default async function SinAcceso({ searchParams }: { searchParams: Promis
   const rechazado = sala.tipo === "rechazado";
   const fecha = sala.tipo !== "sin-plan" && sala.periodoFin ? fechaLarga(sala.periodoFin, idioma) : null;
 
+  const { cerrada, fecha: abre } = apertura();
+  const preregistro = cerrada && sala.tipo === "sin-plan";
+
   let t1: string, t2: string, texto: string;
   if (rechazado) {
     t1 = t("No pudimos cobrar", "We couldn't charge");
@@ -40,6 +44,10 @@ export default async function SinAcceso({ searchParams }: { searchParams: Promis
     t1 = t("Tu sala", "Your room");
     t2 = t("venció", "has expired");
     texto = `${fecha ? t(`Tu acceso terminó el ${fecha}. `, `Your access ended on ${fecha}. `) : ""}${t("Renueva para volver a la terminal, la academia, las ideas y la comunidad.", "Renew to get back to the terminal, the academy, the ideas and the community.")}`;
+  } else if (preregistro) {
+    t1 = t("La sala está en", "The room is in");
+    t2 = t("preregistro", "pre-registration");
+    texto = `${cuandoAbre(abre, idioma)}. ${t("Tu cuenta todavía no tiene una sala pagada con este correo. Preregístrate y te avisamos en cuanto abra. Si ya pagaste con otro correo, escríbenos y lo juntamos.", "Your account doesn't have a paid room with this email yet. Pre-register and we'll let you know as soon as it opens. If you already paid with a different email, message us and we'll link them.")}`;
   } else {
     t1 = t("Activa tu", "Activate your");
     t2 = t("sala", "room");
@@ -71,6 +79,12 @@ export default async function SinAcceso({ searchParams }: { searchParams: Promis
               </form>
               <a className={s.secundario} href="/planes">
                 {t("Pagar con otra tarjeta ahora", "Pay with another card now")}
+              </a>
+            </div>
+          ) : preregistro ? (
+            <div className={s.botones}>
+              <a className={s.principal} href="/#preregistro">
+                {t("Preregistrarme", "Pre-register")}
               </a>
             </div>
           ) : (

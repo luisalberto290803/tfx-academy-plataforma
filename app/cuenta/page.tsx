@@ -1,4 +1,5 @@
 import { meta, textos } from "@/lib/idioma-servidor";
+import { apertura } from "@/lib/apertura";
 import Marco from "@/components/sala/Marco";
 import { miembro, nombrePlan } from "@/lib/miembro";
 import { fechaLarga } from "@/lib/sala";
@@ -129,7 +130,7 @@ export default async function Cuenta() {
             </div>
             <div className={s.botones}>
               <a className={s.boton} href="/planes">
-                {sala.tipo === "vencida" ? t("Volver a la sala", "Return to the room") : t("Elegir un plan", "Choose a plan")}
+                {sala.tipo === "vencida" ? t("Volver a la sala", "Return to the room") : apertura().cerrada ? t("Preregistrarme", "Pre-register") : t("Elegir un plan", "Choose a plan")}
               </a>
             </div>
           </>

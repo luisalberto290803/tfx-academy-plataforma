@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { precioDe, type Plan } from "@/lib/planes";
 import { supabaseServidor } from "@/lib/supabase/server";
-import { corteManual } from "@/lib/sala";
+import { corteManual, estadoDeSala } from "@/lib/sala";
+import { apertura, puedePagar } from "@/lib/apertura";
 import { textos } from "@/lib/idioma-servidor";
 
 // Crea la sesión de pago de Stripe y manda al alumno a la página segura de Stripe.
@@ -16,6 +17,10 @@ export async function POST(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // Sala en preregistro: solo paga quien ya es o fue miembro.
+  if (apertura().cerrada && !puedePagar(user ? await estadoDeSala(supabase, user) : null))
+    return NextResponse.redirect(new URL("/#preregistro", origen), { status: 303 });
 
   // Si tiene acceso dado de alta a mano (por ejemplo, viene de la plataforma anterior con su periodo pagado),
   // agrega su tarjeta ahora y el primer cobro cae en su fecha de corte. Stripe pide al menos 48 horas de margen.

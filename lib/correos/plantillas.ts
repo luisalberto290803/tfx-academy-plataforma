@@ -26,9 +26,10 @@ type Partes = {
   riesgo?: boolean;
   base: string;
   idioma: Idioma;
+  pie?: string; // por qué le llega; si falta, el de los miembros
 };
 
-function marco({ previo, ceja, titulo, cuerpo, boton, riesgo, base, idioma }: Partes): string {
+function marco({ previo, ceja, titulo, cuerpo, boton, riesgo, base, idioma, pie }: Partes): string {
   const t = traductor(idioma);
   const tituloHtml = titulo.replace(/<em>/g, `<span style="color:${ORO}">`).replace(/<\/em>/g, "</span>");
   return `<!doctype html>
@@ -55,7 +56,7 @@ ${
 ${riesgo ? `<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${LINEA};font:400 13px/1.55 ${LETRA};color:${SUAVE};">${esc(avisoRiesgo(idioma))}</p>` : ""}
 </td></tr>
 <tr><td style="padding:18px 4px 0;font:400 13px/1.6 ${LETRA};color:${SUAVE};">
-${t("Te llega porque tienes la sala de TFX Academy activa. Puedes elegir qué avisos recibir en", "You're getting this because your TFX Academy room is active. You can choose which notices you receive in")} <a href="${esc(base)}/cuenta" style="color:${SUAVE};">${t("Mi cuenta", "My account")}</a>.
+${pie ? esc(pie) : `${t("Te llega porque tienes la sala de TFX Academy activa. Puedes elegir qué avisos recibir en", "You're getting this because your TFX Academy room is active. You can choose which notices you receive in")} <a href="${esc(base)}/cuenta" style="color:${SUAVE};">${t("Mi cuenta", "My account")}</a>.`}
 </td></tr>
 </table>
 </td></tr></table>
@@ -206,5 +207,18 @@ export function correoCrearCuenta(email: string, base: string, vence?: string | 
       `Ya tienes acceso a la sala de TFX Academy${hasta ? ` hasta el ${hasta}` : ""}. Solo falta crear tu cuenta.\n\nEntra a ${url}, elige "Crea tu cuenta" y usa este mismo correo: ${email}.\n\nDespués entras siempre con tu correo y tu contraseña. Si la olvidas, en la misma pantalla puedes crear una nueva.`,
       `You already have access to the TFX Academy room${hasta ? ` until ${hasta}` : ""}. You just need to create your account.\n\nGo to ${url}, choose "Create your account" and use this same email: ${email}.\n\nAfter that, you always sign in with your email and password. If you forget it, you can create a new one from the same screen.`,
     ),
+  };
+}
+
+// Confirmación de preregistro, mientras la sala está cerrada. `cuando` es la frase de cuandoAbre (lib/apertura.ts).
+export function correoPreregistro(cuando: string, base: string, idioma: Idioma = "es"): Correo {
+  const t = traductor(idioma);
+  const abre = `${cuando}.`;
+  const sigue = t("Te mandamos otro correo en cuanto abra, con el enlace para elegir tu plan y entrar. Mientras, no tienes que hacer nada más.", "We'll send you another email as soon as it opens, with the link to choose your plan and join. You don't need to do anything else for now.");
+  const pie = t("Te llega porque te preregistraste en la página de TFX Academy.", "You're getting this because you pre-registered on the TFX Academy website.");
+  return {
+    asunto: t("Ya estás en la lista de la sala TFX", "You're on the list for the TFX room"),
+    html: marco({ previo: abre, ceja: t("Preregistro", "Pre-registration"), titulo: t("Ya estás en <em>la lista</em>", "You're on <em>the list</em>"), cuerpo: p(abre) + p(sigue), boton: { texto: t("Ver qué incluye la sala", "See what the room includes"), url: `${base}/#sala` }, base, idioma, pie }),
+    texto: `${abre}\n\n${sigue}\n\n${base}/#sala\n\n${pie}`,
   };
 }
