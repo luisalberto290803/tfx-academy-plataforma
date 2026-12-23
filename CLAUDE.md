@@ -7,6 +7,7 @@
 - El aviso de riesgo va completo en terminal, ideas, reportes y correos de ideas.
 - No nombrar a nadie del equipo en textos para clientes. La mentoría no muestra precio.
 - Textos en español de México, tono directo y humano.
+- Dos idiomas: cada texto que ve el cliente se escribe junto, `t("español", "English")` (ver `lib/idioma.ts`). El español es el original. El panel de administración se queda solo en español.
 
 ## Terminal (`terminal/`)
 - Código de la terminal macro, con su propio `terminal/CLAUDE.md` (léelo antes de tocar algo ahí). No reescribirla ni pasarla a React.

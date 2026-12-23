@@ -1,13 +1,16 @@
-import type { Metadata } from "next";
+import { meta, textos } from "@/lib/idioma-servidor";
 import Elegir from "./Elegir";
 import s from "./planes.module.css";
 import { Rayo } from "../acceso/Marca";
+import SelectorIdioma from "@/components/Idioma";
+import { riesgo } from "@/lib/publicaciones";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { corteManual, fechaLarga } from "@/lib/sala";
 
-export const metadata: Metadata = { title: "Planes · TFX Academy" };
+export const generateMetadata = () => meta(["Planes · TFX Academy", "Plans · TFX Academy"]);
 
 export default async function Planes({ searchParams }: { searchParams: Promise<{ plan?: string; error?: string }> }) {
+  const { t, idioma } = await textos();
   const { plan, error } = await searchParams;
   const supabase = await supabaseServidor();
   const {
@@ -22,27 +25,34 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
           <Rayo size={22} />
           TFX Academy
         </a>
-        <a href="/acceso" style={{ fontWeight: 600 }}>
-          Ya tengo cuenta
-        </a>
+        <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <SelectorIdioma />
+          <a href="/acceso" style={{ fontWeight: 600 }}>
+            {t("Ya tengo cuenta", "I already have an account")}
+          </a>
+        </span>
       </div>
       {error && (
         <div role="alert" className={s.alerta}>
-          No pudimos abrir el pago. Intenta de nuevo en un momento y, si sigue, escríbenos.
+          {t("No pudimos abrir el pago. Intenta de nuevo en un momento y, si sigue, escríbenos.", "We couldn't open the payment page. Try again in a moment and, if it keeps happening, message us.")}
         </div>
       )}
       {corte && (
         <div role="status" className={s.alerta} style={{ borderColor: "var(--gold)", background: "var(--gold-wash)", color: "var(--ink)" }}>
           {diferido
-            ? `Tu acceso actual llega hasta el ${fechaLarga(corte)}. Si agregas tu tarjeta ahora, no se te cobra nada hoy: el primer cobro es ese día y la sala sigue sin cortes.`
-            : `Tu acceso actual termina el ${fechaLarga(corte)}. Elige tu plan para seguir en la sala sin cortes.`}
+            ? t(
+                `Tu acceso actual llega hasta el ${fechaLarga(corte)}. Si agregas tu tarjeta ahora, no se te cobra nada hoy: el primer cobro es ese día y la sala sigue sin cortes.`,
+                `Your current access runs until ${fechaLarga(corte, "en")}. If you add your card now, you won't be charged anything today: the first charge is on that date and your room continues without interruption.`,
+              )
+            : t(
+                `Tu acceso actual termina el ${fechaLarga(corte)}. Elige tu plan para seguir en la sala sin cortes.`,
+                `Your current access ends on ${fechaLarga(corte, "en")}. Choose your plan to stay in the room without interruption.`,
+              )}
         </div>
       )}
       <Elegir inicial={plan === "mensual" ? "mensual" : "anual"} />
       <p className={s.riesgo}>
-        El trading de divisas, materias primas e índices con CFDs implica alto riesgo y puede causar la pérdida de todo o
-        parte del capital. Los resultados pasados no garantizan resultados futuros. Contenido educativo, no asesoría de
-        inversión personalizada.
+        {riesgo(idioma)}
       </p>
     </main>
   );

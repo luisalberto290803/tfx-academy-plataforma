@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTextos } from "@/components/Idioma";
 
 // Botón de modo día / noche. Guarda la elección en el navegador (la misma que usa la terminal).
 export default function Tema({ className }: { className?: string }) {
+  const { t } = useTextos();
   const [tema, setTema] = useState<"dark" | "light">("dark");
   useEffect(() => {
     const t = document.documentElement.dataset.theme;
@@ -18,7 +20,7 @@ export default function Tema({ className }: { className?: string }) {
     } catch {}
     setTema(n);
   };
-  const etiqueta = tema === "dark" ? "Cambiar a modo día" : "Cambiar a modo noche";
+  const etiqueta = tema === "dark" ? t("Cambiar a modo día", "Switch to light mode") : t("Cambiar a modo noche", "Switch to dark mode");
   return (
     <button type="button" onClick={cambiar} aria-label={etiqueta} title={etiqueta} className={className ?? "tema"}>
       {tema === "dark" ? (

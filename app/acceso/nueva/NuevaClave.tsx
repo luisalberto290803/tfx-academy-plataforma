@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTextos } from "@/components/Idioma";
 import { supabaseNavegador } from "@/lib/supabase/client";
-import { errorEnEspanol } from "@/lib/errores";
+import { errorClaro } from "@/lib/errores";
 import s from "../acceso.module.css";
 
 const claveValida = (c: string) => c.length >= 8 && /\d/.test(c);
 
 export default function NuevaClave() {
+  const { t, idioma } = useTextos();
   const [clave, setClave] = useState("");
   const [repetir, setRepetir] = useState("");
   const [intento, setIntento] = useState(false);
@@ -24,11 +26,11 @@ export default function NuevaClave() {
     const { data } = await sb.auth.getUser();
     if (!data.user) {
       setCargando(false);
-      return setError("El enlace ya venció. Pide uno nuevo desde “¿La olvidaste?”.");
+      return setError(t("El enlace ya venció. Pide uno nuevo desde “¿La olvidaste?”.", "That link has expired. Request a new one from “Forgot it?”."));
     }
     const { error } = await sb.auth.updateUser({ password: clave });
     setCargando(false);
-    if (error) return setError(errorEnEspanol(error.message));
+    if (error) return setError(errorClaro(error.message, idioma));
     window.location.assign("/inicio");
   }
 
@@ -36,15 +38,15 @@ export default function NuevaClave() {
     <form className={s.caja} onSubmit={guardar} noValidate>
       {error && (
         <div role="alert" className={s.alerta}>
-          {error} <a href="/acceso">Regresar a entrar</a>
+          {error} <a href="/acceso">{t("Regresar a entrar", "Back to sign in")}</a>
         </div>
       )}
       <h2 className={s.titulo}>
-        Pon tu contraseña <span style={{ color: "var(--gold)" }}>nueva</span>
+        {t("Pon tu contraseña", "Set your")} <span style={{ color: "var(--gold)" }}>{t("nueva", "new password")}</span>
       </h2>
       <div className={s.campo}>
         <label htmlFor="n1" className={s.etiqueta}>
-          Contraseña nueva
+          {t("Contraseña nueva", "New password")}
         </label>
         <input
           id="n1"
@@ -55,12 +57,12 @@ export default function NuevaClave() {
           className={`${s.input} ${intento && !claveValida(clave) ? s.inputError : ""}`}
         />
         <span className={intento && !claveValida(clave) ? s.errorCampo : s.ayuda}>
-          Mínimo 8 caracteres, con al menos un número.
+          {t("Mínimo 8 caracteres, con al menos un número.", "At least 8 characters, including a number.")}
         </span>
       </div>
       <div className={s.campo}>
         <label htmlFor="n2" className={s.etiqueta}>
-          Escríbela otra vez
+          {t("Escríbela otra vez", "Type it again")}
         </label>
         <input
           id="n2"
@@ -70,10 +72,10 @@ export default function NuevaClave() {
           onChange={(e) => setRepetir(e.target.value)}
           className={`${s.input} ${intento && clave !== repetir ? s.inputError : ""}`}
         />
-        {intento && clave !== repetir && <span role="alert" className={s.errorCampo}>Las dos contraseñas no coinciden.</span>}
+        {intento && clave !== repetir && <span role="alert" className={s.errorCampo}>{t("Las dos contraseñas no coinciden.", "The two passwords don't match.")}</span>}
       </div>
       <button type="submit" className={s.boton} disabled={cargando}>
-        {cargando ? "Guardando…" : "Guardar y entrar"}
+        {cargando ? t("Guardando…", "Saving…") : t("Guardar y entrar", "Save and sign in")}
       </button>
     </form>
   );

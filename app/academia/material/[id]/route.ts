@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { estadoDeSala } from "@/lib/sala";
+import { textos } from "@/lib/idioma-servidor";
 import { TIPOS, bucketMaterial } from "@/lib/material";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 // Descarga de un material de estudio. Solo con sesión y la sala activa; el archivo sale del bucket privado.
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const { t } = await textos();
   const supabase = await supabaseServidor();
   const {
     data: { user },
@@ -28,10 +30,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   const { data: m } = await supabaseAdmin().from("materiales").select("archivo, tipo, r2_key, subido").eq("id", Number(id)).maybeSingle();
-  if (!m?.subido) return new NextResponse("Este material no existe.", { status: 404 });
+  if (!m?.subido) return new NextResponse(t("Este material no existe.", "This material doesn't exist."), { status: 404 });
   const bucket = bucketMaterial();
   const obj = bucket ? await bucket.get(m.r2_key) : null;
-  if (!obj) return new NextResponse("Este material no está disponible por ahora.", { status: 404 });
+  if (!obj) return new NextResponse(t("Este material no está disponible por ahora.", "This material isn't available right now."), { status: 404 });
 
   // ?ver=1 abre los PDF en el navegador en vez de descargarlos.
   const ver = request.nextUrl.searchParams.get("ver") === "1" && m.tipo === "pdf";

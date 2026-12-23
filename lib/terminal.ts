@@ -1,5 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { CAPA_CSS, CAPA_JS, CARGANDO, menuLateral } from "./terminal-capa";
+import { CAPA_CSS, capaJs, cargando, menuLateral } from "./terminal-capa";
+import { riesgo } from "./publicaciones";
+import type { Idioma } from "./idioma";
 
 // La terminal (página, código, datos y reportes) vive en el bucket privado de R2 "tfx-terminal".
 // La llena .github/workflows/terminal.yml. Nada de esto se publica como archivo estático:
@@ -60,25 +62,26 @@ const REPO_VIEJO = "https://raw.githubusercontent.com/tfxcapitalmx-cmyk/tfxbaske
 // - si la sesión vence con la terminal abierta, se manda a entrar de nuevo
 // - se oculta el botón de subir reportes (es del equipo, no del alumno)
 // - aviso de riesgo completo al pie
-export type OpcionesPagina = { integrada?: { plan: string; portal: boolean } };
+export type OpcionesPagina = { integrada?: { idioma: Idioma; plan: string; portal: boolean } };
 
 export function prepararPagina(html: string, opciones: OpcionesPagina = {}): string {
+  const idioma = opciones.integrada?.idioma ?? "es";
   const cabeza = `<base href="/terminal/">
 <script>(function(){var R=${JSON.stringify(REPO_VIEJO)},f=window.fetch.bind(window);
 window.fetch=function(u,o){if(typeof u==='string'&&u.indexOf(R)===0)u='/terminal/'+u.slice(R.length);
 return f(u,o).then(function(r){if(r.status===401){location.href='/acceso?siguiente=/terminal';}return r;});};})();</script>
 <style>#repUp{display:none!important}.tfx-riesgo{max-width:1100px;margin:32px auto 24px;padding:0 24px;font:12px/1.6 system-ui,sans-serif;color:var(--muted,#8a8a8a)}</style>`;
-  const pie = `<p class="tfx-riesgo">El trading de divisas, materias primas e índices con CFDs implica alto riesgo y puede causar la pérdida de todo o parte del capital. Los resultados pasados no garantizan resultados futuros. Contenido educativo, no asesoría de inversión personalizada.</p>`;
+  const pie = `<p class="tfx-riesgo">${riesgo(idioma)}</p>`;
   // Va justo después de <meta charset> (o de <head>), antes de cualquier enlace relativo.
   const charset = html.match(/<meta charset[^>]*>/i);
-  const extra = opciones.integrada ? `<style>${CAPA_CSS}</style><script>${CAPA_JS}</script>` : "";
+  const extra = opciones.integrada ? `<style>${CAPA_CSS}</style><script>${capaJs(idioma)}</script>` : "";
   let salida = charset
     ? html.replace(charset[0], `${charset[0]}${cabeza}${extra}`)
     : html.replace(/<head>/i, `<head>${cabeza}${extra}`);
   if (opciones.integrada) {
     // Las letras de la terminal (Montserrat, Syncopate, IBM Plex Mono) ya no se usan: va Schibsted Grotesk local.
     salida = salida.replace(/<link[^>]+fonts\.googleapis\.com\/css2[^>]*>/i, "");
-    salida = salida.replace(/<body([^>]*)>/i, `<body$1>${menuLateral(opciones.integrada.plan, opciones.integrada.portal)}${CARGANDO}`);
+    salida = salida.replace(/<body([^>]*)>/i, `<body$1>${menuLateral(opciones.integrada.plan, opciones.integrada.portal, idioma)}${cargando(idioma)}`);
   }
   salida = salida.replace(/<\/body>/i, `${pie}</body>`);
   return salida;

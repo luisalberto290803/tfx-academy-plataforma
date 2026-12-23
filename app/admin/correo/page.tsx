@@ -25,7 +25,7 @@ async function probar(d: FormData) {
   const { email } = await exigirEquipo(true);
   const a = leer(d);
   if (!a) redirect(`${IR}?error=datos`);
-  const r = await enviarCorreo([email], correoAnuncio({ ...a, asunto: `[Prueba] ${a.asunto}` }, await urlBase()));
+  const r = await enviarCorreo([{ email, idioma: "es" }], correoAnuncio({ ...a, asunto: `[Prueba] ${a.asunto}` }, await urlBase()));
   redirect(r.enviados ? `${IR}?ok=prueba` : `${IR}?error=${r.motivo === "sin configurar" ? "config" : "envio"}`);
 }
 

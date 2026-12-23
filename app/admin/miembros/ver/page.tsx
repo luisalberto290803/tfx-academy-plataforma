@@ -2,7 +2,7 @@ import { exigirEquipo } from "@/lib/admin";
 import { fechaLarga } from "@/lib/sala";
 import { cuentasPorCorreo, miembros, pesos } from "@/lib/admin-datos";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { PREGUNTAS, RUTAS, type NombreRuta, type Respuestas } from "@/lib/rutas";
+import { preguntas, rutas, type NombreRuta, type Respuestas } from "@/lib/rutas";
 import s from "../../admin.module.css";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +38,7 @@ export default async function Ficha({ searchParams }: { searchParams: Promise<{ 
   }
 
   const db = supabaseAdmin();
-  const [{ data: lecs }, { data: prog }, { count: mensajes }, { count: temas }, { data: ultimoMsg }, { data: visto }, { count: preguntas }, { data: calif }] = await Promise.all([
+  const [{ data: lecs }, { data: prog }, { count: mensajes }, { count: temas }, { data: ultimoMsg }, { data: visto }, { count: enClases }, { data: calif }] = await Promise.all([
     db.from("lecciones").select("id, orden, codigo, titulo, duracion").order("orden"),
     db.from("progreso").select("leccion_id, segundos, vista, vista_en, actualizado").eq("user_id", c.id),
     db.from("mensajes").select("id", { count: "exact", head: true }).eq("user_id", c.id),
@@ -60,7 +60,7 @@ export default async function Ficha({ searchParams }: { searchParams: Promise<{ 
   const ob = (c.onboarding ?? {}) as { respuestas?: Respuestas; ruta?: NombreRuta; completado?: string };
   const respuesta = (k: keyof Respuestas) => {
     const v = ob.respuestas?.[k];
-    const q = PREGUNTAS.find((p) => p.k === k);
+    const q = preguntas().find((p) => p.k === k);
     const lista = Array.isArray(v) ? v : v ? [v] : [];
     return lista.map((x) => q?.o.find((o) => o[0] === x)?.[1] ?? x).join(", ") || "Sin respuesta";
   };
@@ -110,7 +110,7 @@ export default async function Ficha({ searchParams }: { searchParams: Promise<{ 
           <span>Comunidad</span>
           <b>{mensajes ?? 0}</b>
           <small>
-            mensajes · {temas ?? 0} temas · {preguntas ?? 0} preguntas en clases
+            mensajes · {temas ?? 0} temas · {enClases ?? 0} preguntas en clases
           </small>
         </div>
       </div>
@@ -137,12 +137,12 @@ export default async function Ficha({ searchParams }: { searchParams: Promise<{ 
           <h2>Diagnóstico de bienvenida</h2>
           {c.bienvenida === "hecha" ? (
             <>
-              {PREGUNTAS.map((p) => (
+              {preguntas().map((p) => (
                 <p key={p.k} className={s.notaForma}>
                   {p.t} <b style={{ color: "var(--ink)" }}>{respuesta(p.k)}</b>
                 </p>
               ))}
-              {ob.ruta && <p className={s.notaForma}>{RUTAS[ob.ruta].porque}</p>}
+              {ob.ruta && <p className={s.notaForma}>{rutas()[ob.ruta].porque}</p>}
               <p className={s.notaForma}>La hizo el {fechaHora(ob.completado)}.</p>
             </>
           ) : (

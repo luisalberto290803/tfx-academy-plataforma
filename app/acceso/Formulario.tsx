@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTextos } from "@/components/Idioma";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { supabaseListo } from "@/lib/supabase/config";
-import { errorEnEspanol } from "@/lib/errores";
+import { COOKIE_IDIOMA } from "@/lib/idioma";
+import { errorClaro } from "@/lib/errores";
 import { limpiarNombre, nombreValido } from "@/lib/nombre";
 import s from "./acceso.module.css";
 
@@ -24,6 +26,7 @@ export default function Formulario({
   modoInicial: Modo;
   correoInicial?: string;
 }) {
+  const { t, idioma } = useTextos();
   const [modo, setModo] = useState<Modo>(modoInicial);
   const [envio, setEnvio] = useState<Envio>("confirmar");
   const [nombre, setNombre] = useState("");
@@ -50,9 +53,16 @@ export default function Formulario({
     if (!correoValido(correo) || !clave) return;
     setCargando(true);
     setError("");
-    const { error } = await supabaseNavegador().auth.signInWithPassword({ email: correo.trim(), password: clave });
+    const auth = supabaseNavegador().auth;
+    const { data, error } = await auth.signInWithPassword({ email: correo.trim(), password: clave });
+    if (error) {
+      setCargando(false);
+      return setError(errorClaro(error.message, idioma));
+    }
+    // Si eligió idioma antes de entrar, su cuenta lo recuerda. Si no eligió, el proxy aplica el de la cuenta.
+    const eligio = document.cookie.split("; ").some((c) => c.startsWith(`${COOKIE_IDIOMA}=`));
+    if (eligio && data.user?.user_metadata?.idioma !== idioma) await auth.updateUser({ data: { idioma } });
     setCargando(false);
-    if (error) return setError(errorEnEspanol(error.message));
     window.location.assign(siguiente);
   }
 
@@ -65,10 +75,10 @@ export default function Formulario({
     const { data, error } = await supabaseNavegador().auth.signUp({
       email: correo.trim(),
       password: clave,
-      options: { data: { nombre: limpiarNombre(nombre) }, emailRedirectTo: vuelta("/inicio") },
+      options: { data: { nombre: limpiarNombre(nombre), idioma }, emailRedirectTo: vuelta("/inicio") },
     });
     setCargando(false);
-    if (error) return setError(errorEnEspanol(error.message));
+    if (error) return setError(errorClaro(error.message, idioma));
     if (data.session) return window.location.assign("/inicio");
     setEnvio("confirmar");
     setModo("enviado");
@@ -84,7 +94,7 @@ export default function Formulario({
       redirectTo: vuelta("/acceso/nueva"),
     });
     setCargando(false);
-    if (error) return setError(errorEnEspanol(error.message));
+    if (error) return setError(errorClaro(error.message, idioma));
     setEnvio("recuperar");
     setModo("enviado");
   }
@@ -97,37 +107,37 @@ export default function Formulario({
         ? await sb.resetPasswordForEmail(correo.trim(), { redirectTo: vuelta("/acceso/nueva") })
         : await sb.resend({ type: "signup", email: correo.trim(), options: { emailRedirectTo: vuelta("/inicio") } });
     setCargando(false);
-    if (r.error) return setError(errorEnEspanol(r.error.message));
+    if (r.error) return setError(errorClaro(r.error.message, idioma));
     setReenviado(true);
   }
 
   const errCorreo = intento && !correoValido(correo);
   const campoCorreo = (
     <div className={s.campo}>
-      <label htmlFor="correo" className={s.etiqueta}>
-        Correo
+      <label htmlFor={t("correo", "email")} className={s.etiqueta}>
+        {t("Correo", "Email")}
       </label>
       <input
-        id="correo"
+        id={t("correo", "email")}
         type="email"
         autoComplete="email"
-        placeholder="tu@correo.com"
+        placeholder={t("tu@correo.com", "you@email.com")}
         value={correo}
         onChange={(e) => setCorreo(e.target.value)}
         className={`${s.input} ${errCorreo ? s.inputError : ""}`}
         aria-invalid={errCorreo}
       />
-      {errCorreo && <span role="alert" className={s.errorCampo}>Escribe un correo válido.</span>}
+      {errCorreo && <span role="alert" className={s.errorCampo}>{t("Escribe un correo válido.", "Enter a valid email.")}</span>}
     </div>
   );
 
   if (!supabaseListo) {
     return (
       <div className={s.caja}>
-        <h2 className={s.titulo}>Acceso en preparación</h2>
-        <p className={s.sub}>Estamos conectando las cuentas. Mientras tanto, entra a la sala actual.</p>
+        <h2 className={s.titulo}>{t("Acceso en preparación", "Access is being set up")}</h2>
+        <p className={s.sub}>{t("Estamos conectando las cuentas. Mientras tanto, entra a la sala actual.", "We're connecting the accounts. In the meantime, use the current room.")}</p>
         <a className="btn" href="https://tfxmacrotrading.com" style={{ alignSelf: "flex-start" }}>
-          Ir a la sala actual
+          {t("Ir a la sala actual", "Go to the current room")}
         </a>
       </div>
     );
@@ -144,15 +154,15 @@ export default function Formulario({
       {modo === "entrar" && (
         <form onSubmit={entrar} noValidate style={{ display: "contents" }}>
           <h2 className={s.titulo}>
-            Entra a tu <span style={{ color: "var(--gold)" }}>sala</span>
+            {t("Entra a tu", "Enter your")} <span style={{ color: "var(--gold)" }}>{t("sala", "room")}</span>
           </h2>
-          <p className={s.sub}>Con el correo con el que pagaste.</p>
+          <p className={s.sub}>{t("Con el correo con el que pagaste.", "Use the email you paid with.")}</p>
           {campoCorreo}
           <div className={s.campo}>
             <span className={s.etiqueta}>
-              <label htmlFor="clave">Contraseña</label>
+              <label htmlFor="clave">{t("Contraseña", "Password")}</label>
               <button type="button" className={s.enlace} onClick={() => cambiar("recuperar")}>
-                ¿La olvidaste?
+                {t("¿La olvidaste?", "Forgot it?")}
               </button>
             </span>
             <input
@@ -163,19 +173,19 @@ export default function Formulario({
               onChange={(e) => setClave(e.target.value)}
               className={`${s.input} ${intento && !clave ? s.inputError : ""}`}
             />
-            {intento && !clave && <span role="alert" className={s.errorCampo}>Escribe tu contraseña.</span>}
+            {intento && !clave && <span role="alert" className={s.errorCampo}>{t("Escribe tu contraseña.", "Enter your password.")}</span>}
           </div>
           <button type="submit" className={s.boton} disabled={cargando}>
-            {cargando ? "Entrando…" : "Entrar"}
+            {cargando ? t("Entrando…", "Signing in…") : t("Entrar", "Sign in")}
           </button>
           <div className={s.pie}>
             <span>
-              ¿Todavía no estás en la sala? <a href="/planes">Ver planes</a>
+              {t("¿Todavía no estás en la sala?", "Not in the room yet?")} <a href="/planes">{t("Ver planes", "See plans")}</a>
             </span>
             <span>
-              ¿Pagaste y aún no tienes cuenta?{" "}
+              {t("¿Pagaste y aún no tienes cuenta?", "Paid but don't have an account yet?")}{" "}
               <button type="button" className={s.enlace} onClick={() => cambiar("crear")}>
-                Crea tu cuenta
+                {t("Crea tu cuenta", "Create your account")}
               </button>
             </span>
           </div>
@@ -185,14 +195,14 @@ export default function Formulario({
       {modo === "crear" && (
         <form onSubmit={crear} noValidate style={{ display: "contents" }}>
           <h2 className={s.titulo}>
-            Crea tu <span style={{ color: "var(--gold)" }}>cuenta</span>
+            {t("Crea tu", "Create your")} <span style={{ color: "var(--gold)" }}>{t("cuenta", "account")}</span>
           </h2>
           <p className={s.sub}>
-            Usa el mismo correo con el que pagaste. ¿Aún no pagas? <a href="/planes">Elige tu plan</a>.
+            {t("Usa el mismo correo con el que pagaste. ¿Aún no pagas?", "Use the same email you paid with. Haven't paid yet?")} <a href="/planes">{t("Elige tu plan", "Choose your plan")}</a>.
           </p>
           <div className={s.campo}>
             <label htmlFor="nombre" className={s.etiqueta}>
-              Nombre y apellido
+              {t("Nombre y apellido", "First and last name")}
             </label>
             <input
               id="nombre"
@@ -201,12 +211,12 @@ export default function Formulario({
               onChange={(e) => setNombre(e.target.value)}
               className={`${s.input} ${intento && !nombreValido(nombre) ? s.inputError : ""}`}
             />
-            {intento && !nombreValido(nombre) && <span role="alert" className={s.errorCampo}>Escribe tu nombre y tu apellido.</span>}
+            {intento && !nombreValido(nombre) && <span role="alert" className={s.errorCampo}>{t("Escribe tu nombre y tu apellido.", "Enter your first and last name.")}</span>}
           </div>
           {campoCorreo}
           <div className={s.campo}>
             <label htmlFor="clave-nueva" className={s.etiqueta}>
-              Contraseña
+              {t("Contraseña", "Password")}
             </label>
             <input
               id="clave-nueva"
@@ -217,14 +227,14 @@ export default function Formulario({
               className={`${s.input} ${intento && !claveValida(clave) ? s.inputError : ""}`}
             />
             <span className={intento && !claveValida(clave) ? s.errorCampo : s.ayuda}>
-              Mínimo 8 caracteres, con al menos un número.
+              {t("Mínimo 8 caracteres, con al menos un número.", "At least 8 characters, including a number.")}
             </span>
           </div>
           <button type="submit" className={s.boton} disabled={cargando}>
-            {cargando ? "Creando tu cuenta…" : "Crear cuenta y empezar"}
+            {cargando ? t("Creando tu cuenta…", "Creating your account…") : t("Crear cuenta y empezar", "Create account and start")}
           </button>
           <button type="button" className={s.enlace} onClick={() => cambiar("entrar")}>
-            Ya tengo cuenta, quiero entrar
+            {t("Ya tengo cuenta, quiero entrar", "I already have an account, sign me in")}
           </button>
         </form>
       )}
@@ -232,15 +242,15 @@ export default function Formulario({
       {modo === "recuperar" && (
         <form onSubmit={recuperar} noValidate style={{ display: "contents" }}>
           <h2 className={s.titulo}>
-            Recupera tu <span style={{ color: "var(--gold)" }}>acceso</span>
+            {t("Recupera tu", "Recover your")} <span style={{ color: "var(--gold)" }}>{t("acceso", "access")}</span>
           </h2>
-          <p className={s.sub}>Te mandamos un enlace para poner una contraseña nueva.</p>
+          <p className={s.sub}>{t("Te mandamos un enlace para poner una contraseña nueva.", "We'll send you a link to set a new password.")}</p>
           {campoCorreo}
           <button type="submit" className={s.boton} disabled={cargando}>
-            {cargando ? "Mandando…" : "Mandar enlace"}
+            {cargando ? t("Mandando…", "Sending…") : t("Mandar enlace", "Send link")}
           </button>
           <button type="button" className={s.enlace} onClick={() => cambiar("entrar")}>
-            Regresar a entrar
+            {t("Regresar a entrar", "Back to sign in")}
           </button>
         </form>
       )}
@@ -248,31 +258,31 @@ export default function Formulario({
       {modo === "enviado" && (
         <>
           <h2 className={s.titulo}>
-            Revisa tu <span style={{ color: "var(--gold)" }}>correo</span>
+            {t("Revisa tu", "Check your")} <span style={{ color: "var(--gold)" }}>{t("correo", "email")}</span>
           </h2>
           <p className={s.sub}>
             {envio === "confirmar"
-              ? `Mandamos un enlace a ${correo.trim()} para confirmar tu cuenta. Ábrelo y entras directo.`
-              : `Mandamos a ${correo.trim()} un enlace para crear una contraseña nueva.`}{" "}
-            Si no llega en unos minutos, revisa spam o promociones.
+              ? t(`Mandamos un enlace a ${correo.trim()} para confirmar tu cuenta. Ábrelo y entras directo.`, `We sent a link to ${correo.trim()} to confirm your account. Open it and you're in.`)
+              : t(`Mandamos a ${correo.trim()} un enlace para crear una contraseña nueva.`, `We sent ${correo.trim()} a link to create a new password.`)}{" "}
+            {t("Si no llega en unos minutos, revisa spam o promociones.", "If it doesn't arrive in a few minutes, check your spam or promotions folder.")}
           </p>
           {reenviado ? (
             <div role="status" className={s.aviso}>
-              Listo, te lo volvimos a mandar.
+              {t("Listo, te lo volvimos a mandar.", "Done, we've sent it again.")}
             </div>
           ) : (
             <button type="button" className={s.secundario} onClick={reenviar} disabled={cargando}>
-              {cargando ? "Mandando…" : "Mandarlo otra vez"}
+              {cargando ? t("Mandando…", "Sending…") : t("Mandarlo otra vez", "Send it again")}
             </button>
           )}
           <button type="button" className={s.enlace} onClick={() => cambiar("entrar")}>
-            Regresar
+            {t("Regresar", "Back")}
           </button>
         </>
       )}
 
       <p className={s.legal}>
-        Al entrar aceptas los términos y el aviso de privacidad de TFX Academy.
+        {t("Al entrar aceptas los términos y el aviso de privacidad de TFX Academy.", "By signing in you accept TFX Academy's terms and privacy notice.")}
       </p>
     </div>
   );

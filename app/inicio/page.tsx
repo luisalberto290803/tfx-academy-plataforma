@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
+import { meta, textos } from "@/lib/idioma-servidor";
 import { redirect } from "next/navigation";
 import Marco from "@/components/sala/Marco";
 import { miembro } from "@/lib/miembro";
 import { fechaHoraCdmx, proximoDato } from "@/lib/datos-terminal";
 import type { Onboarding } from "@/lib/rutas";
 import { supabaseServidor } from "@/lib/supabase/server";
-import { fechaCorta, ultimaIdea } from "@/lib/publicaciones";
-import { PROGRAMA, pct, temario } from "@/lib/academia";
+import { fechaCorta, riesgo, ultimaIdea } from "@/lib/publicaciones";
+import { pct, programa, temario } from "@/lib/academia";
 import { reloj } from "@/lib/stream";
 import { sesionesVivo } from "@/lib/vivo";
 import { youtubeId } from "@/lib/comunidad";
@@ -15,13 +15,12 @@ import { hace } from "@/lib/comunidad";
 import { canales } from "@/lib/canales";
 import s from "./inicio.module.css";
 
-export const metadata: Metadata = { title: "Inicio · TFX Academy" };
+export const generateMetadata = () => meta(["Inicio · TFX Academy", "Home · TFX Academy"]);
 export const dynamic = "force-dynamic";
 
-const RIESGO =
-  "El trading de divisas, materias primas e índices con CFDs implica alto riesgo y puede causar la pérdida de todo o parte del capital. Los resultados pasados no garantizan resultados futuros. Contenido educativo, no asesoría de inversión personalizada.";
-
 export default async function Inicio() {
+  const { t, idioma } = await textos();
+  const PROGRAMA = programa(idioma);
   const m = await miembro("/inicio");
   if (m.sala.tipo !== "activa") redirect("/sin-acceso?lugar=inicio");
   // La primera vez, la bienvenida arma su ruta. Si la omitió, no se vuelve a insistir.
@@ -30,7 +29,7 @@ export default async function Inicio() {
   const supabase = await supabaseServidor();
   const nombreCanal = new Map((await canales()).lista.map((c) => [c.slug, c.nombre]));
   const [dato, idea, curso, sesiones, { data: temas }] = await Promise.all([
-    proximoDato(),
+    proximoDato(idioma),
     ultimaIdea(supabase),
     temario(supabase),
     sesionesVivo(supabase),
@@ -47,119 +46,119 @@ export default async function Inicio() {
     <Marco
       m={m}
       activo="Inicio"
-      ceja="Inicio"
+      ceja={t("Inicio", "Home")}
       cuadricula
-      titulo={nombre ? <>Hola, <span style={{ color: "var(--gold)" }}>{nombre}</span></> : <>Hola, <span style={{ color: "var(--gold)" }}>de nuevo</span></>}
-      acciones={<a className="btn" href="/terminal" style={{ padding: "13px 22px", fontSize: 15 }}>Abrir la terminal</a>}
+      titulo={<>{t("Hola,", "Hi,")} <span style={{ color: "var(--gold)" }}>{nombre || t("de nuevo", "welcome back")}</span></>}
+      acciones={<a className="btn" href="/terminal" style={{ padding: "13px 22px", fontSize: 15 }}>{t("Abrir la terminal", "Open the terminal")}</a>}
     >
       {sesiones.vivo ? (
-        <section className={s.vivo} aria-label="Sesión en vivo">
+        <section className={s.vivo} aria-label={t("Sesión en vivo", "Live session")}>
           {banner && (
             <a href={`/en-vivo/${sesiones.vivo.id}`} className={s.banner}>
               <img src={banner} alt={sesiones.vivo.titulo} />
             </a>
           )}
           <div>
-            <span className={s.k}>Estamos en vivo</span>
+            <span className={s.k}>{t("Estamos en vivo", "We're live")}</span>
             <b>{sesiones.vivo.titulo}</b>
             <span>
-              Empezó {fechaHoraCdmx(sesiones.vivo.inicia)}. {enYoutube ? "Se ve dentro de la terminal, con el chat al lado." : "Entra con tu cuenta de la sala."}
+              {t("Empezó", "Started")} {fechaHoraCdmx(sesiones.vivo.inicia, idioma)}. {enYoutube ? t("Se ve dentro de la terminal, con el chat al lado.", "Watch it inside the terminal, with the chat alongside.") : t("Entra con tu cuenta de la sala.", "Sign in with your room account.")}
             </span>
           </div>
-          <a href={`/en-vivo/${sesiones.vivo.id}`}>{enYoutube ? "Ver en vivo" : "Entrar a la sesión"}</a>
+          <a href={`/en-vivo/${sesiones.vivo.id}`}>{enYoutube ? t("Ver en vivo", "Watch live") : t("Entrar a la sesión", "Join the session")}</a>
         </section>
       ) : sesiones.proxima ? (
-        <section className={s.proxima} aria-label="Próxima sesión en vivo">
+        <section className={s.proxima} aria-label={t("Próxima sesión en vivo", "Next live session")}>
           {banner && (
             <span className={s.banner}>
               <img src={banner} alt={sesiones.proxima.titulo} />
             </span>
           )}
           <span>
-            Próxima sesión en vivo: <b>{sesiones.proxima.titulo}</b> · {fechaHoraCdmx(sesiones.proxima.inicia)}
+            {t("Próxima sesión en vivo", "Next live session")}: <b>{sesiones.proxima.titulo}</b> · {fechaHoraCdmx(sesiones.proxima.inicia, idioma)}
           </span>
         </section>
       ) : null}
 
       <div className={s.fila}>
         <section className={s.idea}>
-          <span className={s.k}>Idea de la semana{idea ? ` · ${fechaCorta(idea.publicado_en)}` : ""}</span>
+          <span className={s.k}>{t("Idea de la semana", "Idea of the week")}{idea ? ` · ${fechaCorta(idea.publicado_en, idioma)}` : ""}</span>
           {idea ? (
             <>
               <h2>{idea.titulo}</h2>
               {idea.resumen && <p>{idea.resumen}</p>}
               <a href={`/ideas?p=p-${idea.id}`} style={{ color: "#FFD249", fontWeight: 700, textDecoration: "none" }}>
-                Leer la idea{idea.pares.length ? ` · ${idea.pares.join(" · ")}` : ""}
+                {t("Leer la idea", "Read the idea")}{idea.pares.length ? ` · ${idea.pares.join(" · ")}` : ""}
               </a>
             </>
           ) : (
             <>
-              <h2>Todavía no hay una idea publicada aquí</h2>
-              <p>La idea de la semana aparece en este lugar en cuanto se publica, con el par, el contexto macro y los niveles que estamos vigilando.</p>
+              <h2>{t("Todavía no hay una idea publicada aquí", "No idea has been published here yet")}</h2>
+              <p>{t("La idea de la semana aparece en este lugar en cuanto se publica, con el par, el contexto macro y los niveles que estamos vigilando.", "The idea of the week appears here as soon as it's published, with the pair, the macro context and the levels we're watching.")}</p>
             </>
           )}
-          <p className={s.riesgo}>{RIESGO}</p>
+          <p className={s.riesgo}>{riesgo(idioma)}</p>
         </section>
         <section className={s.dato}>
-          <span className={s.k}>Próximo dato fuerte</span>
+          <span className={s.k}>{t("Próximo dato fuerte", "Next big release")}</span>
           {dato ? (
             <>
               <b>{dato.nombre}</b>
               <p>
-                {fechaHoraCdmx(dato.fecha)}
-                {dato.consenso ? ` · consenso ${dato.consenso}` : ""}
-                {dato.previo ? ` · previo ${dato.previo}` : ""}
+                {fechaHoraCdmx(dato.fecha, idioma)}
+                {dato.consenso ? ` · ${t("consenso", "consensus")} ${dato.consenso}` : ""}
+                {dato.previo ? ` · ${t("previo", "previous")} ${dato.previo}` : ""}
               </p>
             </>
           ) : (
-            <p>La agenda de la terminal no tiene datos fuertes próximos por ahora.</p>
+            <p>{t("La agenda de la terminal no tiene datos fuertes próximos por ahora.", "The terminal's calendar has no big releases coming up right now.")}</p>
           )}
-          <p>Sale de la agenda de la terminal, con consenso y escenarios.</p>
-          <a href="/terminal#catalizador">Ver en Catalizador</a>
+          <p>{t("Sale de la agenda de la terminal, con consenso y escenarios.", "From the terminal's calendar, with consensus and scenarios.")}</p>
+          <a href="/terminal#catalizador">{t("Ver en Catalizador", "See it in Catalyst")}</a>
         </section>
       </div>
 
       <section className={s.bloque}>
         <div className={s.bloqueCab}>
-          <h2>Sigue donde te quedaste</h2>
-          <a href="/academia">Ver academia</a>
+          <h2>{t("Sigue donde te quedaste", "Pick up where you left off")}</h2>
+          <a href="/academia">{t("Ver academia", "See academy")}</a>
         </div>
         {curso.lecciones.length === 0 ? (
           <div className={s.vacio}>
-            <b>Las clases están por llegar</b>
-            Estamos subiendo el {PROGRAMA.nombre}. Cuando abras tu primera lección, aquí verás en qué clase te quedaste y cuánto llevas.
+            <b>{t("Las clases están por llegar", "The lessons are on their way")}</b>
+            {t("Estamos subiendo el programa. Cuando abras tu primera lección, aquí verás en qué clase te quedaste y cuánto llevas.", "We're uploading the program. Once you open your first lesson, you'll see here where you left off and how far along you are.")}
           </div>
         ) : sig ? (
           <a className={s.vacio} href={`/academia/${sig.orden}`} style={{ textDecoration: "none", borderStyle: "solid", display: "block" }}>
             <b>
               {sig.codigo} · {sig.titulo}
             </b>
-            {PROGRAMA.nombre} · {curso.vistas} de {curso.lecciones.length} lecciones vistas ({pct(curso.vistas, curso.lecciones.length)}%)
-            {enSig && enSig.segundos > 30 ? ` · Te quedaste en ${reloj(enSig.segundos)}` : curso.vistas === 0 ? " · Empieza por aquí" : ""}
+            {PROGRAMA.nombre} · {t(`${curso.vistas} de ${curso.lecciones.length} lecciones vistas`, `${curso.vistas} of ${curso.lecciones.length} lessons watched`)} ({pct(curso.vistas, curso.lecciones.length)}%)
+            {enSig && enSig.segundos > 30 ? ` · ${t("Te quedaste en", "You left off at")} ${reloj(enSig.segundos)}` : curso.vistas === 0 ? t(" · Empieza por aquí", " · Start here") : ""}
           </a>
         ) : (
           <div className={s.vacio}>
-            <b>Terminaste el {PROGRAMA.nombre}</b>
-            Viste las {curso.lecciones.length} lecciones. Puedes repasar cualquiera desde la academia.
+            <b>{t("Terminaste el", "You finished the")} {PROGRAMA.nombre}</b>
+            {t(`Viste las ${curso.lecciones.length} lecciones. Puedes repasar cualquiera desde la academia.`, `You watched all ${curso.lecciones.length} lessons. You can review any of them from the academy.`)}
           </div>
         )}
       </section>
 
       <section className={s.bloque}>
         <div className={s.bloqueCab}>
-          <h2>En la comunidad</h2>
-          <a href="/comunidad">Ir a la comunidad</a>
+          <h2>{t("En la comunidad", "In the community")}</h2>
+          <a href="/comunidad">{t("Ir a la comunidad", "Go to the community")}</a>
         </div>
         {temas && temas.length > 0 ? (
-          temas.map((t) => (
-            <a key={t.id} className={s.vacio} href={`/comunidad?c=${t.canal}&h=${t.id}`} style={{ textDecoration: "none", borderStyle: "solid", display: "block" }}>
-              <b>{t.titulo}</b># {nombreCanal.get(t.canal) ?? t.canal} · {t.autor} · {t.respuestas} {t.respuestas === 1 ? "respuesta" : "respuestas"} · {hace(t.ultima_actividad)}
+          temas.map((x) => (
+            <a key={x.id} className={s.vacio} href={`/comunidad?c=${x.canal}&h=${x.id}`} style={{ textDecoration: "none", borderStyle: "solid", display: "block" }}>
+              <b>{x.titulo}</b># {nombreCanal.get(x.canal) ?? x.canal} · {x.autor} · {x.respuestas} {x.respuestas === 1 ? t("respuesta", "reply") : t("respuestas", "replies")} · {hace(x.ultima_actividad, idioma)}
             </a>
           ))
         ) : (
           <div className={s.vacio}>
-            <b>Todavía no hay temas</b>
-            Abre el primero en la comunidad: comparte tu análisis o pregunta lo que no te quede claro.
+            <b>{t("Todavía no hay temas", "No topics yet")}</b>
+            {t("Abre el primero en la comunidad: comparte tu análisis o pregunta lo que no te quede claro.", "Start the first one in the community: share your analysis or ask about anything that isn't clear.")}
           </div>
         )}
       </section>

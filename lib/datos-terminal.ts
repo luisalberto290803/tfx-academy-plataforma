@@ -1,4 +1,5 @@
 import { bucketTerminal } from "./terminal";
+import { region, type Idioma } from "./idioma";
 
 // Lecturas de los datos de la terminal desde el servidor (bucket privado), para Inicio y la landing.
 
@@ -20,23 +21,29 @@ const NOMBRES: Record<string, string> = {
   eci: "Costo del empleo", umich: "Sentimiento UMich", claims: "Solicitudes iniciales", un: "Tasa de desempleo",
 };
 
+const NOMBRES_EN: Record<string, string> = {
+  nfp: "Nonfarm payrolls (NFP)", fomc: "FOMC rate decision", gdp: "GDP", retail: "Retail sales", ism: "ISM manufacturing",
+  nmi: "ISM services", lei: "Conference Board LEI", jolts: "JOLTS job openings", eci: "Employment cost index",
+  umich: "UMich sentiment", claims: "Initial jobless claims", un: "Unemployment rate",
+};
+
 export type ProximoDato = { nombre: string; fecha: string; consenso: string | null; previo: string | null };
 
-export async function proximoDato(): Promise<ProximoDato | null> {
+export async function proximoDato(idioma: Idioma = "es"): Promise<ProximoDato | null> {
   const cal = await leer<{ events: Evento[] }>("data/calendar.json");
   const ahora = Date.now();
   const e = cal?.events
     ?.filter((x) => x.major && Date.parse(x.t) > ahora)
     .sort((a, b) => Date.parse(a.t) - Date.parse(b.t))[0];
   if (!e) return null;
-  return { nombre: NOMBRES[e.key] ?? e.name, fecha: e.t, consenso: e.cons || null, previo: e.prev || null };
+  return { nombre: (idioma === "en" ? NOMBRES_EN[e.key] : undefined) ?? NOMBRES[e.key] ?? e.name, fecha: e.t, consenso: e.cons || null, previo: e.prev || null };
 }
 
-export function fechaHoraCdmx(iso: string): string {
+export function fechaHoraCdmx(iso: string, idioma: Idioma = "es"): string {
   const d = new Date(iso);
-  const dia = d.toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short", timeZone: "America/Mexico_City" });
-  const hora = d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Mexico_City" });
-  return `${dia} · ${hora} CDMX`;
+  const dia = d.toLocaleDateString(region(idioma), { weekday: "short", day: "numeric", month: "short", timeZone: "America/Mexico_City" });
+  const hora = d.toLocaleTimeString(region(idioma), { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Mexico_City" });
+  return `${dia} · ${hora} ${idioma === "en" ? "Mexico City time" : "CDMX"}`;
 }
 
 export type Cotizacion = { simbolo: string; precio: string; cambio: number };

@@ -24,7 +24,7 @@ export default function Texto({ texto }: { texto: string }) {
         <div key={id} className={s.yt}>
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`}
-            title="Video de YouTube"
+            title="YouTube"
             loading="lazy"
             allow="accelerometer; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen

@@ -1,9 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { traductor, type Idioma } from "./idioma";
 
 // La academia tiene un solo curso: el Programa profesional.
-export const PROGRAMA = {
-  nombre: "Programa profesional",
-  descripcion: "Indicadores líderes, coincidentes y rezagados, FRED, volatilidad, sentimiento, COT, análisis técnico y operativa profesional.",
+export const programa = (idioma: Idioma = "es") => {
+  const t = traductor(idioma);
+  return {
+  nombre: t("Programa profesional", "Professional Program"),
+  descripcion: t("Indicadores líderes, coincidentes y rezagados, FRED, volatilidad, sentimiento, COT, análisis técnico y operativa profesional.", "Leading, coincident and lagging indicators, FRED, volatility, sentiment, COT, technical analysis and professional trading practice."),
+  };
 };
 
 export type Leccion = {

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTextos } from "@/components/Idioma";
 
 // Botón para encoger o abrir el menú lateral. Guarda la elección en el navegador (la misma que usa la terminal).
 export default function Plegar({ className }: { className?: string }) {
+  const { t } = useTextos();
   const [corto, setCorto] = useState(false);
   useEffect(() => setCorto(document.documentElement.classList.contains("tfx-corto")), []);
   const cambiar = () => {
@@ -13,7 +15,7 @@ export default function Plegar({ className }: { className?: string }) {
     } catch {}
     setCorto(c);
   };
-  const etiqueta = corto ? "Mostrar menú" : "Ocultar menú";
+  const etiqueta = corto ? t("Mostrar menú", "Show menu") : t("Ocultar menú", "Hide menu");
   return (
     <button type="button" onClick={cambiar} className={className} aria-label={etiqueta} title={etiqueta} aria-expanded={!corto}>
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">

@@ -6,6 +6,7 @@ import { estadoDeSala, fechaLarga, type EstadoSala } from "./sala";
 import { rolDe, type Rol } from "./roles";
 import { nombreValido, rutaNombre } from "./nombre";
 import { revisarSesion } from "./sesiones";
+import { traductor, type Idioma } from "./idioma";
 
 export type Miembro = { user: User; sala: EstadoSala; rol: Rol | null; nombre: string };
 
@@ -29,21 +30,23 @@ export async function miembro(ruta: string, exigirSala: false | "terminal" | "ac
   return { user, sala, rol, nombre };
 }
 
-export function nombrePlan(sala: EstadoSala): string {
-  if (sala.tipo !== "activa") return "Sin plan activo";
-  if (sala.plan === "anual") return "Sala · Anual";
-  if (sala.plan === "manual") return "Sala · Acceso directo";
-  if (sala.plan === "equipo") return "Equipo TFX";
-  return "Sala · Mensual";
+export function nombrePlan(sala: EstadoSala, idioma: Idioma = "es"): string {
+  const t = traductor(idioma);
+  if (sala.tipo !== "activa") return t("Sin plan activo", "No active plan");
+  if (sala.plan === "anual") return t("Sala · Anual", "Room · Annual");
+  if (sala.plan === "manual") return t("Sala · Acceso directo", "Room · Direct access");
+  if (sala.plan === "equipo") return t("Equipo TFX", "TFX team");
+  return t("Sala · Mensual", "Room · Monthly");
 }
 
-export function estadoPlan(sala: EstadoSala): { corto: string; nota: string } {
+export function estadoPlan(sala: EstadoSala, idioma: Idioma = "es"): { corto: string; nota: string } {
+  const t = traductor(idioma);
   if (sala.tipo === "activa")
     return {
-      corto: "activo",
-      nota: sala.periodoFin ? `${sala.cancelaAlFinal ? "Termina el" : "Se renueva el"} ${fechaLarga(sala.periodoFin)}` : "",
+      corto: t("activo", "active"),
+      nota: sala.periodoFin ? `${sala.cancelaAlFinal ? t("Termina el", "Ends on") : t("Se renueva el", "Renews on")} ${fechaLarga(sala.periodoFin, idioma)}` : "",
     };
-  if (sala.tipo === "rechazado") return { corto: "pago pendiente", nota: "No pudimos cobrar la renovación" };
-  if (sala.tipo === "vencida") return { corto: "vencido", nota: sala.periodoFin ? `Venció el ${fechaLarga(sala.periodoFin)}` : "" };
-  return { corto: "sin plan", nota: "" };
+  if (sala.tipo === "rechazado") return { corto: t("pago pendiente", "payment due"), nota: t("No pudimos cobrar la renovación", "We couldn't charge your renewal") };
+  if (sala.tipo === "vencida") return { corto: t("vencido", "expired"), nota: sala.periodoFin ? `${t("Venció el", "Expired on")} ${fechaLarga(sala.periodoFin, idioma)}` : "" };
+  return { corto: t("sin plan", "no plan"), nota: "" };
 }

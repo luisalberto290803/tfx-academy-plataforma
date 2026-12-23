@@ -3,11 +3,13 @@ import { stripe } from "@/lib/stripe";
 import { precioDe, type Plan } from "@/lib/planes";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { corteManual } from "@/lib/sala";
+import { textos } from "@/lib/idioma-servidor";
 
 // Crea la sesión de pago de Stripe y manda al alumno a la página segura de Stripe.
 export async function POST(request: NextRequest) {
   const form = await request.formData();
   const plan: Plan = form.get("plan") === "mensual" ? "mensual" : "anual";
+  const { t, idioma } = await textos();
   const origen = request.nextUrl.origin;
 
   const supabase = await supabaseServidor();
@@ -28,11 +30,13 @@ export async function POST(request: NextRequest) {
       branding_settings: { display_name: "TFX Academy" },
       success_url: `${origen}/planes/gracias?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origen}/planes?plan=${plan}`,
-      locale: "es-419",
+      locale: t("es-419", "en"),
       allow_promotion_codes: true,
       billing_address_collection: "auto",
       customer_email: user?.email ?? undefined,
       client_reference_id: user?.id ?? undefined,
+      // El webhook usa este idioma para el correo de "Crea tu cuenta".
+      metadata: { idioma },
       subscription_data: { metadata: { plan, user_id: user?.id ?? "" }, ...(finPrueba ? { trial_end: finPrueba } : {}) },
     });
     return NextResponse.redirect(sesion.url!, { status: 303 });

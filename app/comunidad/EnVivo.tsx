@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTextos } from "@/components/Idioma";
 import s from "./comunidad.module.css";
 
 const CADA = 4000; // milisegundos entre consultas mientras la pestaña está a la vista
@@ -10,6 +11,7 @@ const CADA = 4000; // milisegundos entre consultas mientras la pestaña está a 
 // dibujar la página sin recargarla (lo escrito en el cuadro de texto se conserva). Si el miembro estaba al final de
 // la conversación, la baja al mensaje nuevo; si estaba leyendo más arriba, le muestra un botón para bajar.
 export default function EnVivo({ canal, hilo, ultimo }: { canal: string; hilo: number | null; ultimo: number }) {
+  const { t } = useTextos();
   const router = useRouter();
   const visto = useRef({ aqui: ultimo, todos: 0 });
   const abajo = useRef(true);
@@ -97,7 +99,7 @@ export default function EnVivo({ canal, hilo, ultimo }: { canal: string; hilo: n
         setNuevos(0);
       }}
     >
-      {nuevos === 1 ? "1 mensaje nuevo" : `${nuevos} mensajes nuevos`} · bajar
+      {nuevos === 1 ? t("1 mensaje nuevo", "1 new message") : t(`${nuevos} mensajes nuevos`, `${nuevos} new messages`)} · {t("bajar", "scroll down")}
     </button>
   );
 }

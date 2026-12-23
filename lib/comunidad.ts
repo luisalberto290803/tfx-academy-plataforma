@@ -5,6 +5,8 @@
 //   tipo "foro": solo temas, con etiquetas para filtrar.
 //   publica "equipo": solo el equipo (y el bot de reportes); "todos": cualquier miembro con nombre real.
 
+import { region, traductor, type Idioma } from "./idioma";
+
 export type Canal = {
   slug: string;
   nombre: string;
@@ -70,15 +72,16 @@ export const slugDe = (nombre: string) =>
 
 export const REGLAS = "Se comparte análisis, no señales para copiar. Nada de promesas de rentabilidad ni de vender cursos o cuentas. Trata a todos con respeto.";
 
-export function hace(iso: string): string {
+export function hace(iso: string, idioma: Idioma = "es"): string {
+  const t = traductor(idioma);
   const seg = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (seg < 60) return "ahora";
-  if (seg < 3600) return `hace ${Math.floor(seg / 60)} min`;
-  if (seg < 86400) return `hace ${Math.floor(seg / 3600)} h`;
+  if (seg < 60) return t("ahora", "now");
+  if (seg < 3600) return t(`hace ${Math.floor(seg / 60)} min`, `${Math.floor(seg / 60)} min ago`);
+  if (seg < 86400) return t(`hace ${Math.floor(seg / 3600)} h`, `${Math.floor(seg / 3600)} h ago`);
   const d = Math.floor(seg / 86400);
-  if (d === 1) return "ayer";
-  if (d < 7) return `hace ${d} días`;
-  return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short", timeZone: "America/Mexico_City" });
+  if (d === 1) return t("ayer", "yesterday");
+  if (d < 7) return t(`hace ${d} días`, `${d} days ago`);
+  return new Date(iso).toLocaleDateString(region(idioma), { day: "numeric", month: "short", timeZone: "America/Mexico_City" });
 }
 
 export function iniciales(autor: string, equipo: boolean): string {

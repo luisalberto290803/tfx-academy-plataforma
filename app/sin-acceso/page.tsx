@@ -1,44 +1,49 @@
-import type { Metadata } from "next";
+import { meta, textos } from "@/lib/idioma-servidor";
 import { redirect } from "next/navigation";
 import Marco, { type Seccion } from "@/components/sala/Marco";
 import { miembro } from "@/lib/miembro";
 import { fechaLarga } from "@/lib/sala";
+import type { T } from "@/lib/idioma";
 import s from "./sin-acceso.module.css";
 
-export const metadata: Metadata = { title: "Tu sala · TFX Academy" };
+export const generateMetadata = () => meta(["Tu sala · TFX Academy", "Your room · TFX Academy"]);
 export const dynamic = "force-dynamic";
 
-const LUGARES: Record<string, { seccion: Seccion; ceja: string; titulo: string; que: string; ruta: string }> = {
-  terminal: { seccion: "Terminal", ceja: "Terminal", titulo: "Hoy", que: "la terminal", ruta: "/terminal" },
-  academia: { seccion: "Academia", ceja: "Academia", titulo: "El programa profesional", que: "la academia", ruta: "/academia" },
-  ideas: { seccion: "Ideas y reportes", ceja: "Ideas y reportes", titulo: "Biblioteca", que: "las ideas", ruta: "/ideas" },
-  comunidad: { seccion: "Comunidad", ceja: "Comunidad", titulo: "Canales", que: "la comunidad", ruta: "/comunidad" },
-  inicio: { seccion: "Inicio", ceja: "Inicio", titulo: "Tu sala", que: "tu sala", ruta: "/inicio" },
-};
+const lugares = (t: T): Record<string, { seccion: Seccion; ceja: string; titulo: string; que: string; ruta: string }> => ({
+  terminal: { seccion: "Terminal", ceja: "Terminal", titulo: t("Hoy", "Today"), que: t("la terminal", "the terminal"), ruta: "/terminal" },
+  academia: { seccion: "Academia", ceja: t("Academia", "Academy"), titulo: t("El programa profesional", "The Professional Program"), que: t("la academia", "the academy"), ruta: "/academia" },
+  ideas: { seccion: "Ideas y reportes", ceja: t("Ideas y reportes", "Ideas and reports"), titulo: t("Biblioteca", "Library"), que: t("las ideas", "the ideas"), ruta: "/ideas" },
+  comunidad: { seccion: "Comunidad", ceja: t("Comunidad", "Community"), titulo: t("Canales", "Channels"), que: t("la comunidad", "the community"), ruta: "/comunidad" },
+  inicio: { seccion: "Inicio", ceja: t("Inicio", "Home"), titulo: t("Tu sala", "Your room"), que: t("tu sala", "your room"), ruta: "/inicio" },
+});
 
 export default async function SinAcceso({ searchParams }: { searchParams: Promise<{ lugar?: string }> }) {
+  const { t, idioma } = await textos();
   const { lugar = "inicio" } = await searchParams;
-  const L = LUGARES[lugar] ?? LUGARES.inicio;
+  const L = lugares(t)[lugar] ?? lugares(t).inicio;
   const m = await miembro(`/sin-acceso?lugar=${lugar}`);
   if (m.sala.tipo === "activa") redirect(L.ruta);
 
   const sala = m.sala;
   const rechazado = sala.tipo === "rechazado";
-  const fecha = sala.tipo !== "sin-plan" && sala.periodoFin ? fechaLarga(sala.periodoFin) : null;
+  const fecha = sala.tipo !== "sin-plan" && sala.periodoFin ? fechaLarga(sala.periodoFin, idioma) : null;
 
   let t1: string, t2: string, texto: string;
   if (rechazado) {
-    t1 = "No pudimos cobrar";
-    t2 = "tu sala";
-    texto = `El banco rechazó el último cargo a tu tarjeta. Actualízala y vuelves a entrar a ${L.que} en ese momento.`;
+    t1 = t("No pudimos cobrar", "We couldn't charge");
+    t2 = t("tu sala", "your room");
+    texto = t(
+      `El banco rechazó el último cargo a tu tarjeta. Actualízala y vuelves a entrar a ${L.que} en ese momento.`,
+      `Your bank declined the last charge to your card. Update it and you'll get back into ${L.que} right away.`,
+    );
   } else if (sala.tipo === "vencida") {
-    t1 = "Tu sala";
-    t2 = "venció";
-    texto = `${fecha ? `Tu acceso terminó el ${fecha}. ` : ""}Renueva para volver a la terminal, la academia, las ideas y la comunidad.`;
+    t1 = t("Tu sala", "Your room");
+    t2 = t("venció", "has expired");
+    texto = `${fecha ? t(`Tu acceso terminó el ${fecha}. `, `Your access ended on ${fecha}. `) : ""}${t("Renueva para volver a la terminal, la academia, las ideas y la comunidad.", "Renew to get back to the terminal, the academy, the ideas and the community.")}`;
   } else {
-    t1 = "Activa tu";
-    t2 = "sala";
-    texto = "Tu cuenta está lista, pero todavía no tiene una sala pagada con este correo. Si ya pagaste con otro correo, escríbenos y lo juntamos.";
+    t1 = t("Activa tu", "Activate your");
+    t2 = t("sala", "room");
+    texto = t("Tu cuenta está lista, pero todavía no tiene una sala pagada con este correo. Si ya pagaste con otro correo, escríbenos y lo juntamos.", "Your account is ready, but it doesn't have a paid room with this email yet. If you already paid with a different email, message us and we'll link them.");
   }
 
   return (
@@ -61,25 +66,25 @@ export default async function SinAcceso({ searchParams }: { searchParams: Promis
             <div className={s.botones}>
               <form action="/api/portal" method="post">
                 <button type="submit" className={s.principal}>
-                  Actualizar mi tarjeta
+                  {t("Actualizar mi tarjeta", "Update my card")}
                 </button>
               </form>
               <a className={s.secundario} href="/planes">
-                Pagar con otra tarjeta ahora
+                {t("Pagar con otra tarjeta ahora", "Pay with another card now")}
               </a>
             </div>
           ) : (
             <div className={s.botones}>
               <a className={s.principal} href="/planes?plan=anual">
-                <span>{sala.tipo === "vencida" ? "Renovar" : "Entrar"} con el anual · $2,000 al mes</span>
-                <small>Un pago de $24,000 · ahorras $4,800</small>
+                <span>{sala.tipo === "vencida" ? t("Renovar con el anual", "Renew with annual") : t("Entrar con el anual", "Join with annual")} · {t("$2,000 al mes", "$2,000 MXN a month")}</span>
+                <small>{t("Un pago de $24,000 · ahorras $4,800", "One payment of $24,000 MXN · save $4,800")}</small>
               </a>
               <a className={s.secundario} href="/planes?plan=mensual">
-                {sala.tipo === "vencida" ? "Renovar" : "Entrar"} mes a mes · $2,400
+                {sala.tipo === "vencida" ? t("Renovar mes a mes", "Renew month to month") : t("Entrar mes a mes", "Join month to month")} · {t("$2,400", "$2,400 MXN")}
               </a>
             </div>
           )}
-          <div className={s.pie}>Tu avance, tus notas y tu ruta se quedan guardados. Al pagar sigues donde te quedaste.</div>
+          <div className={s.pie}>{t("Tu avance, tus notas y tu ruta se quedan guardados. Al pagar sigues donde te quedaste.", "Your progress, your notes and your path stay saved. Once you pay, you pick up where you left off.")}</div>
         </section>
       </div>
     </Marco>

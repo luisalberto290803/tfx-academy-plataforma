@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { region, traductor, type Idioma } from "./idioma";
 
 export type Tipo = "idea" | "reporte" | "aviso";
 export type Nivel = { k: string; v: string };
@@ -22,6 +23,7 @@ export type Publicacion = {
 };
 
 export const TIPOS: Record<Tipo, string> = { idea: "Idea de trading", reporte: "Reporte", aviso: "Aviso" };
+export const nombreTipo = (tipo: Tipo, idioma: Idioma = "es") => (idioma === "en" ? { idea: "Trading idea", reporte: "Report", aviso: "Notice" }[tipo] : TIPOS[tipo]);
 export const PARES = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "XAUUSD", "SPX500", "NAS100", "WTI"];
 export const CAMPOS = "id, creado, publicado_en, tipo, titulo, resumen, contexto, invalidacion, pares, niveles, pdf_path, autor, imagenes, enlaces";
 
@@ -48,9 +50,9 @@ export async function ultimaIdea(supabase: SupabaseClient): Promise<Publicacion 
   return (data as Publicacion | null) ?? null;
 }
 
-export function fechaCorta(iso: string | null): string {
+export function fechaCorta(iso: string | null, idioma: Idioma = "es"): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Mexico_City" }).replace(".", "");
+  return new Date(iso).toLocaleDateString(region(idioma), { day: "numeric", month: "short", year: "numeric", timeZone: "America/Mexico_City" }).replace(".", "");
 }
 
 export function parrafos(texto: string | null): string[] {
@@ -62,6 +64,9 @@ export function parrafos(texto: string | null): string[] {
 
 export const RIESGO =
   "El trading de divisas, materias primas e índices con CFDs implica alto riesgo y puede causar la pérdida de todo o parte del capital. Los resultados pasados no garantizan resultados futuros. Contenido educativo, no asesoría de inversión personalizada.";
+export const RIESGO_EN =
+  "Trading currencies, commodities and indices with CFDs carries a high level of risk and can result in the loss of all or part of your capital. Past results do not guarantee future results. Educational content, not personalized investment advice.";
+export const riesgo = (idioma: Idioma = "es") => traductor(idioma)(RIESGO, RIESGO_EN);
 
 // Cómo se muestra cada enlace: YouTube se reproduce ahí mismo, una captura de TradingView se ve como imagen
 // y cualquier otro sale como botón con el nombre del sitio.

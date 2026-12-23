@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import { meta } from "@/lib/idioma-servidor";
 import { miembro } from "@/lib/miembro";
 import type { Onboarding } from "@/lib/rutas";
 import Recorrido from "./Recorrido";
 
-export const metadata: Metadata = { title: "Bienvenida · TFX Academy" };
+export const generateMetadata = () => meta(["Bienvenida · TFX Academy", "Welcome · TFX Academy"]);
 export const dynamic = "force-dynamic";
 
 export default async function Bienvenida() {

@@ -5,6 +5,8 @@
 //   sin puntos que laten, sube = dorado y baja = azul frío; verde y rojo solo en la cinta de precios).
 // Diseño de referencia: lienzo "Plataforma TFX Academy", tablero Terminal integrada.
 
+import { traductor, type Idioma } from "./idioma";
+
 export const CAPA_CSS = `
 @font-face{font-family:"Schibsted Grotesk";src:url(/fuentes/schibsted-grotesk-latin.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Schibsted Grotesk";src:url(/fuentes/schibsted-grotesk-latin-ext.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -77,6 +79,12 @@ html.tfx-corto #tfxLado .plegar svg{transform:scaleX(-1)}
 #tfxLado .salir button{width:100%;background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--muted);font:600 14px "Schibsted Grotesk",Arial,sans-serif;cursor:pointer;text-align:left}
 #tfxLado .salir button:hover{color:var(--ink);border-color:var(--line-strong)}
 
+#tfxLado .idioma{display:inline-flex;gap:2px;margin:0;padding:3px;border:1px solid var(--line);border-radius:999px;align-self:flex-start;flex:none}
+#tfxLado .idioma button{min-width:34px;height:30px;border:0;border-radius:999px;padding:0 8px;background:transparent;color:var(--muted);font:600 13px var(--f-body);cursor:pointer}
+#tfxLado .idioma button[aria-pressed="true"]{background:var(--gold);color:var(--i-on-gold)}
+#tfxLado .nota{margin:0;padding:0 8px;font:13px/1.5 var(--f-body);color:var(--muted)}
+html.tfx-corto #tfxLado .idioma,html.tfx-corto #tfxLado .nota{display:none}
+
 /* La barra de la terminal queda como franja arriba del contenido */
 html.tfx-int body{padding-left:var(--lado)}
 html.tfx-int .top{background:var(--i-surface-2);border-bottom:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -121,13 +129,16 @@ html.tfx-int main{max-width:none}
   html.tfx-corto #tfxLado nav,html.tfx-corto #tfxLado .sub{display:flex}
   html.tfx-corto #tfxLado{padding:10px 14px}
   #tfxLado .sub button{white-space:nowrap}
-  #tfxLado .plan{display:none}
+  #tfxLado .plan,#tfxLado .nota{display:none}
+  html.tfx-corto #tfxLado .idioma{display:inline-flex}
 }
 `;
 
 // Corre antes que la terminal. Sincroniza el modo día/noche con el de la plataforma y conecta el menú lateral
 // con los grupos de la terminal (que siguen existiendo, ocultos, con su memoria del último módulo abierto).
-export const CAPA_JS = `
+export const capaJs = (idioma: Idioma) => {
+  const t = traductor(idioma);
+  return `
 (function(){
   var d=document.documentElement;d.classList.add('tfx-int','nointro');
   var t=null;try{t=localStorage.getItem('tfx-tema')||localStorage.getItem('tfx-theme');}catch(e){}
@@ -138,7 +149,7 @@ export const CAPA_JS = `
   function listo(){
     var lado=document.getElementById('tfxLado');if(!lado)return;
     var pl=document.getElementById('tfxPlegar');
-    function etiqueta(){var c=d.classList.contains('tfx-corto');pl.setAttribute('aria-expanded',String(!c));pl.setAttribute('aria-label',c?'Mostrar menú':'Ocultar menú');pl.title=c?'Mostrar menú':'Ocultar menú';}
+    function etiqueta(){var c=d.classList.contains('tfx-corto');pl.setAttribute('aria-expanded',String(!c));pl.setAttribute('aria-label',c?'${t("Mostrar menú", "Show menu")}':'${t("Ocultar menú", "Hide menu")}');pl.title=c?'${t("Mostrar menú", "Show menu")}':'${t("Ocultar menú", "Hide menu")}';}
     if(pl){etiqueta();pl.addEventListener('click',function(){var c=d.classList.toggle('tfx-corto');try{localStorage.setItem('tfx-lado',c?'corto':'');}catch(e){}etiqueta();setTimeout(function(){window.dispatchEvent(new Event('resize'));},260);});}
     var menu=document.getElementById('menu'),cinta=document.querySelector('.top .tape');
     if(menu&&cinta)cinta.insertAdjacentElement('afterend',menu);
@@ -163,8 +174,9 @@ export const CAPA_JS = `
   document.addEventListener('tfx-listo',quitar);setTimeout(quitar,25000);
 })();
 `;
+};
 
-export const CARGANDO = `<div id="tfxCarga" role="status" aria-live="polite"><div><svg viewBox="0 0 30 34" aria-hidden="true"><path d="M24 2 6 18h9l-9 14 18-17h-9z"></path></svg><span class="barra"><i></i></span><span>Cargando la terminal</span></div></div>`;
+export const cargando = (idioma: Idioma) => `<div id="tfxCarga" role="status" aria-live="polite"><div><svg viewBox="0 0 30 34" aria-hidden="true"><path d="M24 2 6 18h9l-9 14 18-17h-9z"></path></svg><span class="barra"><i></i></span><span>${traductor(idioma)("Cargando la terminal", "Loading the terminal")}</span></div></div>`;
 
 const RAYO = `<svg viewBox="0 0 30 34" aria-hidden="true"><path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"></path></svg>`;
 
@@ -172,31 +184,36 @@ function escapar(s: string) {
   return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
 }
 
-export function menuLateral(plan: string, conPortal: boolean): string {
+export function menuLateral(plan: string, conPortal: boolean, idioma: Idioma): string {
+  const t = traductor(idioma);
   const modulos = [
-    ["hoy", "Hoy"],
-    ["contexto", "Contexto"],
-    ["catalizadores", "Catalizadores"],
-    ["mercado", "Mercado"],
-    ["sentimiento", "Sentimiento"],
+    ["hoy", t("Hoy", "Today")],
+    ["contexto", t("Contexto", "Context")],
+    ["catalizadores", t("Catalizadores", "Catalysts")],
+    ["mercado", t("Mercado", "Market")],
+    ["sentimiento", t("Sentimiento", "Sentiment")],
     ["tv", "TV"],
   ]
-    .map(([g, t]) => `<button type="button" data-ir="${g}" aria-current="false">${t}</button>`)
+    .map(([g, nombre]) => `<button type="button" data-ir="${g}" aria-current="false">${nombre}</button>`)
     .join("");
   void conPortal;
-  const portal = `<a class="cuenta" href="/cuenta">Administrar mi plan</a>`;
-  return `<aside id="tfxLado" aria-label="Menú de la sala">
-<div class="cabeza"><a class="marca" href="/inicio">${RAYO}<span>TFX Academy</span></a><button type="button" id="tfxPlegar" class="plegar" aria-controls="tfxLado" aria-expanded="true" aria-label="Ocultar menú" title="Ocultar menú"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4v16" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 10-2 2 2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-<nav aria-label="Menú del miembro">
-<a href="/inicio">Inicio</a>
+  const selector = `<form class="idioma" action="/idioma" method="post" role="group" aria-label="${t("Idioma", "Language")}">${(["es", "en"] as const)
+    .map((k) => `<button type="submit" name="idioma" value="${k}" lang="${k}" aria-pressed="${k === idioma}" aria-label="${k === "es" ? "Español" : "English"}">${k.toUpperCase()}</button>`)
+    .join("")}</form>`;
+  const portal = `<a class="cuenta" href="/cuenta">${t("Administrar mi plan", "Manage my plan")}</a>`;
+  return `<aside id="tfxLado" aria-label="${t("Menú de la sala", "Room menu")}">
+<div class="cabeza"><a class="marca" href="/inicio">${RAYO}<span>TFX Academy</span></a><button type="button" id="tfxPlegar" class="plegar" aria-controls="tfxLado" aria-expanded="true" aria-label="${t("Ocultar menú", "Hide menu")}" title="${t("Ocultar menú", "Hide menu")}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4v16" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 10-2 2 2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<nav aria-label="${t("Menú del miembro", "Member menu")}">
+<a href="/inicio">${t("Inicio", "Home")}</a>
 <a href="#hoy" data-seccion="terminal" class="on" onclick="return false">Terminal<small aria-hidden="true">▾</small></a>
-<div class="sub" role="group" aria-label="Módulos de la terminal">${modulos}</div>
-<a href="/academia">Academia</a>
-<a href="/ideas">Ideas y reportes</a>
-<a href="/comunidad">Comunidad</a>
-<a href="/cuenta">Mi cuenta</a>
+<div class="sub" role="group" aria-label="${t("Módulos de la terminal", "Terminal modules")}">${modulos}</div>
+<a href="/academia">${t("Academia", "Academy")}</a>
+<a href="/ideas">${t("Ideas y reportes", "Ideas and reports")}</a>
+<a href="/comunidad">${t("Comunidad", "Community")}</a>
+<a href="/cuenta">${t("Mi cuenta", "My account")}</a>
 </nav>
-<div class="plan"><span>Tu plan · activo</span><b>${escapar(plan)}</b>${portal}</div>
-<form class="salir" action="/salir" method="post"><button type="submit">Cerrar sesión</button></form>
+${selector}${t("", `<p class="nota">The terminal's content is still in Spanish. We're working on the English version.</p>`)}
+<div class="plan"><span>${t("Tu plan · activo", "Your plan · active")}</span><b>${escapar(plan)}</b>${portal}</div>
+<form class="salir" action="/salir" method="post"><button type="submit">${t("Cerrar sesión", "Sign out")}</button></form>
 </aside>`;
 }

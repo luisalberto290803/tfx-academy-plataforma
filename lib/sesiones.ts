@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "./supabase/admin";
+import { traductor, type Idioma } from "./idioma";
 
 // Máximo de sesiones iniciadas por cuenta. Una sesión nueva entra si hay lugar; si no, el miembro elige cuál cerrar.
 export const MAX_SESIONES = 2;
@@ -65,9 +66,10 @@ export async function cerrarSesion(userId: string, sid: string) {
 }
 
 // "Chrome en Mac", "Safari en iPhone"… a partir del navegador que abrió la sesión.
-export function dispositivo(agente: string | null): string {
+export function dispositivo(agente: string | null, idioma: Idioma = "es"): string {
+  const t = traductor(idioma);
   const a = agente ?? "";
-  const nav = /Edg\//.test(a) ? "Edge" : /OPR\//.test(a) ? "Opera" : /Firefox\//.test(a) ? "Firefox" : /CriOS|Chrome\//.test(a) ? "Chrome" : /Safari\//.test(a) ? "Safari" : "Navegador";
+  const nav = /Edg\//.test(a) ? "Edge" : /OPR\//.test(a) ? "Opera" : /Firefox\//.test(a) ? "Firefox" : /CriOS|Chrome\//.test(a) ? "Chrome" : /Safari\//.test(a) ? "Safari" : t("Navegador", "Browser");
   const so = /iPhone/.test(a) ? "iPhone" : /iPad/.test(a) ? "iPad" : /Android/.test(a) ? "Android" : /Mac OS X|Macintosh/.test(a) ? "Mac" : /Windows/.test(a) ? "Windows" : /Linux/.test(a) ? "Linux" : "";
-  return so ? `${nav} en ${so}` : nav;
+  return so ? `${nav} ${t("en", "on")} ${so}` : nav;
 }

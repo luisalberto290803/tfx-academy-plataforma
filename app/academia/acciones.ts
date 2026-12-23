@@ -2,6 +2,7 @@
 
 import { supabaseServidor } from "@/lib/supabase/server";
 import { autorCorto } from "@/lib/academia";
+import { textos } from "@/lib/idioma-servidor";
 
 // Todo corre con la sesión del alumno: las reglas de Supabase (RLS) solo le dejan tocar lo suyo.
 async function sesion() {
@@ -46,18 +47,19 @@ export async function guardarNota(leccionId: number, texto: string): Promise<boo
 export type PreguntaVista = { id: number; creado: string; autor: string; pregunta: string; respuesta: string | null; mia: boolean };
 
 export async function preguntar(leccionId: number, texto: string): Promise<{ ok: boolean; pregunta?: PreguntaVista; error?: string }> {
+  const { t } = await textos();
   const { supabase, user } = await sesion();
-  if (!user) return { ok: false, error: "Tu sesión se cerró. Vuelve a entrar." };
+  if (!user) return { ok: false, error: t("Tu sesión se cerró. Vuelve a entrar.", "Your session was closed. Sign in again.") };
   const pregunta = String(texto).trim();
-  if (pregunta.length < 3) return { ok: false, error: "Escribe tu pregunta." };
-  if (pregunta.length > 2000) return { ok: false, error: "Hazla más corta, máximo 2,000 caracteres." };
+  if (pregunta.length < 3) return { ok: false, error: t("Escribe tu pregunta.", "Type your question.") };
+  if (pregunta.length > 2000) return { ok: false, error: t("Hazla más corta, máximo 2,000 caracteres.", "Make it shorter, 2,000 characters at most.") };
   const autor = autorCorto(String(user.user_metadata?.nombre ?? ""), user.email ?? "");
   const { data, error } = await supabase
     .from("preguntas")
     .insert({ leccion_id: leccionId, user_id: user.id, autor, pregunta })
     .select("id, creado, autor, pregunta, respuesta")
     .single();
-  if (error || !data) return { ok: false, error: "No se pudo enviar. Intenta de nuevo." };
+  if (error || !data) return { ok: false, error: t("No se pudo enviar. Intenta de nuevo.", "We couldn't send it. Try again.") };
   return { ok: true, pregunta: { ...data, mia: true } };
 }
 

@@ -1,3 +1,5 @@
+import { textos } from "@/lib/idioma-servidor";
+import SelectorIdioma from "@/components/Idioma";
 import s from "./acceso.module.css";
 
 export function Rayo({ size = 26 }: { size?: number }) {
@@ -8,22 +10,26 @@ export function Rayo({ size = 26 }: { size?: number }) {
   );
 }
 
-export default function Marca() {
+export default async function Marca() {
+  const { t } = await textos();
   return (
     <section className={s.marca}>
-      <a href="/" className={s.logo}>
-        <Rayo />
-        TFX Academy
-      </a>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+        <a href="/" className={s.logo}>
+          <Rayo />
+          TFX Academy
+        </a>
+        <SelectorIdioma />
+      </div>
       <h1 className={s.marcaTitulo}>
-        Criterio propio, con contexto y <span style={{ color: "var(--gold)" }}>sin atajos</span>
+        {t("Criterio propio, con contexto y", "Your own judgment, with context and")} <span style={{ color: "var(--gold)" }}>{t("sin atajos", "no shortcuts")}</span>
       </h1>
       <p className={s.marcaTexto}>
-        Tu sala: la terminal macro, la academia completa, las ideas de cada semana y la comunidad, con una sola cuenta.
+        {t("Tu sala: la terminal macro, la academia completa, las ideas de cada semana y la comunidad, con una sola cuenta.", "Your room: the macro terminal, the full academy, weekly ideas and the community, with a single account.")}
       </p>
       <figure className={s.captura}>
-        <img src="/terminal-resumen.jpg" alt="Pantalla de resumen de la terminal TFX con el sesgo macro y los indicadores" />
-        <figcaption>Captura real de la terminal TFX</figcaption>
+        <img src="/terminal-resumen.jpg" alt={t("Pantalla de resumen de la terminal TFX con el sesgo macro y los indicadores", "Summary screen of the TFX terminal with the macro bias and the indicators")} />
+        <figcaption>{t("Captura real de la terminal TFX", "Actual screenshot of the TFX terminal")}</figcaption>
       </figure>
     </section>
   );

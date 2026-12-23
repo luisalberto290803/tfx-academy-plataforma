@@ -11,22 +11,25 @@ export async function avisarPublicacion(id: number) {
   const { data } = await supabaseAdmin().from("publicaciones").select(CAMPOS).eq("id", id).maybeSingle();
   const pub = data as Publicacion | null;
   if (!pub?.publicado_en) return;
-  return enviar(await destinatarios("ideas"), correoPublicacion(pub, await urlBase()), `pub:${id}`);
+  const base = await urlBase();
+  return enviar(await destinatarios("ideas"), (i) => correoPublicacion(pub, base, i), `pub:${id}`);
 }
 
 export async function avisarEnVivo(id: number) {
   const { data: s } = await supabaseAdmin().from("sesiones_vivo").select("id, titulo, inicia, en_vivo").eq("id", id).maybeSingle();
   if (!s?.en_vivo) return;
-  return enviar(await destinatarios("vivo"), correoEnVivo(s, await urlBase()), `vivo:${id}`);
+  const base = await urlBase();
+  return enviar(await destinatarios("vivo"), (i) => correoEnVivo(s, base, i), `vivo:${id}`);
 }
 
 export async function avisarComunidad(mensajeId: number) {
   const { data: m } = await supabaseAdmin().from("mensajes").select("id, canal, hilo_id, texto, aviso, oculto").eq("id", mensajeId).maybeSingle();
   if (!m?.aviso || m.oculto) return;
   const c = canalEn((await canales()).lista, m.canal);
+  const base = await urlBase();
   return enviar(
     await destinatarios("comunidad"),
-    correoAvisoComunidad({ id: m.id, canal: m.canal, nombreCanal: c.nombre, texto: m.texto, hilo: m.hilo_id }, await urlBase()),
+    (i) => correoAvisoComunidad({ id: m.id, canal: m.canal, nombreCanal: c.nombre, texto: m.texto, hilo: m.hilo_id }, base, i),
     `comunidad:${mensajeId}`,
   );
 }
@@ -42,5 +45,6 @@ export async function enviarSemanal() {
     db.from("sesiones_vivo").select("titulo, inicia").eq("cancelada", false).is("termino", null).gte("inicia", new Date(ahora).toISOString()).lte("inicia", hasta).order("inicia").limit(10),
   ]);
   const hoy = new Date(ahora).toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
-  return enviar(await destinatarios("semanal"), correoSemanal({ pubs: (pubs ?? []) as Publicacion[], sesiones: ses ?? [], desde }, await urlBase()), `semanal:${hoy}`);
+  const base = await urlBase();
+  return enviar(await destinatarios("semanal"), (i) => correoSemanal({ pubs: (pubs ?? []) as Publicacion[], sesiones: ses ?? [], desde }, base, i), `semanal:${hoy}`);
 }

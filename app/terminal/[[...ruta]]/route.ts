@@ -5,6 +5,8 @@ import { bucketTerminal, claveValida, prepararPagina, tipoDe } from "@/lib/termi
 import type { User } from "@supabase/supabase-js";
 import { nombreValido, rutaNombre } from "@/lib/nombre";
 import { revisarSesion } from "@/lib/sesiones";
+import { nombrePlan } from "@/lib/miembro";
+import { textos } from "@/lib/idioma-servidor";
 
 export const dynamic = "force-dynamic";
 
@@ -30,13 +32,9 @@ async function permiso(): Promise<{ acceso: "sin-sesion" | "sin-sala" | "ok"; sa
   return { acceso: sala.sala.tipo === "activa" ? "ok" : "sin-sala", sala: sala.sala, conNombre };
 }
 
-function nombrePlan(sala?: EstadoSala): string {
-  if (sala?.tipo !== "activa") return "La sala";
-  return sala.plan === "anual" ? "Sala · Anual" : sala.plan === "manual" ? "Sala · Acceso directo" : sala.plan === "equipo" ? "Equipo TFX" : "Sala · Mensual";
-}
-
 export async function GET(request: NextRequest, { params }: { params: Promise<{ ruta?: string[] }> }) {
   const { ruta = [] } = await params;
+  const { t, idioma } = await textos();
   const clave = ruta.length === 0 ? "index.html" : ruta.map(decodeURIComponent).join("/");
   const esPagina = clave === "index.html" || clave === "sentimiento.html";
 
@@ -66,7 +64,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   if (!claveValida(clave)) return new NextResponse(null, { status: 404 });
   const bucket = bucketTerminal();
-  if (!bucket) return new NextResponse("La terminal no está conectada todavía.", { status: 503 });
+  if (!bucket) return new NextResponse(t("La terminal no está conectada todavía.", "The terminal isn't connected yet."), { status: 503 });
 
   const encabezados = {
     "Content-Type": tipoDe(clave),
@@ -77,8 +75,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   if (esPagina) {
     const objeto = await bucket.get(clave);
-    if (!objeto) return new NextResponse("La terminal se está cargando. Intenta en unos minutos.", { status: 503 });
-    const integrada = { plan: nombrePlan(sala), portal: sala?.tipo === "activa" && Boolean(sala.clienteId) };
+    if (!objeto) return new NextResponse(t("La terminal se está cargando. Intenta en unos minutos.", "The terminal is loading. Try again in a few minutes."), { status: 503 });
+    const integrada = { idioma, plan: sala ? nombrePlan(sala, idioma) : t("La sala", "The room"), portal: sala?.tipo === "activa" && Boolean(sala.clienteId) };
     return new NextResponse(prepararPagina(await objeto.text(), { integrada }), { headers: encabezados });
   }
 

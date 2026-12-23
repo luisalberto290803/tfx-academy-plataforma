@@ -1,78 +1,81 @@
+import { textos } from "@/lib/idioma-servidor";
+import type { T } from "@/lib/idioma";
 import s from "./landing.module.css";
 
 // Secciones "El método" y "Curva de aprendizaje", con el temario 2026-2027 de Gustavo.
 
-const PASOS = [
+const pasos = (t: T) => [
   {
     n: "01",
-    modulo: "Módulo 1 · 15 clases",
-    verbo: "Leer la economía",
-    titulo: "Marco macroeconómico",
-    texto: "Crecimiento, inflación, empleo, tasas y bancos centrales de las principales economías. Con eso armas una hipótesis de inversión: hacia dónde y por qué.",
-    objetivo: "Evaluar, identificar y crear",
-    aprendes: "Comprensión, análisis y exploración",
+    modulo: t("Módulo 1 · 15 clases", "Module 1 · 15 lessons"),
+    verbo: t("Leer la economía", "Read the economy"),
+    titulo: t("Marco macroeconómico", "Macroeconomic framework"),
+    texto: t("Crecimiento, inflación, empleo, tasas y bancos centrales de las principales economías. Con eso armas una hipótesis de inversión: hacia dónde y por qué.", "Growth, inflation, employment, rates and central banks across the major economies. With that you build an investment hypothesis: which direction, and why."),
+    objetivo: t("Evaluar, identificar y crear", "Evaluate, identify and create"),
+    aprendes: t("Comprensión, análisis y exploración", "Understanding, analysis and exploration"),
   },
   {
     n: "02",
-    modulo: "Módulo 2 · 6 clases",
-    verbo: "Medir el mercado",
-    titulo: "Régimen de volatilidad y riesgo",
-    texto: "Volatilidad DoR y ATRP, sentimiento risk on y risk off, divisas refugio y el reporte COT. Sabes cuándo el mercado da eficiencia y cuándo pide pausa.",
-    objetivo: "Diagnóstico, contexto y adaptación",
-    aprendes: "Interpretación, criterio y posicionamiento",
+    modulo: t("Módulo 2 · 6 clases", "Module 2 · 6 lessons"),
+    verbo: t("Medir el mercado", "Measure the market"),
+    titulo: t("Régimen de volatilidad y riesgo", "Volatility and risk regime"),
+    texto: t("Volatilidad DoR y ATRP, sentimiento risk on y risk off, divisas refugio y el reporte COT. Sabes cuándo el mercado da eficiencia y cuándo pide pausa.", "DoR and ATRP volatility, risk-on and risk-off sentiment, safe-haven currencies and the COT report. You know when the market is efficient and when it calls for a pause."),
+    objetivo: t("Diagnóstico, contexto y adaptación", "Diagnosis, context and adaptation"),
+    aprendes: t("Interpretación, criterio y posicionamiento", "Interpretation, judgment and positioning"),
   },
   {
     n: "03",
-    modulo: "Módulo 3 · 9 clases",
-    verbo: "Ejecutar con estructura",
-    titulo: "Fundación técnica y ejecución",
-    texto: "Estructura de mercado, niveles relevantes, acción del precio y modelos de entrada con timing, siempre alineados al contexto que ya leíste.",
-    objetivo: "Estructura, implementación y ejecución",
-    aprendes: "Dominio, validación y eficiencia",
+    modulo: t("Módulo 3 · 9 clases", "Module 3 · 9 lessons"),
+    verbo: t("Ejecutar con estructura", "Execute with structure"),
+    titulo: t("Fundación técnica y ejecución", "Technical foundation and execution"),
+    texto: t("Estructura de mercado, niveles relevantes, acción del precio y modelos de entrada con timing, siempre alineados al contexto que ya leíste.", "Market structure, relevant levels, price action and entry models with timing, always aligned with the context you've already read."),
+    objetivo: t("Estructura, implementación y ejecución", "Structure, implementation and execution"),
+    aprendes: t("Dominio, validación y eficiencia", "Mastery, validation and efficiency"),
   },
 ];
 
-const CURVA: [string, [string, string, string][]][] = [
+const curva = (t: T): [string, [string, string, string][]][] => [
   [
-    "Marco macroeconómico",
+    t("Marco macroeconómico", "Macroeconomic framework"),
     [
-      ["1", "Evaluación", "Evalúas el crecimiento de las economías del G7 y construyes una hipótesis direccional, larga o corta, con datos fundamentales."],
-      ["2", "Identificación", "Reconoces la narrativa activa del mercado y lo que buscan la política monetaria y la fiscal."],
-      ["3", "Creación", "Armas escenarios completos con catalizadores, fundamentos, lógica de ejecución y plan de salida."],
+      ["1", t("Evaluación", "Evaluation"), t("Evalúas el crecimiento de las economías del G7 y construyes una hipótesis direccional, larga o corta, con datos fundamentales.", "You evaluate growth in the G7 economies and build a directional hypothesis, long or short, from fundamental data.")],
+      ["2", t("Identificación", "Identification"), t("Reconoces la narrativa activa del mercado y lo que buscan la política monetaria y la fiscal.", "You recognize the market's active narrative and what monetary and fiscal policy are aiming for.")],
+      ["3", t("Creación", "Creation"), t("Armas escenarios completos con catalizadores, fundamentos, lógica de ejecución y plan de salida.", "You build complete scenarios with catalysts, fundamentals, execution logic and an exit plan.")],
     ],
   ],
   [
-    "Volatilidad y riesgo",
+    t("Volatilidad y riesgo", "Volatility and risk"),
     [
-      ["4", "Diagnóstico", "Distingues cuándo la volatilidad se expande o se contrae y cómo cambia el comportamiento de los participantes."],
-      ["5", "Contexto", "Entiendes cómo se refleja el sentimiento global en cada instrumento y cómo pesa en tus decisiones."],
-      ["6", "Adaptación", "Ajustas tu operativa al régimen actual y reconoces cuándo el mercado pide pausa o precisión."],
+      ["4", t("Diagnóstico", "Diagnosis"), t("Distingues cuándo la volatilidad se expande o se contrae y cómo cambia el comportamiento de los participantes.", "You can tell when volatility is expanding or contracting, and how participants' behavior changes.")],
+      ["5", t("Contexto", "Context"), t("Entiendes cómo se refleja el sentimiento global en cada instrumento y cómo pesa en tus decisiones.", "You understand how global sentiment shows up in each instrument and how it weighs on your decisions.")],
+      ["6", t("Adaptación", "Adaptation"), t("Ajustas tu operativa al régimen actual y reconoces cuándo el mercado pide pausa o precisión.", "You adjust your trading to the current regime and recognize when the market calls for a pause or for precision.")],
     ],
   ],
   [
-    "Técnica y ejecución",
+    t("Técnica y ejecución", "Technicals and execution"),
     [
-      ["7", "Estructura", "Lees la estructura del mercado y la acción del precio en varias temporalidades."],
-      ["8", "Implementación", "Usas herramientas técnicas profesionales y marcas los niveles que le importan al mercado."],
-      ["9", "Ejecución", "Entras con modelos de alta probabilidad y buen timing, en los bloques de tiempo donde hay volatilidad."],
+      ["7", t("Estructura", "Structure"), t("Lees la estructura del mercado y la acción del precio en varias temporalidades.", "You read market structure and price action across several timeframes.")],
+      ["8", t("Implementación", "Implementation"), t("Usas herramientas técnicas profesionales y marcas los niveles que le importan al mercado.", "You use professional technical tools and mark the levels that matter to the market.")],
+      ["9", t("Ejecución", "Execution"), t("Entras con modelos de alta probabilidad y buen timing, en los bloques de tiempo donde hay volatilidad.", "You enter with high-probability models and good timing, in the time blocks where there is volatility.")],
     ],
   ],
 ];
 
-export default function Metodo() {
+export default async function Metodo() {
+  const { t } = await textos();
   return (
     <>
       <section id="metodo" className={s.seccion}>
         <div className={s.dentro}>
           <div className={s.cabSec}>
-            <span className={s.ceja}>El método</span>
+            <span className={s.ceja}>{t("El método", "The method")}</span>
             <h2 className={s.h2}>
-              Tres pasos, siempre en el <span style={{ color: "var(--gold)" }}>mismo orden</span>
+              {t("Tres pasos, siempre en el", "Three steps, always in the")} <span style={{ color: "var(--gold)" }}>{t("mismo orden", "same order")}</span>
             </h2>
-            <p className={s.intro}>El programa sigue el proceso de un trader profesional: primero lees la economía, luego mides cómo se está moviendo el mercado y al final ejecutas con una estructura clara.</p>
+            <p className={s.intro}>{t("El programa sigue el proceso de un trader profesional: primero lees la economía, luego mides cómo se está moviendo el mercado y al final ejecutas con una estructura clara.", "The program follows a professional trader's process: first you read the economy, then you measure how the market is moving, and finally you execute with a clear structure.")}</p>
           </div>
           <div className={s.pasos}>
-            {PASOS.map((p) => (
+            {pasos(t).map((p) => (
               <article key={p.n} className={s.paso}>
                 <div className={s.pasoCab}>
                   <span className={s.pasoN}>{p.n}</span>
@@ -84,9 +87,9 @@ export default function Metodo() {
                 </div>
                 <p>{p.texto}</p>
                 <dl className={s.pasoPie}>
-                  <dt>Objetivo</dt>
+                  <dt>{t("Objetivo", "Goal")}</dt>
                   <dd>{p.objetivo}</dd>
-                  <dt>Aprendes</dt>
+                  <dt>{t("Aprendes", "You learn")}</dt>
                   <dd>{p.aprendes}</dd>
                 </dl>
               </article>
@@ -98,21 +101,21 @@ export default function Metodo() {
       <section id="curva" className={s.banda}>
         <div className={s.dentro}>
           <div className={s.cabSec}>
-            <span className={s.ceja}>Curva de aprendizaje</span>
+            <span className={s.ceja}>{t("Curva de aprendizaje", "Learning curve")}</span>
             <h2 className={s.h2}>
-              Lo que vas a <span style={{ color: "var(--gold)" }}>poder hacer</span> al terminar
+              {t("Lo que vas a", "What you'll")} <span style={{ color: "var(--gold)" }}>{t("poder hacer", "be able to do")}</span> {t("al terminar", "by the end")}
             </h2>
-            <p className={s.intro}>Nueve objetivos, uno detrás de otro. Cada uno se apoya en el anterior, igual que el orden de las 30 clases.</p>
+            <p className={s.intro}>{t("Nueve objetivos, uno detrás de otro. Cada uno se apoya en el anterior, igual que el orden de las 30 clases.", "Nine goals, one after another. Each one builds on the last, just like the order of the 30 lessons.")}</p>
           </div>
           <div className={s.curva}>
-            {CURVA.map(([pilar, items]) => (
+            {curva(t).map(([pilar, items]) => (
               <div key={pilar} className={s.curvaCol}>
                 <span className={s.curvaPilar}>{pilar}</span>
-                {items.map(([n, t, d]) => (
+                {items.map(([n, nombre, d]) => (
                   <div key={n} className={s.objetivo}>
                     <div>
                       <span>{n}</span>
-                      <b>{t}</b>
+                      <b>{nombre}</b>
                     </div>
                     <p>{d}</p>
                   </div>

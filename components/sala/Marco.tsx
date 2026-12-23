@@ -1,16 +1,19 @@
 import type { Miembro } from "@/lib/miembro";
 import { estadoPlan, nombrePlan } from "@/lib/miembro";
 import Tema from "@/components/Tema";
+import SelectorIdioma from "@/components/Idioma";
+import { textos } from "@/lib/idioma-servidor";
 import Plegar from "./Plegar";
 import s from "./sala.module.css";
 
+// Clave de la sección (la que recibe `activo`), dirección y nombre en inglés.
 export const SECCIONES = [
-  ["Inicio", "/inicio"],
-  ["Terminal", "/terminal"],
-  ["Academia", "/academia"],
-  ["Ideas y reportes", "/ideas"],
-  ["Comunidad", "/comunidad"],
-  ["Mi cuenta", "/cuenta"],
+  ["Inicio", "/inicio", "Home"],
+  ["Terminal", "/terminal", "Terminal"],
+  ["Academia", "/academia", "Academy"],
+  ["Ideas y reportes", "/ideas", "Ideas and reports"],
+  ["Comunidad", "/comunidad", "Community"],
+  ["Mi cuenta", "/cuenta", "My account"],
 ] as const;
 
 export type Seccion = (typeof SECCIONES)[number][0];
@@ -26,8 +29,9 @@ type Props = {
 };
 
 // Marco de las pantallas del miembro: menú lateral, tarjeta del plan y cabecera con modo día.
-export default function Marco({ m, activo, ceja, titulo, acciones, cuadricula, children }: Props) {
-  const plan = estadoPlan(m.sala);
+export default async function Marco({ m, activo, ceja, titulo, acciones, cuadricula, children }: Props) {
+  const { t, idioma } = await textos();
+  const plan = estadoPlan(m.sala, idioma);
   return (
     <div className={s.marco}>
       <aside className={s.lado}>
@@ -40,28 +44,28 @@ export default function Marco({ m, activo, ceja, titulo, acciones, cuadricula, c
         </a>
         <Plegar className={s.plegar} />
         </div>
-        <nav className={s.menu} aria-label="Menú del miembro">
-          {SECCIONES.map(([t, href]) => (
-            <a key={href} href={href} className={`${s.item} ${t === activo ? s.itemOn : ""}`} aria-current={t === activo ? "page" : undefined}>
+        <nav className={s.menu} aria-label={t("Menú del miembro", "Member menu")}>
+          {SECCIONES.map(([clave, href, en]) => (
+            <a key={href} href={href} className={`${s.item} ${clave === activo ? s.itemOn : ""}`} aria-current={clave === activo ? "page" : undefined}>
               <i aria-hidden="true" />
-              {t}
+              {t<string>(clave, en)}
             </a>
           ))}
           {m.rol && (
             <a href="/admin" className={s.item}>
               <i aria-hidden="true" />
-              Administración
+              {t("Administración", "Admin")}
             </a>
           )}
         </nav>
         <div className={s.plan}>
-          <span>Tu plan · {plan.corto}</span>
-          <b>{nombrePlan(m.sala)}</b>
+          <span>{t("Tu plan", "Your plan")} · {plan.corto}</span>
+          <b>{nombrePlan(m.sala, idioma)}</b>
           {plan.nota && <span>{plan.nota}</span>}
-          <a href="/cuenta">{m.sala.tipo === "activa" ? "Administrar mi plan" : "Ver mi cuenta"}</a>
+          <a href="/cuenta">{m.sala.tipo === "activa" ? t("Administrar mi plan", "Manage my plan") : t("Ver mi cuenta", "See my account")}</a>
         </div>
         <form action="/salir" method="post" className={s.salir}>
-          <button type="submit">Cerrar sesión</button>
+          <button type="submit">{t("Cerrar sesión", "Sign out")}</button>
         </form>
       </aside>
       <main className={`${s.cuerpo} ${cuadricula ? s.cuadricula : ""}`}>
@@ -76,6 +80,7 @@ export default function Marco({ m, activo, ceja, titulo, acciones, cuadricula, c
           )}
           <div className={s.acciones}>
             {acciones}
+            <SelectorIdioma />
             <Tema />
           </div>
         </div>

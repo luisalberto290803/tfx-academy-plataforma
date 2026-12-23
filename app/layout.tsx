@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { ProveedorIdioma } from "@/components/Idioma";
+import { textos } from "@/lib/idioma-servidor";
 import "./globals.css";
 
 // Schibsted Grotesk servida desde la propia app (sin depender de Google Fonts).
@@ -12,9 +14,10 @@ const schibsted = localFont({
   display: "swap",
 });
 
-const DESCRIPCION = "Terminal macro, academia e ideas de trading en una sola sala.";
-
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await textos();
+  const DESCRIPCION = t("Terminal macro, academia e ideas de trading en una sola sala.", "Macro terminal, academy and trading ideas, all in one room.");
+  return {
   metadataBase: new URL("https://tfxmacrotrading.com"),
   title: "TFX Academy",
   description: DESCRIPCION,
@@ -32,28 +35,32 @@ export const metadata: Metadata = {
   // Vista previa al compartir el enlace en WhatsApp y redes.
   openGraph: {
     type: "website",
-    locale: "es_MX",
+    locale: t("es_MX", "en_US"),
     siteName: "TFX Academy",
     url: "/",
     title: "TFX Academy",
     description: DESCRIPCION,
-    images: [{ url: "/og-tfx.jpg", width: 1200, height: 630, alt: "TFX Academy: opera con el contexto de la economía" }],
+    images: [{ url: "/og-tfx.jpg", width: 1200, height: 630, alt: t("TFX Academy: opera con el contexto de la economía", "TFX Academy: trade with the context of the economy") }],
   },
   twitter: { card: "summary_large_image", title: "TFX Academy", description: DESCRIPCION, images: ["/og-tfx.jpg"] },
-};
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#0F1C2E" };
 
 // Aplica el tema guardado antes de pintar, para que no parpadee al cargar.
 const temaGuardado = `try{var t=localStorage.getItem('tfx-tema');if(t){document.documentElement.dataset.theme=t}if(localStorage.getItem('tfx-lado')==='corto'){document.documentElement.classList.add('tfx-corto')}}catch(e){}`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { idioma } = await textos();
   return (
-    <html lang="es" data-theme="dark" className={schibsted.variable} suppressHydrationWarning>
+    <html lang={idioma} data-theme="dark" className={schibsted.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: temaGuardado }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <ProveedorIdioma idioma={idioma}>{children}</ProveedorIdioma>
+      </body>
     </html>
   );
 }

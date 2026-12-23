@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTextos } from "@/components/Idioma";
+import { region, type Idioma } from "@/lib/idioma";
 import ListaMaterial from "@/components/sala/ListaMaterial";
 import type { MaterialVista } from "@/lib/material-comun";
 import { guardarAvance, guardarNota, marcarVista, preguntar, type PreguntaVista } from "../acciones";
@@ -46,9 +48,10 @@ const reloj = (seg: number) => {
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`;
 };
 
-const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Mexico_City" });
+const fecha = (iso: string, idioma: Idioma) => new Date(iso).toLocaleDateString(region(idioma), { day: "numeric", month: "short", year: "numeric", timeZone: "America/Mexico_City" });
 
 export default function Reproductor({ leccion, total, src, poster, vista: vistaInicial, inicio, siguiente, marca, nota: notaInicial, preguntas: pregsIniciales, material }: Props) {
+  const { t, idioma } = useTextos();
   const iframe = useRef<HTMLIFrameElement>(null);
   const caja = useRef<HTMLDivElement>(null);
   const player = useRef<StreamPlayer | null>(null);
@@ -151,9 +154,9 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
   };
 
   const salvarNota = async () => {
-    setNotaEstado("Guardando…");
+    setNotaEstado(t("Guardando…", "Saving…"));
     const ok = await guardarNota(leccion.id, nota);
-    setNotaEstado(ok ? "Guardada" : "No se pudo guardar. Intenta de nuevo.");
+    setNotaEstado(ok ? t("Guardada", "Saved") : t("No se pudo guardar. Intenta de nuevo.", "We couldn't save that. Try again."));
   };
 
   const enviarPregunta = async (e: React.FormEvent) => {
@@ -166,8 +169,8 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
     if (r.ok && r.pregunta) {
       setPregs((p) => [r.pregunta as PreguntaVista, ...p]);
       setTexto("");
-      setPregEstado("Listo. Te respondemos aquí mismo.");
-    } else setPregEstado(r.error ?? "No se pudo enviar.");
+      setPregEstado(t("Listo. Te respondemos aquí mismo.", "Done. We'll answer you right here."));
+    } else setPregEstado(r.error ?? t("No se pudo enviar.", "We couldn't send it."));
   };
 
   const [x, y] = POSICIONES[pos];
@@ -189,7 +192,7 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
       </div>
 
       <div className={s.bajoVideo}>
-        <div className={s.velocidades} role="group" aria-label="Velocidad">
+        <div className={s.velocidades} role="group" aria-label={t("Velocidad", "Speed")}>
           {VELOCIDADES.map((v) => (
             <button key={v} type="button" className={`${s.mini} ${v === velocidad ? s.miniOn : ""}`} aria-pressed={v === velocidad} onClick={() => cambiarVelocidad(v)}>
               {v}x
@@ -197,9 +200,9 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
           ))}
         </div>
         <span>
-          {inicio > 0 ? `Retomas en ${reloj(inicio)} · ` : ""}
+          {inicio > 0 ? `${t("Retomas en", "You resume at")} ${reloj(inicio)} · ` : ""}
           <button type="button" className={s.mini} onClick={pantallaCompleta}>
-            Pantalla completa
+            {t("Pantalla completa", "Full screen")}
           </button>
         </span>
       </div>
@@ -207,21 +210,21 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
       <div className={s.cabezaLec}>
         <div>
           <span className={s.ceja}>
-            Lección {leccion.orden} de {total} · {leccion.codigo}
+            {t(`Lección ${leccion.orden} de ${total}`, `Lesson ${leccion.orden} of ${total}`)} · {leccion.codigo}
           </span>
           <h1 className={s.h1}>{leccion.titulo}</h1>
         </div>
         <div className={s.botones}>
           <button type="button" className={vista ? s.btnLinea : s.btnOro} onClick={alternarVista} aria-pressed={vista}>
-            {vista ? "Vista ✓" : "Marcar como vista"}
+            {vista ? t("Vista ✓", "Watched ✓") : t("Marcar como vista", "Mark as watched")}
           </button>
           {siguiente ? (
             <a className={s.btnLinea} href={siguiente}>
-              Siguiente lección
+              {t("Siguiente lección", "Next lesson")}
             </a>
           ) : (
             <a className={s.btnLinea} href="/academia/fin">
-              Terminar el programa
+              {t("Terminar el programa", "Finish the program")}
             </a>
           )}
         </div>
@@ -230,14 +233,14 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
       <div className={s.tabs} role="tablist">
         {(
           [
-            ["resumen", "Resumen"],
-            ["notas", "Mis notas"],
-            ["preguntas", `Preguntas${pregs.length ? ` (${pregs.length})` : ""}`],
+            ["resumen", t("Resumen", "Summary")],
+            ["notas", t("Mis notas", "My notes")],
+            ["preguntas", `${t("Preguntas", "Questions")}${pregs.length ? ` (${pregs.length})` : ""}`],
             ...(material.length ? ([["material", `Material (${material.length})`]] as const) : []),
           ] as const
-        ).map(([k, t]) => (
+        ).map(([k, texto]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={`${s.tab} ${tab === k ? s.tabOn : ""}`} onClick={() => setTab(k)}>
-            {t}
+            {texto}
           </button>
         ))}
       </div>
@@ -258,7 +261,7 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
                   ))}
               {leccion.momentos.length > 0 && (
                 <>
-                  <span className={s.etiqueta}>Momentos de la clase</span>
+                  <span className={s.etiqueta}>{t("Momentos de la clase", "Key moments")}</span>
                   {leccion.momentos.map((mo) => (
                     <button key={mo.s} type="button" className={s.momento} onClick={() => irA(mo.s)}>
                       <span>{reloj(mo.s)}</span>
@@ -269,7 +272,7 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
               )}
             </>
           ) : (
-            <p>El resumen de esta clase todavía no está. Mientras, puedes dejar tus notas o preguntar lo que no te quede claro.</p>
+            <p>{t("El resumen de esta clase todavía no está. Mientras, puedes dejar tus notas o preguntar lo que no te quede claro.", "This lesson's summary isn't ready yet. In the meantime, you can leave notes or ask about anything that isn't clear.")}</p>
           )}
         </div>
       )}
@@ -277,7 +280,7 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
       {tab === "notas" && (
         <div className={s.panel} role="tabpanel">
           <label htmlFor="nota" className={s.etiqueta}>
-            Tus notas de esta lección
+            {t("Tus notas de esta lección", "Your notes for this lesson")}
           </label>
           <textarea
             id="nota"
@@ -285,7 +288,7 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
             rows={6}
             value={nota}
             maxLength={10000}
-            placeholder="Escribe aquí. Solo tú las ves."
+            placeholder={t("Escribe aquí. Solo tú las ves.", "Write here. Only you can see them.")}
             onChange={(e) => {
               setNota(e.target.value);
               setNotaEstado("");
@@ -294,7 +297,7 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
           />
           <div className={s.fila2}>
             <button type="button" className={s.btnOro} onClick={salvarNota}>
-              Guardar notas
+              {t("Guardar notas", "Save notes")}
             </button>
             <span className={s.estadoTxt} role="status">
               {notaEstado}
@@ -305,21 +308,21 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
 
       {tab === "material" && (
         <div className={s.panel} role="tabpanel">
-          <p>Los archivos de esta clase. Todo el material del programa está en <a href="/academia/material" className={s.enlace}>Material de estudio</a>.</p>
+          <p>{t("Los archivos de esta clase. Todo el material del programa está en", "The files for this lesson. All of the program's material is in")} <a href="/academia/material" className={s.enlace}>{t("Material de estudio", "Study material")}</a>.</p>
           <ListaMaterial lista={material} />
         </div>
       )}
 
       {tab === "preguntas" && (
         <div className={s.panel} role="tabpanel">
-          <p>Pregunta sobre esta clase. La respuesta queda aquí para todos los que la vean después.</p>
+          <p>{t("Pregunta sobre esta clase. La respuesta queda aquí para todos los que la vean después.", "Ask about this lesson. The answer stays here for everyone who watches it later.")}</p>
           <form className={s.fila2} onSubmit={enviarPregunta}>
             <label htmlFor="preg" className={s.oculto}>
-              Tu pregunta
+              {t("Tu pregunta", "Your question")}
             </label>
-            <input id="preg" className={s.entrada} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={2000} placeholder="Escribe tu pregunta" />
+            <input id="preg" className={s.entrada} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={2000} placeholder={t("Escribe tu pregunta", "Type your question")} />
             <button type="submit" className={s.btnOro} disabled={enviando || texto.trim().length < 3}>
-              {enviando ? "Enviando…" : "Preguntar"}
+              {enviando ? t("Enviando…", "Sending…") : t("Preguntar", "Ask")}
             </button>
           </form>
           {pregEstado && (
@@ -330,16 +333,16 @@ export default function Reproductor({ leccion, total, src, poster, vista: vistaI
           {pregs.map((q) => (
             <div key={q.id} className={s.preg}>
               <small>
-                {q.mia ? "Tú" : q.autor} · {fecha(q.creado)}
+                {q.mia ? t("Tú", "You") : q.autor} · {fecha(q.creado, idioma)}
               </small>
               <span>{q.pregunta}</span>
               {q.respuesta ? (
                 <>
-                  <b>Respuesta de TFX</b>
+                  <b>{t("Respuesta de TFX", "Answer from TFX")}</b>
                   <span>{q.respuesta}</span>
                 </>
               ) : (
-                <small>Sin respuesta todavía</small>
+                <small>{t("Sin respuesta todavía", "No answer yet")}</small>
               )}
             </div>
           ))}

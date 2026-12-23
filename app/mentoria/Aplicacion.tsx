@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useTextos } from "@/components/Idioma";
 import s from "./mentoria.module.css";
 
 type Dia = { fecha: string; dia: string; num: number; mes: string };
-const CUENTAS = ["Solo demo", "Cuenta propia", "Prueba de fondeo en curso", "Cuenta fondeada"];
+// Se guarda siempre el valor en español (es el que valida la API y lee el equipo); en inglés solo cambia lo que se ve.
+const CUENTAS = [["Solo demo", "Demo only"], ["Cuenta propia", "My own account"], ["Prueba de fondeo en curso", "Prop firm challenge in progress"], ["Cuenta fondeada", "Funded account"]];
 const HORAS = ["10:00", "11:00", "12:30", "16:00", "17:00", "18:30"];
-const PASOS = ["Tú", "Tu trading", "Horario", "Listo"];
 
 export default function Aplicacion({ dias }: { dias: Dia[] }) {
+  const { t } = useTextos();
+  const PASOS = t(["Tú", "Tu trading", "Horario", "Listo"], ["You", "Your trading", "Schedule", "Done"]);
   const [paso, setPaso] = useState(0);
   const [intento, setIntento] = useState(false);
   const [f, setF] = useState({ nombre: "", correo: "", whatsapp: "", cuenta: "", meta: "", freno: "", sitio: "" });
@@ -38,7 +41,7 @@ export default function Aplicacion({ dias }: { dias: Dia[] }) {
     const preferencia = `${dias[dia!].fecha}T${hora}:00-06:00`;
     const r = await fetch("/api/mentoria", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, preferencia }) }).catch(() => null);
     setEnviando(false);
-    if (!r || !r.ok) return setFalla("No pudimos enviar tu aplicación. Intenta de nuevo en un momento.");
+    if (!r || !r.ok) return setFalla(t("No pudimos enviar tu aplicación. Intenta de nuevo en un momento.", "We couldn't send your application. Try again in a moment."));
     setPaso(3);
   };
 
@@ -52,22 +55,22 @@ export default function Aplicacion({ dias }: { dias: Dia[] }) {
 
   return (
     <section className={s.caja} aria-live="polite">
-      <ol className={s.pasos} aria-label="Pasos de la aplicación">
-        {PASOS.map((t, i) => (
-          <li key={t} className={i === paso ? s.actual : i < paso ? s.hecho : ""} aria-current={i === paso ? "step" : undefined}>
-            {t}
+      <ol className={s.pasos} aria-label={t("Pasos de la aplicación", "Application steps")}>
+        {PASOS.map((p, i) => (
+          <li key={p} className={i === paso ? s.actual : i < paso ? s.hecho : ""} aria-current={i === paso ? "step" : undefined}>
+            {p}
           </li>
         ))}
       </ol>
 
       {paso === 0 && (
         <>
-          <h2>Cuéntanos de ti</h2>
-          {campo("nombre", "Nombre", "text", "name", "", "Escribe tu nombre.")}
-          {campo("correo", "Correo", "email", "email", "tu@correo.com", "Escribe un correo válido.")}
-          {campo("whatsapp", "WhatsApp", "tel", "tel", "+52 998 000 0000", "Escribe tu número con lada.")}
+          <h2>{t("Cuéntanos de ti", "Tell us about you")}</h2>
+          {campo("nombre", t("Nombre", "Name"), "text", "name", "", t("Escribe tu nombre.", "Enter your name."))}
+          {campo("correo", t("Correo", "Email"), "email", "email", t("tu@correo.com", "you@email.com"), t("Escribe un correo válido.", "Enter a valid email."))}
+          {campo("whatsapp", "WhatsApp", "tel", "tel", "+52 998 000 0000", t("Escribe tu número con lada.", "Enter your number with its area code."))}
           <div className={s.trampa} aria-hidden="true">
-            <label htmlFor="sitio">Sitio web</label>
+            <label htmlFor="sitio">{t("Sitio web", "Website")}</label>
             <input id="sitio" tabIndex={-1} autoComplete="off" value={f.sitio} onChange={set("sitio")} />
           </div>
         </>
@@ -75,26 +78,26 @@ export default function Aplicacion({ dias }: { dias: Dia[] }) {
 
       {paso === 1 && (
         <>
-          <h2>Tu trading hoy</h2>
+          <h2>{t("Tu trading hoy", "Your trading today")}</h2>
           <div className={s.campo}>
-            <span>¿En qué cuenta operas?</span>
-            <div className={s.opciones} role="group" aria-label="Cuenta">
-              {CUENTAS.map((c) => (
+            <span>{t("¿En qué cuenta operas?", "What kind of account do you trade?")}</span>
+            <div className={s.opciones} role="group" aria-label={t("Cuenta", "Account")}>
+              {CUENTAS.map(([c, en]) => (
                 <button key={c} type="button" aria-pressed={f.cuenta === c} onClick={() => setF({ ...f, cuenta: c })}>
-                  {c}
+                  {t(c, en)}
                 </button>
               ))}
             </div>
-            {err("cuenta") && <span className={s.error} role="alert">Elige una opción.</span>}
+            {err("cuenta") && <span className={s.error} role="alert">{t("Elige una opción.", "Choose an option.")}</span>}
           </div>
           <div className={s.campo}>
-            <label htmlFor="meta">¿Qué quieres lograr en estos tres meses?</label>
-            <textarea id="meta" rows={3} value={f.meta} onChange={set("meta")} placeholder="Pasar la fase 1 de una prueba de fondeo con un plan que pueda repetir" aria-invalid={err("meta")} />
-            {err("meta") && <span className={s.error} role="alert">Cuéntanos un poco más.</span>}
+            <label htmlFor="meta">{t("¿Qué quieres lograr en estos tres meses?", "What do you want to achieve in these three months?")}</label>
+            <textarea id="meta" rows={3} value={f.meta} onChange={set("meta")} placeholder={t("Pasar la fase 1 de una prueba de fondeo con un plan que pueda repetir", "Pass phase 1 of a prop firm challenge with a plan I can repeat")} aria-invalid={err("meta")} />
+            {err("meta") && <span className={s.error} role="alert">{t("Cuéntanos un poco más.", "Tell us a bit more.")}</span>}
           </div>
           <div className={s.campo}>
             <label htmlFor="freno">
-              ¿Qué te está frenando hoy? <span className={s.opcional}>(opcional)</span>
+              {t("¿Qué te está frenando hoy?", "What's holding you back today?")} <span className={s.opcional}>{t("(opcional)", "(optional)")}</span>
             </label>
             <textarea id="freno" rows={2} value={f.freno} onChange={set("freno")} />
           </div>
@@ -103,24 +106,24 @@ export default function Aplicacion({ dias }: { dias: Dia[] }) {
 
       {paso === 2 && (
         <>
-          <h2>¿Cuándo te queda la llamada?</h2>
-          <p className={s.ayuda}>30 minutos por videollamada, horario de Ciudad de México. Elige el que mejor te acomode y te confirmamos por WhatsApp.</p>
-          <div className={s.dias} role="group" aria-label="Día">
+          <h2>{t("¿Cuándo te queda la llamada?", "When works for the call?")}</h2>
+          <p className={s.ayuda}>{t("30 minutos por videollamada, horario de Ciudad de México. Elige el que mejor te acomode y te confirmamos por WhatsApp.", "30 minutes by video call, Mexico City time. Pick what suits you best and we'll confirm on WhatsApp.")}</p>
+          <div className={s.dias} role="group" aria-label={t("Día", "Day")}>
             {dias.map((d, i) => (
-              <button key={d.fecha} type="button" aria-pressed={dia === i} onClick={() => setDia(i)} aria-label={`${d.dia} ${d.num} de ${d.mes}`}>
+              <button key={d.fecha} type="button" aria-pressed={dia === i} onClick={() => setDia(i)} aria-label={t(`${d.dia} ${d.num} de ${d.mes}`, `${d.dia}, ${d.mes} ${d.num}`)}>
                 <span>{d.dia}</span>
                 <span>{d.num}</span>
               </button>
             ))}
           </div>
-          <div className={s.horas} role="group" aria-label="Hora">
+          <div className={s.horas} role="group" aria-label={t("Hora", "Time")}>
             {HORAS.map((h) => (
               <button key={h} type="button" aria-pressed={hora === h} onClick={() => setHora(h)}>
                 {h}
               </button>
             ))}
           </div>
-          {err("agenda") && <span className={s.error} role="alert">Elige día y hora.</span>}
+          {err("agenda") && <span className={s.error} role="alert">{t("Elige día y hora.", "Choose a day and time.")}</span>}
           {falla && <span className={s.error} role="alert">{falla}</span>}
         </>
       )}
@@ -128,21 +131,21 @@ export default function Aplicacion({ dias }: { dias: Dia[] }) {
       {paso === 3 && dia !== null && (
         <>
           <h2>
-            Aplicación <span style={{ color: "var(--gold)" }}>recibida</span>
+            {t("Aplicación", "Application")} <span style={{ color: "var(--gold)" }}>{t("recibida", "received")}</span>
           </h2>
           <div className={s.resumen}>
             <span>
-              Horario que pediste: <b>{`${dias[dia].dia} ${dias[dia].num} de ${dias[dia].mes}, ${hora} CDMX`}</b>
+              {t("Horario que pediste", "Time you requested")}: <b>{t(`${dias[dia].dia} ${dias[dia].num} de ${dias[dia].mes}, ${hora} CDMX`, `${dias[dia].dia}, ${dias[dia].mes} ${dias[dia].num}, ${hora} Mexico City time`)}</b>
             </span>
             <span>
-              Para: <b>{f.nombre}</b>
+              {t("Para", "For")}: <b>{f.nombre}</b>
             </span>
           </div>
           <p className={s.ayuda}>
-            Te escribimos por WhatsApp al {f.whatsapp} para confirmar la hora y mandarte el enlace de la videollamada. Si ese horario ya no está libre, te proponemos otro cercano.
+            {t(`Te escribimos por WhatsApp al ${f.whatsapp} para confirmar la hora y mandarte el enlace de la videollamada. Si ese horario ya no está libre, te proponemos otro cercano.`, `We'll message you on WhatsApp at ${f.whatsapp} to confirm the time and send you the video call link. If that slot is no longer free, we'll suggest another one close to it.`)}
           </p>
           <a className={s.seguir} style={{ textAlign: "center", textDecoration: "none" }} href="/">
-            Regresar al inicio
+            {t("Regresar al inicio", "Back to the main page")}
           </a>
         </>
       )}
@@ -150,10 +153,10 @@ export default function Aplicacion({ dias }: { dias: Dia[] }) {
       {paso < 3 && (
         <div className={s.botonera}>
           <button type="button" className={s.atras} onClick={() => { setPaso(Math.max(0, paso - 1)); setIntento(false); }} style={{ visibility: paso === 0 ? "hidden" : "visible" }}>
-            Atrás
+            {t("Atrás", "Back")}
           </button>
           <button type="button" className={s.seguir} onClick={siguiente} disabled={enviando}>
-            {paso === 2 ? (enviando ? "Enviando…" : "Enviar aplicación") : "Continuar"}
+            {paso === 2 ? (enviando ? t("Enviando…", "Sending…") : t("Enviar aplicación", "Send application")) : t("Continuar", "Continue")}
           </button>
         </div>
       )}

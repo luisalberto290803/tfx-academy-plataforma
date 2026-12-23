@@ -5,6 +5,7 @@ import { secreto } from "@/lib/entorno";
 import { planDePrecio } from "@/lib/planes";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { invitarACrearCuenta } from "@/lib/correos/invitacion";
+import { aIdioma } from "@/lib/idioma";
 
 // Stripe avisa aquí cada vez que un pago entra, falla, se renueva o se cancela.
 export async function POST(request: NextRequest) {
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
           const sub = await stripe().subscriptions.retrieve(String(s.subscription));
           const email = await guardar(sub, s.customer_details?.email ?? s.customer_email ?? null, s.client_reference_id);
           // Si pagó sin tener cuenta, le llega el correo para crearla (una sola vez por correo).
-          if (email) await invitarACrearCuenta(email).catch((e) => console.error("invitacion", e));
+          if (email) await invitarACrearCuenta(email, { idioma: aIdioma(s.metadata?.idioma) }).catch((e) => console.error("invitacion", e));
         }
         break;
       }

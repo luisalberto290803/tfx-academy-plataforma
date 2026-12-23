@@ -1,5 +1,6 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { rolDe } from "./roles";
+import { region, type Idioma } from "./idioma";
 
 export type EstadoSala =
   | { tipo: "activa"; plan: string | null; periodoFin: string | null; cancelaAlFinal: boolean; clienteId: string | null }
@@ -45,9 +46,9 @@ export async function estadoDeSala(supabase: SupabaseClient, user: User): Promis
   return { tipo: "vencida", periodoFin: ultima.periodo_fin, clienteId: ultima.stripe_customer_id };
 }
 
-export function fechaLarga(iso: string | null): string {
+export function fechaLarga(iso: string | null, idioma: Idioma = "es"): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Mexico_City" });
+  return new Date(iso).toLocaleDateString(region(idioma), { day: "numeric", month: "long", year: "numeric", timeZone: "America/Mexico_City" });
 }
 
 // Fecha de corte de un alta manual vigente (para que el primer cobro con tarjeta caiga ese día).

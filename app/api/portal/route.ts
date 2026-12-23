@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { estadoDeSala } from "@/lib/sala";
+import { textos } from "@/lib/idioma-servidor";
 
 // Abre el portal de Stripe para cambiar tarjeta, cambiar de plan o cancelar.
 export async function POST(request: NextRequest) {
@@ -21,10 +22,11 @@ export async function POST(request: NextRequest) {
     destino.pathname = "/planes";
     return NextResponse.redirect(destino, { status: 303 });
   }
+  const { t } = await textos();
   const portal = await stripe().billingPortal.sessions.create({
     customer: cliente,
     return_url: `${request.nextUrl.origin}/inicio`,
-    locale: "es-419",
+    locale: t("es-419", "en"),
   });
   return NextResponse.redirect(portal.url, { status: 303 });
 }

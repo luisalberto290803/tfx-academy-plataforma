@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { COOKIE_IDIOMA, UN_ANO, esIdioma } from "@/lib/idioma";
 import { supabaseAnonKey, supabaseListo, supabaseUrl } from "@/lib/supabase/config";
 
 // Rutas que solo ve quien inició sesión.
@@ -14,6 +15,16 @@ export async function proxy(request: NextRequest) {
   if (REDIRIGIR.includes(host) && !request.nextUrl.pathname.startsWith("/api/")) {
     const destino = new URL(request.nextUrl.pathname + request.nextUrl.search, `https://${DOMINIO}`);
     return NextResponse.redirect(destino, 308);
+  }
+
+  // Enlace compartido en un idioma (?idioma=en): se guarda la elección y se quita de la dirección.
+  const pedido = request.nextUrl.searchParams.get("idioma");
+  if (esIdioma(pedido) && request.method === "GET") {
+    const limpia = request.nextUrl.clone();
+    limpia.searchParams.delete("idioma");
+    const r = NextResponse.redirect(limpia);
+    r.cookies.set(COOKIE_IDIOMA, pedido, { path: "/", maxAge: UN_ANO, sameSite: "lax" });
+    return r;
   }
 
   let respuesta = NextResponse.next({ request });
@@ -49,6 +60,16 @@ export async function proxy(request: NextRequest) {
     destino.pathname = "/inicio";
     destino.search = "";
     return NextResponse.redirect(destino);
+  }
+
+  // En un navegador donde todavía no elige idioma, se usa el que guarda su cuenta.
+  const deLaCuenta = user?.user_metadata?.idioma;
+  if (esIdioma(deLaCuenta) && !request.cookies.has(COOKIE_IDIOMA)) {
+    request.cookies.set(COOKIE_IDIOMA, deLaCuenta);
+    const conIdioma = NextResponse.next({ request });
+    respuesta.cookies.getAll().forEach((c) => conIdioma.cookies.set(c));
+    conIdioma.cookies.set(COOKIE_IDIOMA, deLaCuenta, { path: "/", maxAge: UN_ANO, sameSite: "lax" });
+    return conIdioma;
   }
   return respuesta;
 }

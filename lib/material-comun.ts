@@ -1,3 +1,5 @@
+import type { Idioma } from "./idioma";
+
 // Partes del material de estudio que sirven igual en el servidor y en el navegador (sin llaves ni bucket).
 
 export const PREFIJO = "academia/material/";
@@ -35,6 +37,9 @@ export const TIPOS: Record<string, string> = {
 };
 
 export const ETIQUETA_TIPO: Record<string, string> = { pdf: "PDF", xlsx: "Excel", xls: "Excel", csv: "CSV", docx: "Word", doc: "Word", pptx: "PowerPoint", txt: "Texto", zip: "ZIP" };
+
+// "Excel", "Texto"… o la extensión tal cual si no está en la lista.
+export const etiquetaTipo = (tipo: string, idioma: Idioma = "es") => (idioma === "en" && tipo === "txt" ? "Text" : (ETIQUETA_TIPO[tipo] ?? tipo.toUpperCase()) || (idioma === "en" ? "File" : "Archivo"));
 
 export const extension = (archivo: string) => (archivo.match(/\.([a-z0-9]{1,5})$/i)?.[1] ?? "").toLowerCase();
 

@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { meta, textos } from "@/lib/idioma-servidor";
 import { stripe } from "@/lib/stripe";
 import { supabaseServidor } from "@/lib/supabase/server";
 import s from "../planes.module.css";
 import { Rayo } from "../../acceso/Marca";
 
-export const metadata: Metadata = { title: "Pago recibido · TFX Academy" };
+export const generateMetadata = () => meta(["Pago recibido · TFX Academy", "Payment received · TFX Academy"]);
 export const dynamic = "force-dynamic";
 
 export default async function Gracias({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
+  const { t } = await textos();
   const { session_id } = await searchParams;
   let correo: string | null = null;
   let pagado = false;
@@ -35,36 +36,36 @@ export default async function Gracias({ searchParams }: { searchParams: Promise<
         <h1 className={s.titulo}>
           {pagado ? (
             <>
-              Pago <span style={{ color: "var(--gold)" }}>recibido</span>
+              {t("Pago", "Payment")} <span style={{ color: "var(--gold)" }}>{t("recibido", "received")}</span>
             </>
           ) : (
             <>
-              Estamos confirmando <span style={{ color: "var(--gold)" }}>tu pago</span>
+              {t("Estamos confirmando", "We're confirming")} <span style={{ color: "var(--gold)" }}>{t("tu pago", "your payment")}</span>
             </>
           )}
         </h1>
         {user ? (
           <>
-            <p className={s.sub}>Tu sala ya está activa en la cuenta {user.email}. Puede tardar unos segundos en aparecer.</p>
+            <p className={s.sub}>{t("Tu sala ya está activa en la cuenta", "Your room is now active on the account")} {user.email}. {t("Puede tardar unos segundos en aparecer.", "It may take a few seconds to show up.")}</p>
             <a className="btn" href="/inicio" style={{ alignSelf: "flex-start" }}>
-              Entrar a la sala
+              {t("Entrar a la sala", "Enter the room")}
             </a>
           </>
         ) : (
           <>
             <p className={s.sub}>
-              Último paso: crea tu cuenta con {correo ? <strong>{correo}</strong> : "el mismo correo con el que pagaste"}. Con ese
-              correo la plataforma reconoce tu pago y te abre la sala.
+              {t("Último paso: crea tu cuenta con", "Last step: create your account with")} {correo ? <strong>{correo}</strong> : t("el mismo correo con el que pagaste", "the same email you paid with")}.{" "}
+              {t("Con ese correo la plataforma reconoce tu pago y te abre la sala.", "That email is how the platform recognizes your payment and opens the room for you.")}
             </p>
             <a className="btn" href="/acceso?modo=crear" style={{ alignSelf: "flex-start" }}>
-              Crear mi cuenta
+              {t("Crear mi cuenta", "Create my account")}
             </a>
             <p className={s.nota}>
-              ¿Ya tenías cuenta? <a href="/acceso">Entra aquí</a>.
+              {t("¿Ya tenías cuenta?", "Already had an account?")} <a href="/acceso">{t("Entra aquí", "Sign in here")}</a>.
             </p>
           </>
         )}
-        <p className={s.nota}>Te mandamos el recibo a tu correo. Si algo no cuadra, escríbenos.</p>
+        <p className={s.nota}>{t("Te mandamos el recibo a tu correo. Si algo no cuadra, escríbenos.", "We've sent the receipt to your email. If something doesn't look right, message us.")}</p>
       </div>
     </main>
   );

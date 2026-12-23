@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Tema from "@/components/Tema";
+import SelectorIdioma from "@/components/Idioma";
+import { textos } from "@/lib/idioma-servidor";
 import { miembro } from "@/lib/miembro";
 import { supabaseServidor } from "@/lib/supabase/server";
-import { PROGRAMA, pct, temario } from "@/lib/academia";
+import { pct, programa, temario } from "@/lib/academia";
 import { STREAM_HOST, tokenDe } from "@/lib/stream";
 import { materialDe, vista } from "@/lib/material";
 import Reproductor from "./Reproductor";
@@ -15,11 +17,14 @@ type Props = { params: Promise<{ n: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { n } = await params;
-  return { title: `Lección ${n} · ${PROGRAMA.nombre} · TFX Academy` };
+  const { t, idioma } = await textos();
+  return { title: `${t("Lección", "Lesson")} ${n} · ${programa(idioma).nombre} · TFX Academy` };
 }
 
 export default async function Leccion({ params }: Props) {
   const { n } = await params;
+  const { t, idioma } = await textos();
+  const PROGRAMA = programa(idioma);
   const orden = Number(n);
   if (!Number.isInteger(orden) || orden < 1) notFound();
 
@@ -51,7 +56,7 @@ export default async function Leccion({ params }: Props) {
             <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" />
             </svg>
-            Academia
+            {t("Academia", "Academy")}
           </a>
           <span className={s.ruta}>
             <svg width="20" height="24" viewBox="0 0 30 34" aria-hidden="true">
@@ -65,10 +70,11 @@ export default async function Leccion({ params }: Props) {
           </span>
         </div>
         <div className={s.avanceSup}>
-          <span>Programa al {p}%</span>
+          <span>{t(`Programa al ${p}%`, `Program ${p}% done`)}</span>
           <div className={s.barra} aria-hidden="true">
             <i style={{ width: `${p}%` }} />
           </div>
+          <SelectorIdioma />
           <Tema />
         </div>
       </header>
@@ -89,11 +95,11 @@ export default async function Leccion({ params }: Props) {
           preguntas={(pregs ?? []).map((q) => ({ id: q.id, creado: q.creado, autor: q.autor, pregunta: q.pregunta, respuesta: q.respuesta, mia: q.user_id === m.user.id }))}
         />
 
-        <aside className={s.lado} aria-label="Contenido del programa">
+        <aside className={s.lado} aria-label={t("Contenido del programa", "Program contents")}>
           <div className={s.ladoCab}>
-            <h2>Contenido</h2>
+            <h2>{t("Contenido", "Contents")}</h2>
             <span>
-              {vistas} de {lecciones.length} vistas
+              {t(`${vistas} de ${lecciones.length} vistas`, `${vistas} of ${lecciones.length} watched`)}
             </span>
           </div>
           <ol className={s.temario}>

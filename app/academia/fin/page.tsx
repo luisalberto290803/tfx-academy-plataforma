@@ -1,18 +1,20 @@
-import type { Metadata } from "next";
+import { meta, textos } from "@/lib/idioma-servidor";
 import { redirect } from "next/navigation";
 import Marco from "@/components/sala/Marco";
 import { miembro } from "@/lib/miembro";
 import { supabaseServidor } from "@/lib/supabase/server";
-import { PROGRAMA, temario } from "@/lib/academia";
+import { programa, temario } from "@/lib/academia";
 import { fechaLarga } from "@/lib/sala";
 import { Calificar, Imprimir } from "./Acciones";
 import a from "../academia.module.css";
 import s from "./fin.module.css";
 
-export const metadata: Metadata = { title: "Terminaste el programa · TFX Academy" };
+export const generateMetadata = () => meta(["Terminaste el programa · TFX Academy", "You finished the program · TFX Academy"]);
 export const dynamic = "force-dynamic";
 
 export default async function Fin() {
+  const { t, idioma } = await textos();
+  const PROGRAMA = programa(idioma);
   const m = await miembro("/academia/fin", "academia");
   const supabase = await supabaseServidor();
   const { lecciones, vistas, total } = await temario(supabase);
@@ -32,93 +34,93 @@ export default async function Fin() {
     <Marco
       m={m}
       activo="Academia"
-      ceja="Programa terminado"
+      ceja={t("Programa terminado", "Program completed")}
       titulo={
         <>
-          Terminaste el <span style={{ color: "var(--gold)" }}>{PROGRAMA.nombre}</span>
+          {t("Terminaste el", "You finished the")} <span style={{ color: "var(--gold)" }}>{PROGRAMA.nombre}</span>
         </>
       }
     >
-      <p className={a.intro}>Viste las {lecciones.length} lecciones. Lo que sigue es usarlo todos los días: la terminal está armada con lo mismo que aprendiste aquí.</p>
+      <p className={a.intro}>{t(`Viste las ${lecciones.length} lecciones. Lo que sigue es usarlo todos los días: la terminal está armada con lo mismo que aprendiste aquí.`, `You watched all ${lecciones.length} lessons. What comes next is using it every day: the terminal is built on the same things you learned here.`)}</p>
 
       <div className={s.datos}>
         <div className={s.dato}>
-          <span>Lecciones</span>
+          <span>{t("Lecciones", "Lessons")}</span>
           <b>
-            {vistas} de {lecciones.length}
+            {vistas} {t("de", "of")} {lecciones.length}
           </b>
         </div>
         <div className={s.dato}>
-          <span>Horas de video</span>
+          <span>{t("Horas de video", "Hours of video")}</span>
           <b>{horas} h</b>
         </div>
         <div className={s.dato}>
-          <span>Notas guardadas</span>
+          <span>{t("Notas guardadas", "Saved notes")}</span>
           <b>{notas ?? 0}</b>
         </div>
         <div className={s.dato}>
-          <span>Preguntas que hiciste</span>
+          <span>{t("Preguntas que hiciste", "Questions you asked")}</span>
           <b>{preguntas ?? 0}</b>
         </div>
       </div>
 
       <div className={s.dos}>
         <section className={s.sigue}>
-          <h2>Lo que sigue</h2>
-          <p>El programa te da el criterio. Ahora toca aplicarlo con el dato de cada semana.</p>
+          <h2>{t("Lo que sigue", "What's next")}</h2>
+          <p>{t("El programa te da el criterio. Ahora toca aplicarlo con el dato de cada semana.", "The program gives you the judgment. Now it's time to apply it to each week's data.")}</p>
           <a className={s.paso} href="/terminal">
             <i>1</i>
             <span>
-              <b>Lee la terminal antes de cada sesión</b>
-              El sesgo macro, la agenda y el posicionamiento, con los mismos indicadores que viste en clase.
+              <b>{t("Lee la terminal antes de cada sesión", "Read the terminal before every session")}</b>
+              {t("El sesgo macro, la agenda y el posicionamiento, con los mismos indicadores que viste en clase.", "The macro bias, the calendar and positioning, with the same indicators you saw in class.")}
             </span>
           </a>
           <a className={s.paso} href="/ideas">
             <i>2</i>
             <span>
-              <b>Compara tu lectura con las ideas de la semana</b>
-              Arma tu análisis primero y luego revisa la idea publicada para ver qué se te pasó.
+              <b>{t("Compara tu lectura con las ideas de la semana", "Compare your reading with the week's ideas")}</b>
+              {t("Arma tu análisis primero y luego revisa la idea publicada para ver qué se te pasó.", "Build your own analysis first, then check the published idea to see what you missed.")}
             </span>
           </a>
           <a className={s.paso} href="/comunidad">
             <i>3</i>
             <span>
-              <b>Comparte tu análisis en la comunidad</b>
-              Antes y después de operar. Es la forma más rápida de detectar errores de lectura.
+              <b>{t("Comparte tu análisis en la comunidad", "Share your analysis in the community")}</b>
+              {t("Antes y después de operar. Es la forma más rápida de detectar errores de lectura.", "Before and after trading. It's the fastest way to catch mistakes in your reading.")}
             </span>
           </a>
           <a className={s.paso} href="/mentoria">
             <i>4</i>
             <span>
-              <b>Si vas por una cuenta fondeada, aplica a la mentoría</b>
-              Tres meses uno a uno con revisión de tus operaciones.
+              <b>{t("Si vas por una cuenta fondeada, aplica a la mentoría", "If you're going for a funded account, apply for mentoring")}</b>
+              {t("Tres meses uno a uno con revisión de tus operaciones.", "Three months one-on-one, with a review of your trades.")}
             </span>
           </a>
         </section>
 
         <section className={s.const}>
-          <h2>Tu constancia</h2>
+          <h2>{t("Tu constancia", "Your certificate")}</h2>
           <div className={s.hoja}>
             <svg width="28" height="32" viewBox="0 0 30 34" aria-hidden="true">
               <path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="#987700" strokeWidth="2" strokeLinejoin="round" />
             </svg>
-            <small>TFX Academy otorga esta constancia a</small>
+            <small>{t("TFX Academy otorga esta constancia a", "TFX Academy awards this certificate to")}</small>
             <strong>{m.nombre || m.user.email}</strong>
             <span>
-              por terminar el {PROGRAMA.nombre}, {lecciones.length} lecciones y {horas} horas de clase · {fechaLarga(terminado)}
+              {t(`por terminar el ${PROGRAMA.nombre}, ${lecciones.length} lecciones y ${horas} horas de clase`, `for completing the ${PROGRAMA.nombre}, ${lecciones.length} lessons and ${horas} hours of class`)} · {fechaLarga(terminado, idioma)}
             </span>
           </div>
           <div className={a.botones}>
             <Imprimir className={a.btnOro} />
             {!m.nombre && (
               <a className={a.btnLinea} href="/cuenta">
-                Poner mi nombre completo
+                {t("Poner mi nombre completo", "Add my full name")}
               </a>
             )}
           </div>
           <p className={s.nota}>
-            Constancia de finalización del programa. No es un título oficial ni una certificación profesional.
-            {!m.nombre ? " Agrega tu nombre en Mi cuenta para que aparezca en lugar de tu correo." : ""}
+            {t("Constancia de finalización del programa. No es un título oficial ni una certificación profesional.", "Certificate of completion of the program. It is not an official degree or a professional certification.")}
+            {!m.nombre ? t(" Agrega tu nombre en Mi cuenta para que aparezca en lugar de tu correo.", " Add your name in My account so it appears instead of your email.") : ""}
           </p>
         </section>
       </div>
@@ -126,7 +128,7 @@ export default async function Fin() {
       <Calificar nota={cal?.nota ?? 0} comentario={cal?.comentario ?? ""} />
 
       <p className={s.pie}>
-        ¿Quieres repasar? <a href="/academia">Volver al temario</a> · <a href="/terminal">Abrir la terminal</a>
+        {t("¿Quieres repasar?", "Want to review?")} <a href="/academia">{t("Volver al temario", "Back to the lessons")}</a> · <a href="/terminal">{t("Abrir la terminal", "Open the terminal")}</a>
       </p>
     </Marco>
   );

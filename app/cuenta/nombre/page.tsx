@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { meta, textos } from "@/lib/idioma-servidor";
 import { redirect } from "next/navigation";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -7,7 +7,7 @@ import { limpiarNombre, nombreValido } from "@/lib/nombre";
 import Marca from "../../acceso/Marca";
 import s from "../../acceso/acceso.module.css";
 
-export const metadata: Metadata = { title: "Tu nombre · TFX Academy" };
+export const generateMetadata = () => meta(["Tu nombre · TFX Academy", "Your name · TFX Academy"]);
 export const dynamic = "force-dynamic";
 
 const interna = (r: string) => (r.startsWith("/") && !r.startsWith("//") && !r.startsWith("/cuenta/nombre") ? r : "/inicio");
@@ -36,6 +36,7 @@ async function guardar(datos: FormData) {
 }
 
 export default async function Nombre({ searchParams }: { searchParams: Promise<{ siguiente?: string; error?: string }> }) {
+  const { t } = await textos();
   const { siguiente = "/inicio", error } = await searchParams;
   const supabase = await supabaseServidor();
   const {
@@ -50,20 +51,20 @@ export default async function Nombre({ searchParams }: { searchParams: Promise<{
       <div className={s.lado}>
         <form action={guardar} className={s.caja}>
           <h2 className={s.titulo}>
-            ¿Cómo te <span style={{ color: "var(--gold)" }}>llamas?</span>
+            {t("¿Cómo te", "What's your")} <span style={{ color: "var(--gold)" }}>{t("llamas?", "name?")}</span>
           </h2>
-          <p className={s.sub}>Tu nombre es lo que ven los demás en la comunidad y lo que usa el equipo para ubicarte. Solo se muestra tu nombre y la inicial de tu apellido.</p>
+          <p className={s.sub}>{t("Tu nombre es lo que ven los demás en la comunidad y lo que usa el equipo para ubicarte. Solo se muestra tu nombre y la inicial de tu apellido.", "Your name is what others see in the community and what the team uses to recognize you. Only your first name and last initial are shown.")}</p>
           <input type="hidden" name="siguiente" value={interna(siguiente)} />
           <div className={s.campo}>
             <label htmlFor="nombre" className={s.etiqueta}>
-              Nombre y apellido
+              {t("Nombre y apellido", "First and last name")}
             </label>
             <input id="nombre" name="nombre" type="text" autoComplete="name" required minLength={2} maxLength={80} defaultValue={actual} placeholder="Ana Pérez" className={`${s.input} ${error ? s.inputError : ""}`} autoFocus />
-            {error === "1" && <span role="alert" className={s.errorCampo}>Escribe tu nombre y tu apellido.</span>}
-            {error === "2" && <span role="alert" className={s.errorCampo}>No se pudo guardar. Intenta de nuevo.</span>}
+            {error === "1" && <span role="alert" className={s.errorCampo}>{t("Escribe tu nombre y tu apellido.", "Enter your first and last name.")}</span>}
+            {error === "2" && <span role="alert" className={s.errorCampo}>{t("No se pudo guardar. Intenta de nuevo.", "We couldn't save that. Try again.")}</span>}
           </div>
           <button type="submit" className="btn" style={{ alignSelf: "flex-start" }}>
-            Continuar
+            {t("Continuar", "Continue")}
           </button>
         </form>
       </div>

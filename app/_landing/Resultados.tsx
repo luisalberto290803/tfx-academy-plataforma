@@ -4,9 +4,11 @@ import {
   urlVideo,
   type Testimonio,
 } from "@/lib/testimonios";
+import { textos } from "@/lib/idioma-servidor";
+import { riesgo } from "@/lib/publicaciones";
 import s from "./landing.module.css";
 
-// "Resultados de la comunidad": videos, resultados destacados y capturas (Administración → Testimonios).
+// tr("Resultados de la comunidad", "Community results"): videos, resultados destacados y capturas (Administración → Testimonios).
 // Los videos van con preload="none": solo se descargan cuando alguien les da play.
 
 const Img = ({ t, alt }: { t: Testimonio; alt: string }) => (
@@ -24,7 +26,7 @@ const Img = ({ t, alt }: { t: Testimonio; alt: string }) => (
 const pie = (t: Testimonio) => [t.nombre, t.fecha].filter(Boolean).join(" · ");
 
 export default async function Resultados() {
-  const todos = await testimonios();
+  const [{ t: tr, idioma }, todos] = await Promise.all([textos(), testimonios()]);
   if (!todos.length) return null;
   const videos = todos.filter((t) => t.tipo === "video" && t.video_key);
   const destacados = todos.filter((t) => t.tipo === "destacado");
@@ -35,18 +37,17 @@ export default async function Resultados() {
       <div className={s.dentro}>
         <div className={s.resCab}>
           <div className={s.cabSec}>
-            <span className={s.ceja}>Resultados de la comunidad</span>
+            <span className={s.ceja}>{tr("Resultados de la comunidad", "Community results")}</span>
             <h2 className={s.h2}>
-              Lo que comparten los{" "}
-              <span style={{ color: "var(--gold)" }}>miembros de la sala</span>
+              {tr("Lo que comparten los", "What")}{" "}
+              <span style={{ color: "var(--gold)" }}>{tr("miembros de la sala", "members of the room share")}</span>
             </h2>
             <p className={s.intro}>
-              Pruebas de fondeo pasadas y operaciones cerradas, tal como las
-              publicaron en el canal de resultados.
+              {tr("Pruebas de fondeo pasadas y operaciones cerradas, tal como las publicaron en el canal de resultados.", "Prop firm challenges passed and trades closed, just as they posted them in the results channel.")}
             </p>
           </div>
           <a className={s.cta} href="#precios">
-            Entrar a la sala
+            {tr("Entrar a la sala", "Join the room")}
           </a>
         </div>
 
@@ -65,7 +66,7 @@ export default async function Resultados() {
                       preload="none"
                       playsInline
                       poster={urlImagen(t) ?? undefined}
-                      aria-label={`Testimonio de ${t.nombre}`}
+                      aria-label={`${tr("Testimonio de", "Testimonial from")} ${t.nombre}`}
                     >
                       <source src={urlVideo(t) ?? ""} type="video/mp4" />
                     </video>
@@ -90,7 +91,7 @@ export default async function Resultados() {
                   <figure key={t.id} className={s.destacado}>
                     <Img
                       t={t}
-                      alt={`${t.frase || "Resultado"} de ${t.nombre}`}
+                      alt={`${t.frase || tr("Resultado", "Result")} · ${t.nombre}`}
                     />
                     <figcaption>
                       {t.etiqueta && <small>{t.etiqueta}</small>}
@@ -108,7 +109,7 @@ export default async function Resultados() {
           <div className={s.capturas}>
             {capturas.map((t) => (
               <figure key={t.id} className={s.captura}>
-                <Img t={t} alt={`${t.frase || "Resultado"} de ${t.nombre}`} />
+                <Img t={t} alt={`${t.frase || tr("Resultado", "Result")} · ${t.nombre}`} />
                 <figcaption>
                   {t.frase && <b>{t.frase}</b>}
                   <span>{pie(t)}</span>
@@ -119,11 +120,7 @@ export default async function Resultados() {
         )}
 
         <p className={s.avisoRes}>
-          Resultados individuales publicados por miembros de la sala,
-          compartidos con su permiso. El trading de divisas, materias primas e
-          índices con CFDs implica alto riesgo y puede causar la pérdida de todo
-          o parte del capital. Los resultados pasados no garantizan resultados
-          futuros. Contenido educativo, no asesoría de inversión personalizada.
+          {tr("Resultados individuales publicados por miembros de la sala, compartidos con su permiso.", "Individual results posted by members of the room, shared with their permission.")} {riesgo(idioma)}
         </p>
       </div>
     </section>
