@@ -5,6 +5,7 @@ import type { T } from "@/lib/idioma";
 import Tema from "@/components/Tema";
 import { cinta } from "@/lib/datos-terminal";
 import Precios from "./_landing/Precios";
+import MarketDesk from "./_landing/MarketDesk";
 import Metodo from "./_landing/Metodo";
 import Resultados from "./_landing/Resultados";
 import s from "./_landing/landing.module.css";
@@ -24,6 +25,7 @@ const faq = (t: T) => [
   [t("¿Cómo cancelo?", "How do I cancel?"), t("Desde tu cuenta, en cualquier momento. Mantienes el acceso hasta que termina el periodo que ya pagaste.", "From your account, at any time. You keep access until the end of the period you already paid for.")],
   [t("¿La terminal me dice qué operar?", "Does the terminal tell me what to trade?"), t("No. Te muestra el contexto y lo que suele pasar según la historia. Las decisiones son tuyas.", "No. It shows you the context and what has tended to happen historically. The decisions are yours.")],
   [t("¿Cuánto cuesta la mentoría?", "How much does mentoring cost?"), t("Depende de tu punto de partida. Primero aplicas y agendamos una llamada de diagnóstico; si el programa es para ti, ahí te damos la propuesta.", "It depends on where you're starting from. You apply first and we schedule an assessment call; if the program is right for you, we give you the proposal there.")],
+  [t("¿Qué es TFX Market Desk?", "What is TFX Market Desk?"), t("Es el programa en vivo de La sala. De lunes a viernes preparamos el mercado, revisamos ideas y explicamos el porqué de cada decisión. No damos señales. Está incluido en tu membresía, sin costo adicional.", "It's the room's live program. Monday to Friday we prepare for the market, review ideas and explain the reasoning behind every decision. We don't give signals. It's included in your membership at no extra cost.")],
   [t("¿Qué diferencia hay entre la sala y la mentoría?", "What's the difference between the room and mentoring?"), t("La sala es el acceso a la terminal, la academia, las ideas y la comunidad. La mentoría suma tres meses de trabajo individual sobre tu operativa.", "The room gives you access to the terminal, the academy, the ideas and the community. Mentoring adds three months of one-on-one work on your trading.")],
 ];
 
@@ -131,6 +133,7 @@ export default async function Landing() {
         </div>
       </section>
 
+      <MarketDesk />
       <Metodo />
       <Resultados />
 

@@ -122,3 +122,14 @@
 .resFila .video { flex: none; min-width: 0; width: 100%; }
 .destCol { flex: 1 1 560px; min-width: 0; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
 .destCol .destacado { flex: 1 1 300px; }
+/* Market Desk: la semana en vivo */
+.semana { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.semana li { display: grid; grid-template-columns: 140px minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.semanaDia { font-size: 16px; font-weight: 600; color: var(--gold); }
+.semana h3 { margin: 0; font-size: 22px; line-height: 1.25; }
+.semana small { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.semana p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text-2); }
+.semanaPie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; }
+.semanaPie p { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 16px; color: var(--text-2); }
+.semanaPie b { color: var(--ink); }
+@media (max-width: 760px) { .semana li { grid-template-columns: minmax(0, 1fr); } .semanaPie .cta { width: 100%; box-sizing: border-box; text-align: center; } }
