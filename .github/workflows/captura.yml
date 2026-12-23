@@ -1,0 +1,33 @@
+name: Captura de la terminal
+on:
+  push:
+    branches: ["captura/**"]
+permissions:
+  contents: read
+jobs:
+  captura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g wrangler@4
+      - name: Bajar los datos (solo lectura)
+        run: node scripts/terminal/r2.mjs bajar-todo
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Fotografiar
+        run: |
+          mkdir -p /tmp/captura && echo 'export const getCloudflareContext=()=>({env:{}})' > /tmp/captura/vacio.mjs
+          npx -y esbuild@0.25 lib/terminal.ts --bundle --format=esm --platform=node --alias:@opennextjs/cloudflare=/tmp/captura/vacio.mjs --outfile=/tmp/captura/terminal.mjs
+          npm install --no-save --no-package-lock --prefix /tmp/captura playwright-core@1.56
+          mkdir -p node_modules && ln -s /tmp/captura/node_modules/playwright-core node_modules/playwright-core
+          node scripts/captura/captura.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: capturas/*.png
+          retention-days: 1
