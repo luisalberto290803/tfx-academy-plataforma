@@ -1,4 +1,4 @@
-name: Prueba de la fuente de tasas
+name: Prueba del proceso Carry (sin publicar)
 on:
   push:
     branches: ["captura/**"]
@@ -7,9 +7,15 @@ permissions:
 jobs:
   prueba:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - run: |
-          curl -sS "https://stats.bis.org/api/v1/data/WS_CBPOL/D.XM?lastNObservations=3&format=csv" | sed 's/<[^>]*>//g' | grep -v '^ *$' | tail -12
-          curl -sSLo b.zip "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"; unzip -l b.zip; unzip -p b.zip > b.csv; wc b.csv; head -3 b.csv
-          for a in US XM JP GB CA CH AU NZ; do echo "-- $a"; grep -E "(^|,)\"?D: Daily" b.csv | grep -E "(^|,)\"?$a: " | tail -2; done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - working-directory: terminal
+        run: |
+          time node scripts/carry/update.mjs
+          node -e 'const c=JSON.parse(require("fs").readFileSync("data/carry.json"));console.log(c.datos);for(const b of c.cb)console.log(b.ccy,b.tasa,b.desde,b.src,b.dato);console.log(c.pairs.filter(p=>/EUR|JPY/.test(p.p)).map(p=>p.p+" "+p.diff+" "+p.dir).join("; "))'
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
