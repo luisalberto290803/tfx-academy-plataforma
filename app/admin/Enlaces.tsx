@@ -17,6 +17,7 @@ const VISTAS = [
   ["/admin/correo", "Mandar correo"],
   ["/admin/miembros", "Miembros"],
   ["/admin/mentoria", "Mentoría"],
+  ["/admin/preregistro", "Preregistro"],
 ] as const;
 
 export default function Enlaces({ admin }: { admin: boolean }) {

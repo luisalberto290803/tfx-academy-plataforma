@@ -5,7 +5,9 @@ import { Rayo } from "../acceso/Marca";
 import SelectorIdioma from "@/components/Idioma";
 import { riesgo } from "@/lib/publicaciones";
 import { supabaseServidor } from "@/lib/supabase/server";
-import { corteManual, fechaLarga } from "@/lib/sala";
+import { corteManual, estadoDeSala, fechaLarga } from "@/lib/sala";
+import { apertura, puedePagar } from "@/lib/apertura";
+import { redirect } from "next/navigation";
 
 export const generateMetadata = () => meta(["Planes · TFX Academy", "Plans · TFX Academy"]);
 
@@ -16,6 +18,8 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  // Sala en preregistro: la gente nueva va al formulario; quien ya es o fue miembro sí puede pagar.
+  if (apertura().cerrada && !puedePagar(user ? await estadoDeSala(supabase, user) : null)) redirect("/#preregistro");
   const corte = user ? await corteManual(supabase) : null;
   const diferido = corte && Date.parse(corte) - Date.now() > 49 * 3600 * 1000;
   return (

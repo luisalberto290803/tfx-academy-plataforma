@@ -20,11 +20,13 @@ export default function Formulario({
   errorInicial,
   modoInicial,
   correoInicial = "",
+  preregistro,
 }: {
   siguiente: string;
   errorInicial: string;
   modoInicial: Modo;
   correoInicial?: string;
+  preregistro: boolean;
 }) {
   const { t, idioma } = useTextos();
   const [modo, setModo] = useState<Modo>(modoInicial);
@@ -180,7 +182,7 @@ export default function Formulario({
           </button>
           <div className={s.pie}>
             <span>
-              {t("¿Todavía no estás en la sala?", "Not in the room yet?")} <a href="/planes">{t("Ver planes", "See plans")}</a>
+              {t("¿Todavía no estás en la sala?", "Not in the room yet?")} {preregistro ? <a href="/#preregistro">{t("Preregístrate", "Pre-register")}</a> : <a href="/planes">{t("Ver planes", "See plans")}</a>}
             </span>
             <span>
               {t("¿Pagaste y aún no tienes cuenta?", "Paid but don't have an account yet?")}{" "}
@@ -198,7 +200,8 @@ export default function Formulario({
             {t("Crea tu", "Create your")} <span style={{ color: "var(--gold)" }}>{t("cuenta", "account")}</span>
           </h2>
           <p className={s.sub}>
-            {t("Usa el mismo correo con el que pagaste. ¿Aún no pagas?", "Use the same email you paid with. Haven't paid yet?")} <a href="/planes">{t("Elige tu plan", "Choose your plan")}</a>.
+            {preregistro ? t("Usa el mismo correo con el que pagaste. ¿Aún no eres miembro?", "Use the same email you paid with. Not a member yet?") : t("Usa el mismo correo con el que pagaste. ¿Aún no pagas?", "Use the same email you paid with. Haven't paid yet?")}{" "}
+            {preregistro ? <a href="/#preregistro">{t("Preregístrate", "Pre-register")}</a> : <a href="/planes">{t("Elige tu plan", "Choose your plan")}</a>}.
           </p>
           <div className={s.campo}>
             <label htmlFor="nombre" className={s.etiqueta}>
