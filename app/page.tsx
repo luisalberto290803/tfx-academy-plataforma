@@ -34,15 +34,16 @@ const faq = (t: T) => [
 const SIMBOLOS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "XAUUSD", "SPX500", "NAS100", "WTI"];
 
 // Con la sala en preregistro, estas dos van primero.
-const faqPreregistro = (t: T, dia: string | null) => [
-  [t("¿Cuándo puedo entrar a la sala?", "When can I join the room?"), dia ? t(`La sala abre el ${dia}. Preregístrate y ese día te mandamos por correo el enlace para elegir tu plan y entrar.`, `The room opens on ${dia}. Pre-register and that day we'll email you the link to choose your plan and join.`) : t("La sala abre pronto. Preregístrate y te mandamos por correo el enlace para elegir tu plan y entrar.", "The room opens soon. Pre-register and we'll email you the link to choose your plan and join.")],
+const faqPreregistro = (t: T, dia: string | null, antes: string | null) => [
+  [t("¿Cuándo puedo entrar a la sala?", "When can I join the room?"), antes && dia ? t(`Si te preregistras, el ${antes}. Ese día te mandamos por correo tu enlace para elegir tu plan y entrar. Para los demás, la sala abre el ${dia}.`, `If you pre-register, on ${antes}. That day we'll email you your link to choose your plan and join. For everyone else, the room opens on ${dia}.`) : dia ? t(`La sala abre el ${dia}. Preregístrate y ese día te mandamos por correo el enlace para elegir tu plan y entrar.`, `The room opens on ${dia}. Pre-register and that day we'll email you the link to choose your plan and join.`) : t("La sala abre pronto. Preregístrate y te mandamos por correo el enlace para elegir tu plan y entrar.", "The room opens soon. Pre-register and we'll email you the link to choose your plan and join.")],
   [t("Ya soy miembro, ¿cambia algo?", "I'm already a member. Does anything change?"), t("No. Entra con tu correo y tu contraseña como siempre. También puedes renovar o cambiar tu tarjeta desde tu cuenta.", "No. Sign in with your email and password as usual. You can also renew or change your card from your account.")],
 ];
 
 export default async function Landing() {
   const { t, idioma } = await textos();
   const precios = await cinta(SIMBOLOS);
-  const { cerrada, fecha } = apertura();
+  const { cerrada, fecha, anticipo } = apertura();
+  const antes = cerrada && anticipo ? diaApertura(anticipo, idioma) : null;
   const dia = cerrada && fecha ? diaApertura(fecha, idioma) : null;
   return (
     <div className={s.pagina}>
@@ -175,13 +176,17 @@ export default async function Landing() {
               <h2 className={s.h2}>
                 {dia ? t("La sala abre", "The room opens") : t("La sala abre muy", "The room opens very")} <span style={{ color: "var(--gold)" }}>{dia ? t(`el ${dia}`, `on ${dia}`) : t("pronto", "soon")}</span>
               </h2>
-              <p>{t("Por ahora nadie nuevo puede entrar. Deja tu correo y te mandamos el enlace en cuanto se abra la puerta.", "Nobody new can join for now. Leave your email and we'll send you the link as soon as the doors open.")}</p>
+              <p>
+                {antes
+                  ? t(`Por ahora nadie nuevo puede entrar. Si te preregistras, entras un poco antes que los demás: el ${antes}. Ese día te mandamos tu enlace por correo.`, `Nobody new can join for now. If you pre-register, you get in a little before everyone else: on ${antes}. That day we'll email you your link.`)
+                  : t("Por ahora nadie nuevo puede entrar. Deja tu correo y te mandamos el enlace en cuanto se abra la puerta.", "Nobody new can join for now. Leave your email and we'll send you the link as soon as the doors open.")}
+              </p>
               <p>{t("Al abrir, la sala cuesta $2,000 MXN al mes con el plan anual o $2,400 MXN mes a mes. Incluye la terminal, la academia, las ideas, la comunidad y TFX Market Desk en vivo.", "When it opens, the room costs $2,000 MXN a month on the annual plan or $2,400 MXN month to month. It includes the terminal, the academy, the ideas, the community and TFX Market Desk live.")}</p>
               <p>
                 {t("¿Ya eres miembro?", "Already a member?")} <a href="/acceso">{t("Entra a tu sala", "Enter your room")}</a>
               </p>
             </div>
-            <Preregistro dia={dia} />
+            <Preregistro dia={dia} antes={antes} />
           </div>
         </section>
       ) : (
@@ -199,7 +204,7 @@ export default async function Landing() {
         <h2 className={s.h2} style={{ marginBottom: 16 }}>
           {t("Preguntas", "FAQ")}
         </h2>
-        {[...(cerrada ? faqPreregistro(t, dia) : []), ...faq(t)].map(([q, a]) => (
+        {[...(cerrada ? faqPreregistro(t, dia, antes) : []), ...faq(t)].map(([q, a]) => (
           <details key={q}>
             <summary>{q}</summary>
             <p>{a}</p>

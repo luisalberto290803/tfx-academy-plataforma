@@ -27,9 +27,10 @@ type Partes = {
   base: string;
   idioma: Idioma;
   pie?: string; // por qué le llega; si falta, el de los miembros
+  baja?: string; // enlace para salir de la lista
 };
 
-function marco({ previo, ceja, titulo, cuerpo, boton, riesgo, base, idioma, pie }: Partes): string {
+function marco({ previo, ceja, titulo, cuerpo, boton, riesgo, base, idioma, pie, baja }: Partes): string {
   const t = traductor(idioma);
   const tituloHtml = titulo.replace(/<em>/g, `<span style="color:${ORO}">`).replace(/<\/em>/g, "</span>");
   return `<!doctype html>
@@ -56,7 +57,7 @@ ${
 ${riesgo ? `<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${LINEA};font:400 13px/1.55 ${LETRA};color:${SUAVE};">${esc(avisoRiesgo(idioma))}</p>` : ""}
 </td></tr>
 <tr><td style="padding:18px 4px 0;font:400 13px/1.6 ${LETRA};color:${SUAVE};">
-${pie ? esc(pie) : `${t("Te llega porque tienes la sala de TFX Academy activa. Puedes elegir qué avisos recibir en", "You're getting this because your TFX Academy room is active. You can choose which notices you receive in")} <a href="${esc(base)}/cuenta" style="color:${SUAVE};">${t("Mi cuenta", "My account")}</a>.`}
+${pie ? `${esc(pie)}${baja ? ` <a href="${esc(baja)}" style="color:${SUAVE};">${t("Salir de la lista", "Leave the list")}</a>.` : ""}` : `${t("Te llega porque tienes la sala de TFX Academy activa. Puedes elegir qué avisos recibir en", "You're getting this because your TFX Academy room is active. You can choose which notices you receive in")} <a href="${esc(base)}/cuenta" style="color:${SUAVE};">${t("Mi cuenta", "My account")}</a>.`}
 </td></tr>
 </table>
 </td></tr></table>
@@ -211,14 +212,37 @@ export function correoCrearCuenta(email: string, base: string, vence?: string | 
 }
 
 // Confirmación de preregistro, mientras la sala está cerrada. `cuando` es la frase de cuandoAbre (lib/apertura.ts).
-export function correoPreregistro(cuando: string, base: string, idioma: Idioma = "es"): Correo {
+export function correoPreregistro({ cuando, anticipo, baja }: { cuando: string; anticipo: string | null; baja?: string }, base: string, idioma: Idioma = "es"): Correo {
   const t = traductor(idioma);
   const abre = `${cuando}.`;
-  const sigue = t("Te mandamos otro correo en cuanto abra, con el enlace para elegir tu plan y entrar. Mientras, no tienes que hacer nada más.", "We'll send you another email as soon as it opens, with the link to choose your plan and join. You don't need to do anything else for now.");
+  // anticipo: el día en que entran los preregistrados, ya escrito ("10 de enero").
+  const antes = anticipo ? t(`Tú entras antes: el ${anticipo}.`, `You get in early: on ${anticipo}.`) : "";
+  const sigue = t("Te mandamos otro correo ese día, con el enlace para elegir tu plan y entrar. Mientras, no tienes que hacer nada más.", "We'll send you another email that day, with the link to choose your plan and join. You don't need to do anything else for now.");
   const pie = t("Te llega porque te preregistraste en la página de TFX Academy.", "You're getting this because you pre-registered on the TFX Academy website.");
   return {
     asunto: t("Ya estás en la lista de la sala TFX", "You're on the list for the TFX room"),
-    html: marco({ previo: abre, ceja: t("Preregistro", "Pre-registration"), titulo: t("Ya estás en <em>la lista</em>", "You're on <em>the list</em>"), cuerpo: p(abre) + p(sigue), boton: { texto: t("Ver qué incluye la sala", "See what the room includes"), url: `${base}/#sala` }, base, idioma, pie }),
-    texto: `${abre}\n\n${sigue}\n\n${base}/#sala\n\n${pie}`,
+    html: marco({ previo: abre, ceja: t("Preregistro", "Pre-registration"), titulo: t("Ya estás en <em>la lista</em>", "You're on <em>the list</em>"), cuerpo: p(abre) + (antes ? p(antes) : "") + p(sigue), boton: { texto: t("Ver qué incluye la sala", "See what the room includes"), url: `${base}/#sala` }, base, idioma, pie, baja }),
+    texto: `${abre}${antes ? ` ${antes}` : ""}\n\n${sigue}\n\n${base}/#sala\n\n${pie}${baja ? `\n${t("Salir de la lista", "Leave the list")}: ${baja}` : ""}`,
+  };
+}
+
+// Correo de apertura a la lista de preregistro. antesDe: fecha de la apertura general, si todavía no llega.
+export function correoApertura({ url, baja, antesDe }: { url: string; baja: string; antesDe: string | null }, base: string, idioma: Idioma = "es"): Correo {
+  const t = traductor(idioma);
+  const dia = antesDe ? new Date(antesDe).toLocaleDateString(region(idioma), { day: "numeric", month: "long", timeZone: "America/Mexico_City" }) : "";
+  const partes = [
+    dia
+      ? t(`Te preregistraste, así que entras antes que los demás. Para el resto, la sala abre el ${dia}.`, `You pre-registered, so you get in before everyone else. For everyone else, the room opens on ${dia}.`)
+      : t("Te preregistraste para entrar a la sala, y ya está abierta.", "You pre-registered to join the room, and it's now open."),
+    t("Adentro tienes la terminal macro, la academia completa, las ideas de cada semana y la comunidad. También TFX Market Desk en vivo, de lunes a viernes, de 7:30 a 9:30 hora de Ciudad de México.", "Inside you'll find the macro terminal, the full academy, each week's ideas and the community. You also get TFX Market Desk live, Monday to Friday, 8:30 to 10:30 a.m. ET."),
+    t("Cuesta $2,000 MXN al mes con el plan anual, en un solo pago de $24,000, o $2,400 MXN mes a mes.", "It costs $2,000 MXN a month on the annual plan, in one payment of $24,000 MXN, or $2,400 MXN month to month."),
+    t("Elige tu plan, paga con tarjeta y crea tu cuenta con el mismo correo. Entras en ese momento.", "Choose your plan, pay by card and create your account with the same email. You're in right away."),
+  ];
+  const boton = t("Elegir mi plan y entrar", "Choose my plan and join");
+  const pie = t("Te llega porque te preregistraste en la página de TFX Academy.", "You're getting this because you pre-registered on the TFX Academy website.");
+  return {
+    asunto: dia ? t("Ya puedes entrar a la sala TFX, un día antes", "You can join the TFX room now, a day early") : t("La sala TFX ya abrió", "The TFX room is open"),
+    html: marco({ previo: partes[0], ceja: dia ? t("Entrada anticipada", "Early access") : t("Apertura", "Opening"), titulo: t("Ya puedes entrar a <em>la sala</em>", "You can now join <em>the room</em>"), cuerpo: partes.map(p).join(""), boton: { texto: boton, url }, riesgo: true, base, idioma, pie, baja }),
+    texto: `${partes.join("\n\n")}\n\n${boton}: ${url}\n\n${avisoRiesgo(idioma)}\n\n${pie}\n${t("Salir de la lista", "Leave the list")}: ${baja}`,
   };
 }

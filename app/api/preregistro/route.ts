@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { apertura, cuandoAbre, esVistaPrevia } from "@/lib/apertura";
-import { enSegundoPlano, enviar, urlBase } from "@/lib/correo";
+import { apertura, cuandoAbre, diaApertura, esVistaPrevia } from "@/lib/apertura";
+import { enSegundoPlano, enviar, enviarPersonales, urlBase } from "@/lib/correo";
 import { correoPreregistro } from "@/lib/correos/plantillas";
+import { aperturaPara, enlaceBaja } from "@/lib/preregistro";
 import { textos } from "@/lib/idioma-servidor";
 
 const corto = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -27,18 +28,25 @@ export async function POST(request: NextRequest) {
   if (!valido) return NextResponse.json({ error: "Revisa los datos" }, { status: 400 });
 
   // La página quedó abierta desde antes y la sala ya abrió: el formulario lo manda a los planes.
-  const { cerrada, fecha } = apertura();
+  const { cerrada, fecha, anticipo, anticipada } = apertura();
   if (!cerrada) return NextResponse.json({ abierta: true }, { status: 409 });
   if (esVistaPrevia()) return NextResponse.json({ ok: true, prueba: true });
 
   const { idioma } = await textos();
-  const { error } = await supabaseAdmin().from("preregistros").insert({ nombre, correo, whatsapp, idioma, origen });
+  const { data, error } = await supabaseAdmin().from("preregistros").insert({ nombre, correo, whatsapp, idioma, origen }).select("id").single();
   // Correo repetido: ya estaba en la lista. No se le vuelve a escribir.
   if (error?.code === "23505") return NextResponse.json({ ok: true });
   if (error) {
     console.error("preregistro", error.message);
     return NextResponse.json({ error: "No se pudo guardar" }, { status: 500 });
   }
-  enSegundoPlano(enviar([{ email: correo, idioma }], correoPreregistro(cuandoAbre(fecha, idioma), await urlBase(), idioma), `preregistro:${correo}`));
+  const base = await urlBase();
+  // Se registró cuando la lista ya puede entrar: recibe su enlace de una vez.
+  if (anticipada) {
+    enSegundoPlano(enviarPersonales([await aperturaPara({ id: data.id, correo, idioma }, base)]));
+    return NextResponse.json({ ok: true, entra: true });
+  }
+  const datos = { cuando: cuandoAbre(fecha, idioma), anticipo: anticipo ? diaApertura(anticipo, idioma) : null, baja: await enlaceBaja(base, data.id) };
+  enSegundoPlano(enviar([{ email: correo, idioma }], correoPreregistro(datos, base, idioma), `preregistro:${correo}`));
   return NextResponse.json({ ok: true });
 }

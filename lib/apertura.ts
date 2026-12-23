@@ -8,16 +8,22 @@ import { region, traductor, type Idioma } from "./idioma";
 //   vacía o ausente                sala abierta
 //   2027-01-04T00:00:00-06:00      cerrada hasta ese momento; después abre sola
 //   sin-fecha                      cerrada hasta que se quite la variable
+// Variable ACCESO_ANTICIPADO (fecha, opcional): desde ese momento, quien está en la lista puede pagar y entrar
+// con el enlace personal de su correo (lib/preregistro.ts).
 
-export type Apertura = { cerrada: boolean; fecha: string | null };
+// anticipo: cuándo entran los preregistrados, si es antes que los demás. anticipada: ese momento ya llegó.
+export type Apertura = { cerrada: boolean; fecha: string | null; anticipo: string | null; anticipada: boolean };
 
 export function apertura(): Apertura {
   const valor = secreto("PREREGISTRO").trim();
-  if (!valor) return { cerrada: false, fecha: null };
+  if (!valor) return { cerrada: false, fecha: null, anticipo: null, anticipada: false };
   const abre = Date.parse(valor);
+  const antes = Date.parse(secreto("ACCESO_ANTICIPADO").trim());
+  const hay = !Number.isNaN(antes) && (Number.isNaN(abre) || antes < abre);
+  const previo = { anticipo: hay ? new Date(antes).toISOString() : null, anticipada: hay && Date.now() >= antes };
   // Un valor que no es fecha deja la sala cerrada: mejor eso que vender antes de tiempo por un error de dedo.
-  if (Number.isNaN(abre)) return { cerrada: true, fecha: null };
-  return { cerrada: Date.now() < abre, fecha: new Date(abre).toISOString() };
+  if (Number.isNaN(abre)) return { cerrada: true, fecha: null, ...previo };
+  return { cerrada: Date.now() < abre, fecha: new Date(abre).toISOString(), ...previo };
 }
 
 // Con la sala cerrada solo paga quien ya tiene o tuvo acceso.
