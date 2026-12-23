@@ -23,10 +23,10 @@ for (const idioma of ["es", "en"]) {
   p.on("pageerror", (e) => console.log("error de página:", e.message));
   await p.goto(`http://localhost:8099/terminal?l=${idioma}#resumen`);
   await p.waitForSelector("#tfxCarga", { state: "detached", timeout: 60000 });
-  for (const g of ["contexto", "hoy", "mercado"]) {
+  for (const g of ["contexto"]) {
     await p.click(`#tfxLado [data-ir="${g}"]`);
     await p.waitForTimeout(4000);
-    await p.screenshot({ path: `capturas/${g}-${idioma}.png` });
+    await p.screenshot({ path: `capturas/${g}-${idioma}.jpg`, type: "jpeg", quality: 92 });
   }
   await p.close();
 }
