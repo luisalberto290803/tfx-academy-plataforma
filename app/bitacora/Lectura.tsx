@@ -6,13 +6,13 @@ import type { Lectura as L } from "@/lib/bitacora/ia";
 import { pedirLectura } from "./acciones";
 import s from "./bitacora.module.css";
 
-export default function Lectura({ lista }: { lista: boolean }) {
+// Botón que pide la lectura y la muestra ahí mismo. Solo aparece cuando la llave está conectada.
+export default function Lectura() {
   const { t } = useTextos();
   const [r, setR] = useState<{ lectura?: L; error?: string }>({});
   const [leyendo, empezar] = useTransition();
   return (
-    <section className={s.panel} aria-live="polite">
-      <h2>{t("Lectura con IA", "AI review")}</h2>
+    <div className={s.lectura} aria-live="polite">
       {r.lectura ? (
         <>
           <p className={s.texto}>{r.lectura.resumen}</p>
@@ -27,18 +27,11 @@ export default function Lectura({ lista }: { lista: boolean }) {
           <p className={s.pregunta}>{r.lectura.pregunta}</p>
         </>
       ) : (
-        <p className={s.texto}>
-          {lista
-            ? t("La IA lee estos resultados y te dice en qué enfocarte la próxima semana.", "The AI reads these results and tells you what to focus on next week.")
-            : t("Aquí va el resumen de la IA con lo que conviene cambiar la próxima semana. Falta conectar la llave.", "The AI summary with what to change next week goes here. The key isn't connected yet.")}
-        </p>
-      )}
-      {r.error && <p className={s.error}>{r.error}</p>}
-      {lista && !r.lectura && (
-        <button type="button" className="btn" style={{ alignSelf: "flex-start" }} disabled={leyendo} onClick={() => empezar(async () => setR(await pedirLectura()))}>
-          {leyendo ? t("Leyendo tus operaciones…", "Reading your trades…") : t("Pedir lectura", "Get review")}
+        <button type="button" className="btn2" disabled={leyendo} onClick={() => empezar(async () => setR(await pedirLectura()))}>
+          {leyendo ? t("Leyendo tus operaciones…", "Reading your trades…") : t("Pedir lectura con IA", "Get an AI review")}
         </button>
       )}
-    </section>
+      {r.error && <p className={s.error}>{r.error}</p>}
+    </div>
   );
 }

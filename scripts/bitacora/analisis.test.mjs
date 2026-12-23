@@ -58,3 +58,18 @@ test("aguantar y sin stop", () => {
   assert.deepEqual(ver(a, "aguantar").dato, { ganadoras: 30, perdedoras: 120 });
   assert.equal(ver(a, "sinStop").veces, 10);
 });
+test("las siete reglas salen siempre y las señaladas van primero", () => {
+  const limpia = analizar(serie(40));
+  assert.equal(limpia.reglas.length, 7);
+  assert.ok(limpia.reglas.every((r) => !r.senalada));
+  const a = analizar(serie(40, (i) => ({ sl: i % 4 ? 0.9 : null })));
+  assert.deepEqual([a.reglas[0].clave, a.reglas[0].senalada, a.reglas[0].veces, a.reglas[0].de], ["sinStop", true, 10, 40]);
+});
+test("los grupos y los días suman lo mismo que la cuenta", () => {
+  const a = analizar(serie(40, (i) => ({ simbolo: i % 3 ? "EURUSD" : "XAUUSD", lado: i % 5 ? "compra" : "venta" })));
+  for (const g of [...Object.values(a.grupos), a.dias]) {
+    assert.equal(g.reduce((x, y) => x + y.neto, 0), a.neto);
+    assert.equal(g.reduce((x, y) => x + y.n, 0), a.n);
+  }
+  assert.equal(a.grupos.semana.find((g) => g.clave === "1").n, 6); // empieza en lunes: 40 días tienen 6 lunes
+});

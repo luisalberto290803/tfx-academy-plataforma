@@ -28,6 +28,13 @@ export type Habito = {
 };
 
 export type Hora = { hora: number; n: number; neto: number };
+// Resultado agrupado por algo: hora de entrada, día de la semana (0 = domingo), instrumento o dirección.
+export type Grupo = { clave: string; n: number; ganadas: number; neto: number };
+export type Dia = { dia: string; n: number; neto: number }; // por fecha de cierre, AAAA-MM-DD
+// Las siete reglas, se señalen o no. `senalada` coincide con que el hábito aparezca en `habitos`.
+export type Regla = { clave: ClaveHabito; senalada: boolean; veces: number; de: number };
+
+export const ZONA = "America/Mexico_City";
 
 export type Analisis = {
   n: number;
@@ -41,6 +48,9 @@ export type Analisis = {
   caidaMax: number; // mayor caída del resultado acumulado, en positivo
   curva: { t: string; v: number }[];
   horas: Hora[];
+  dias: Dia[];
+  grupos: { hora: Grupo[]; semana: Grupo[]; simbolo: Grupo[]; lado: Grupo[] };
+  reglas: Regla[]; // primero las señaladas
   habitos: Habito[]; // del que más resta al que menos
   suficiente: boolean;
 };
@@ -67,7 +77,7 @@ const mediana = (v: number[]) => {
 };
 const r2 = (x: number) => Math.round(x * 100) / 100;
 
-export function analizar(entrada: Operacion[], zona = "America/Mexico_City"): Analisis {
+export function analizar(entrada: Operacion[], zona = ZONA): Analisis {
   const ops = [...entrada].sort((a, b) => ms(a.abre) - ms(b.abre));
   const cierres = [...entrada].sort((a, b) => ms(a.cierra) - ms(b.cierra));
   const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" });
@@ -97,6 +107,28 @@ export function analizar(entrada: Operacion[], zona = "America/Mexico_City"): An
   }
   horas.sort((a, b) => a.hora - b.hora);
 
+  const agrupa = (clave: (o: Operacion) => string) => {
+    const g = new Map<string, Grupo>();
+    for (const o of ops) {
+      const k = clave(o), x = g.get(k) ?? { clave: k, n: 0, ganadas: 0, neto: 0 };
+      g.set(k, { clave: k, n: x.n + 1, ganadas: x.ganadas + (o.neto > 0 ? 1 : 0), neto: r2(x.neto + o.neto) });
+    }
+    return [...g.values()];
+  };
+  const grupos = {
+    hora: agrupa((o) => String(local(o.abre).hora)).sort((a, b) => Number(a.clave) - Number(b.clave)),
+    semana: agrupa((o) => String(new Date(`${local(o.abre).dia}T12:00:00Z`).getUTCDay())).sort((a, b) => Number(a.clave) - Number(b.clave)),
+    simbolo: agrupa((o) => o.simbolo).sort((a, b) => b.neto - a.neto),
+    lado: agrupa((o) => o.lado).sort((a, b) => a.clave.localeCompare(b.clave)),
+  };
+  const porDia = new Map<string, Dia>();
+  for (const o of cierres) {
+    const k = local(o.cierra).dia, x = porDia.get(k) ?? { dia: k, n: 0, neto: 0 };
+    porDia.set(k, { dia: k, n: x.n + 1, neto: r2(x.neto + o.neto) });
+  }
+
+  const reglas: Regla[] = [];
+  const revisa = (clave: ClaveHabito, veces: number, de: number) => reglas.push({ clave, veces, de, senalada: false });
   const habitos: Habito[] = [];
   const agrega = (clave: ClaveHabito, lista: Operacion[], de: number, costo: number, dato: Record<string, number> = {}, veces = lista.length) =>
     habitos.push({ clave, veces, de, neto: r2(suma(lista.map((o) => o.neto))), costo: r2(Math.max(0, costo)), dato, ids: lista.map((o) => o.id) });
@@ -117,6 +149,7 @@ export function analizar(entrada: Operacion[], zona = "America/Mexico_City"): An
     // porque el tamaño de un lote no significa lo mismo en oro que en divisas.
     const comparables = trasPerder.filter((o) => previa.get(o.id)!.simbolo === o.simbolo);
     const subidas = comparables.filter((o) => o.lotes >= previa.get(o.id)!.lotes * REGLAS.loteVeces);
+    revisa("lote", subidas.length, comparables.length);
     if (subidas.length >= REGLAS.minCasos) {
       // Solo cuenta lo que restó el lote de más, no toda la operación.
       const extra = -suma(subidas.map((o) => o.neto * (1 - previa.get(o.id)!.lotes / o.lotes)));
@@ -125,6 +158,7 @@ export function analizar(entrada: Operacion[], zona = "America/Mexico_City"): An
 
     // Volver a entrar pocos minutos después de perder.
     const rapidas = trasPerder.filter((o) => ms(o.abre) - ms(previa.get(o.id)!.cierra) <= REGLAS.revanchaMin * 60000);
+    revisa("revancha", rapidas.length, trasPerder.length);
     if (rapidas.length >= REGLAS.minCasos) {
       const resto = ops.filter((o) => !rapidas.includes(o));
       agrega("revancha", rapidas, trasPerder.length, -suma(rapidas.map((o) => o.neto)), {
@@ -136,9 +170,10 @@ export function analizar(entrada: Operacion[], zona = "America/Mexico_City"): An
 
     // La hora de entrada que más resta, si pierde y tiene suficientes operaciones.
     const peor = horas.filter((h) => h.n >= REGLAS.minPorHora && h.neto < 0).sort((a, b) => a.neto - b.neto)[0];
+    revisa("horario", peor?.n ?? 0, ops.length);
     if (peor) {
       const lista = ops.filter((o) => local(o.abre).hora === peor.hora);
-      agrega("horario", lista, ops.length, -peor.neto, { hora: peor.hora, acierto: r2(lista.filter((o) => o.neto > 0).length / lista.length) });
+      agrega("horario", lista, ops.length, -peor.neto, { hora: peor.hora, acierto: r2(lista.filter((o) => o.neto > 0).length / lista.length), aciertoTotal: r2(ganadas.length / ops.length) });
     }
 
     // Días con muchas más operaciones que un día normal.
@@ -146,6 +181,7 @@ export function analizar(entrada: Operacion[], zona = "America/Mexico_City"): An
     for (const o of ops) dias.set(local(o.abre).dia, [...(dias.get(local(o.abre).dia) ?? []), o]);
     const normal = mediana([...dias.values()].map((d) => d.length));
     const cargados = [...dias.values()].filter((d) => d.length >= Math.max(4, normal * REGLAS.excesoVeces));
+    revisa("exceso", cargados.length, dias.size);
     if (cargados.length >= 3) {
       const lista = cargados.flat();
       agrega("exceso", lista, dias.size, -suma(lista.map((o) => o.neto)), { normal, enEsosDias: Math.round(media(cargados.map((d) => d.length)) * 10) / 10 }, cargados.length);
@@ -159,21 +195,27 @@ export function analizar(entrada: Operacion[], zona = "America/Mexico_City"): An
           (o.lado === "compra" ? o.precioAbre < a.precioAbre : o.precioAbre > a.precioAbre),
       ),
     );
+    revisa("promediar", encimadas.length, ops.length);
     if (encimadas.length >= REGLAS.minCasos) agrega("promediar", encimadas, ops.length, -suma(encimadas.map((o) => o.neto)));
 
     // Aguantar las que pierden más tiempo que las que ganan.
     const dura = (l: Operacion[]) => mediana(l.map((o) => (ms(o.cierra) - ms(o.abre)) / 60000));
     const dG = dura(ganadas), dP = dura(perdidas);
+    revisa("aguantar", perdidas.filter((o) => (ms(o.cierra) - ms(o.abre)) / 60000 > dG).length, perdidas.length);
     if (ganadas.length >= REGLAS.minCasos && perdidas.length >= REGLAS.minCasos && dG > 0 && dP / dG >= REGLAS.aguantarVeces) {
       const largas = perdidas.filter((o) => (ms(o.cierra) - ms(o.abre)) / 60000 > dG);
       agrega("aguantar", largas, perdidas.length, 0, { ganadoras: Math.round(dG), perdedoras: Math.round(dP) });
     }
 
     const sinStop = ops.filter((o) => !o.sl);
+    revisa("sinStop", sinStop.length, ops.length);
     if (sinStop.length >= REGLAS.minCasos && sinStop.length / ops.length >= REGLAS.sinStopParte)
       agrega("sinStop", sinStop, ops.length, -suma(sinStop.map((o) => o.neto)));
   }
   habitos.sort((a, b) => b.costo - a.costo);
+  const lugar = (k: ClaveHabito) => { const i = habitos.findIndex((h) => h.clave === k); return i < 0 ? 99 : i; };
+  for (const x of reglas) x.senalada = lugar(x.clave) < 99;
+  reglas.sort((a, b) => lugar(a.clave) - lugar(b.clave));
 
   return {
     n: ops.length,
@@ -187,6 +229,9 @@ export function analizar(entrada: Operacion[], zona = "America/Mexico_City"): An
     caidaMax: r2(caidaMax),
     curva,
     horas,
+    dias: [...porDia.values()],
+    grupos,
+    reglas,
     habitos,
     suficiente,
   };
