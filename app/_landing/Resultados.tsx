@@ -1,4 +1,5 @@
 import {
+  enIdioma,
   testimonios,
   urlImagen,
   urlVideo,
@@ -26,7 +27,8 @@ const Img = ({ t, alt }: { t: Testimonio; alt: string }) => (
 const pie = (t: Testimonio) => [t.nombre, t.fecha].filter(Boolean).join(" · ");
 
 export default async function Resultados() {
-  const [{ t: tr, idioma }, todos] = await Promise.all([textos(), testimonios()]);
+  const [{ t: tr, idioma }, lista] = await Promise.all([textos(), testimonios()]);
+  const todos = lista.map((x) => enIdioma(x, idioma));
   if (!todos.length) return null;
   const videos = todos.filter((t) => t.tipo === "video" && t.video_key);
   const destacados = todos.filter((t) => t.tipo === "destacado");
