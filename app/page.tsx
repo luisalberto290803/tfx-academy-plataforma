@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Tema from "@/components/Tema";
 import { cinta } from "@/lib/datos-terminal";
 import Precios from "./_landing/Precios";
+import MarketDesk from "./_landing/MarketDesk";
 import Metodo from "./_landing/Metodo";
 import Resultados from "./_landing/Resultados";
 import s from "./_landing/landing.module.css";
@@ -24,6 +25,7 @@ const FAQ = [
   ["¿Cómo cancelo?", "Desde tu cuenta, en cualquier momento. Mantienes el acceso hasta que termina el periodo que ya pagaste."],
   ["¿La terminal me dice qué operar?", "No. Te muestra el contexto y lo que suele pasar según la historia. Las decisiones son tuyas."],
   ["¿Cuánto cuesta la mentoría?", "Depende de tu punto de partida. Primero aplicas y agendamos una llamada de diagnóstico; si el programa es para ti, ahí te damos la propuesta."],
+  ["¿Qué es TFX Market Desk?", "Es el programa en vivo de La sala. De lunes a viernes preparamos el mercado, revisamos ideas y explicamos el porqué de cada decisión. No damos señales. Está incluido en tu membresía, sin costo adicional."],
   ["¿Qué diferencia hay entre la sala y la mentoría?", "La sala es el acceso a la terminal, la academia, las ideas y la comunidad. La mentoría suma tres meses de trabajo individual sobre tu operativa."],
 ];
 
@@ -129,6 +131,7 @@ export default async function Landing() {
         </div>
       </section>
 
+      <MarketDesk />
       <Metodo />
       <Resultados />
 
