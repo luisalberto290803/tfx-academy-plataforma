@@ -3,7 +3,10 @@
 // Output: the 28 major and minor pairs of the eight currencies with the direction of the positive swap.
 
 export const BIS_URL = start => `https://stats.bis.org/api/v1/data/WS_CBPOL/D.US+XM+JP+GB+CA+CH+AU+NZ?startPeriod=${start}&format=csv&detail=dataonly`;
+// Same dataset as a daily zip on the BIS data portal. Used when the API is down (2026-12-23: HTTP 503 all day).
+export const BIS_BULK = 'https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip';
 export const FRED_IDS = ['DFF'];
+export const FRED_ECB = 'ECBDFR'; // ECB deposit facility rate, usually published before BIS picks up the change
 
 export const BANKS = [
   { ccy: 'USD', area: 'US', banco: 'Reserva Federal' },
@@ -32,6 +35,15 @@ export function bisSeries(text) {
   return out;
 }
 
+// One line of the bulk file → [area, date, value], or null. The columns read come before any quoted text.
+export function bulkRow(line, start) {
+  const r = line.split(',', 7);
+  if (r[3] !== 'D: Daily') return null;
+  const area = r[4].slice(0, 2), x = r[6] === '' ? NaN : +r[6];
+  if (!BANKS.some(b => b.area === area) || r[5] < start || !Number.isFinite(x)) return null;
+  return [area, r[5], x];
+}
+
 // Date on which the current level started.
 function since(obs) {
   const cur = obs[obs.length - 1][1];
@@ -43,10 +55,13 @@ export function buildCarry({ bis, fred, overrides = {} }) {
   const cb = BANKS.map(b => {
     if (b.ccy === 'USD') return { ccy: b.ccy, banco: b.banco, tasa: r2(fred.DFF[fred.DFF.length - 1][1]), desde: '', src: 'FRED', dato: fred.DFF[fred.DFF.length - 1][0] };
     const o = bis[b.area], ov = overrides[b.ccy];
-    let tasa = r2(o[o.length - 1][1]), desde = since(o), src = 'BIS';
+    let tasa = r2(o[o.length - 1][1]), desde = since(o), src = 'BIS', dato = o[o.length - 1][0];
+    // The ECB rate from FRED wins only when it already covers a later date than BIS.
+    const e = b.ccy === 'EUR' && fred[FRED_ECB], ult = e && e[e.length - 1];
+    if (ult && ult[0] > dato) { tasa = r2(ult[1]); desde = since(e); src = 'FRED'; dato = ult[0]; }
     // A manual override wins only when it is newer than BIS's last change (BIS lags decisions by days).
     if (ov && ov.desde > desde) { tasa = ov.tasa; desde = ov.desde; src = 'Manual'; }
-    return { ccy: b.ccy, banco: b.banco, tasa, desde, src, dato: o[o.length - 1][0] };
+    return { ccy: b.ccy, banco: b.banco, tasa, desde, src, dato };
   });
   const rate = Object.fromEntries(cb.map(b => [b.ccy, b.tasa]));
   const pairs = PAIRS.map((p, i) => {

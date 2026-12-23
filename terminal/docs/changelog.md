@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-23 — Carry con fuente de respaldo
+- La API del BIS respondió 503 todo el día y el proceso no pudo actualizar. Si la API falla, `scripts/carry/update.mjs` usa el archivo completo que el BIS publica a diario (mismos datos). La tasa del BCE también se lee de FRED (`ECBDFR`) y gana cuando es más reciente que la del BIS.
+
 ## 2026-12-23 — Números con la letra de la marca
 - Los números, las etiquetas de los gráficos y sus recuadros de detalle usan Schibsted Grotesk en cualquier computadora (antes Calibri, o la letra del sistema si no estaba instalada). `chartTheme` toma la letra de `--f-num` y `--f-body`, que define la plataforma en `lib/terminal-capa.ts`. Se quitaron las cifras de ancho fijo: en esa letra separan los puntos y las comas.
 
