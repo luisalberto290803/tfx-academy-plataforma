@@ -16,8 +16,10 @@
     }
   ],
   // PREREGISTRO: hasta esa fecha la gente nueva solo se preregistra; después la sala abre sola (lib/apertura.ts).
+  // ACCESO_ANTICIPADO: desde esa fecha entra quien se preregistró, con el enlace de su correo.
   "vars": {
-    "PREREGISTRO": "2027-01-11T00:00:00-06:00"
+    "PREREGISTRO": "2027-01-11T00:00:00-06:00",
+    "ACCESO_ANTICIPADO": "2027-01-10T10:00:00-06:00"
   },
   "observability": {
     "enabled": true
@@ -28,6 +30,7 @@
       "name": "tfx-academy-plataforma-prueba",
       "vars": {
         "PREREGISTRO": "2027-01-11T00:00:00-06:00",
+        "ACCESO_ANTICIPADO": "2027-01-10T10:00:00-06:00",
         "VISTA_PREVIA": "si"
       },
       "r2_buckets": [

@@ -86,6 +86,55 @@ export async function enviar(para: Destinatario[], correo: Correo | ((idioma: Id
   return { enviados };
 }
 
+// Un correo distinto para cada persona (con enlaces propios). La clave se marca antes de mandar y se quita si falla:
+// se puede repetir el envío y solo les llega a los que faltan.
+export type Personal = { email: string; clave: string; baja: string; correo: Correo };
+
+export async function enviarPersonales(lista: Personal[]): Promise<{ enviados: number; motivo?: string }> {
+  const llave = secreto("RESEND_API_KEY");
+  const remitente = secreto("CORREO_REMITENTE");
+  if (!lista.length) return { enviados: 0, motivo: "sin destinatarios" };
+  if (!llave || !remitente) return { enviados: 0, motivo: "sin configurar" };
+  const db = supabaseAdmin();
+  let enviados = 0;
+  let fallas = 0;
+  for (let i = 0; i < lista.length; i += 100) {
+    const lote = lista.slice(i, i + 100);
+    // Solo quedan los que esta llamada marcó: dos clics a la vez no mandan dos veces.
+    const { data: marcados, error } = await db.from("correos_enviados").upsert(lote.map((x) => ({ clave: x.clave, destinatarios: 1 })), { onConflict: "clave", ignoreDuplicates: true }).select("clave");
+    if (error) {
+      console.error("correos_enviados", error.message);
+      fallas += lote.length;
+      continue;
+    }
+    const mios = new Set((marcados ?? []).map((m) => m.clave as string));
+    const van = lote.filter((x) => mios.has(x.clave));
+    if (!van.length) continue;
+    const r = await fetch("https://api.resend.com/emails/batch", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${llave}`, "Content-Type": "application/json" },
+      body: JSON.stringify(
+        van.map(({ email, baja, correo }) => ({
+          from: remitente,
+          to: [email],
+          subject: correo.asunto,
+          html: correo.html,
+          text: correo.texto,
+          headers: { "List-Unsubscribe": `<${baja}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+        })),
+      ),
+    }).catch(() => null);
+    if (r?.ok) {
+      enviados += van.length;
+      continue;
+    }
+    console.error("resend", r?.status, r ? (await r.text()).slice(0, 300) : "sin respuesta");
+    fallas += van.length;
+    await db.from("correos_enviados").delete().in("clave", van.map((x) => x.clave));
+  }
+  return { enviados, motivo: fallas ? "fallaron algunos" : undefined };
+}
+
 // Para usar dentro de una acción sin que el envío detenga la respuesta.
 export function enSegundoPlano(p: Promise<unknown>) {
   const tarea = p.catch((e) => console.error("correo", e));

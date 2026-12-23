@@ -14,7 +14,7 @@ const incluye = (t: T) => [
   t("Cancelas cuando quieras desde tu cuenta", "Cancel whenever you want from your account"),
 ];
 
-export default function Elegir({ inicial }: { inicial: "mensual" | "anual" }) {
+export default function Elegir({ inicial, pase }: { inicial: "mensual" | "anual"; pase?: string }) {
   const { t } = useTextos();
   const [plan, setPlan] = useState(inicial);
   const [enviando, setEnviando] = useState(false);
@@ -74,6 +74,7 @@ export default function Elegir({ inicial }: { inicial: "mensual" | "anual" }) {
 
       <form className={s.resumen} action="/api/checkout" method="post" onSubmit={() => setEnviando(true)}>
         <input type="hidden" name="plan" value={plan} />
+        {pase && <input type="hidden" name="pase" value={pase} />}
         <h2 style={{ margin: 0, fontSize: 18 }}>{t("Tu resumen", "Your summary")}</h2>
         <div className={s.linea}>
           <span style={{ color: "var(--muted)" }}>Plan</span>

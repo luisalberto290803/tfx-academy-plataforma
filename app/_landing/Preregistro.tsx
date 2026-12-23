@@ -7,13 +7,13 @@ import s from "./landing.module.css";
 const correoValido = (c: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.trim());
 
 // Formulario de preregistro, en lugar de los precios mientras la sala está cerrada.
-export default function Preregistro({ dia }: { dia: string | null }) {
+export default function Preregistro({ dia, antes }: { dia: string | null; antes: string | null }) {
   const { t } = useTextos();
   const [f, setF] = useState({ nombre: "", correo: "", whatsapp: "", sitio: "" });
   const [intento, setIntento] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [falla, setFalla] = useState(false);
-  const [listo, setListo] = useState<null | "ok" | "prueba">(null);
+  const [listo, setListo] = useState<null | "ok" | "prueba" | "entra">(null);
 
   const digitos = f.whatsapp.replace(/\D/g, "").length;
   const ok = { nombre: f.nombre.trim().length > 1, correo: correoValido(f.correo), whatsapp: !f.whatsapp.trim() || digitos >= 10 };
@@ -30,7 +30,7 @@ export default function Preregistro({ dia }: { dia: string | null }) {
     setEnviando(false);
     if (!r?.ok) return setFalla(true);
     const d = await r.json().catch(() => ({}));
-    setListo(d.prueba ? "prueba" : "ok");
+    setListo(d.prueba ? "prueba" : d.entra ? "entra" : "ok");
   }
 
   const campo = (id: "nombre" | "correo" | "whatsapp", etiqueta: React.ReactNode, tipo: string, ac: string, ejemplo: string, error: string) => {
@@ -53,7 +53,11 @@ export default function Preregistro({ dia }: { dia: string | null }) {
       <div className={s.formaPre} role="status">
         <h3>{t("Ya estás en la lista", "You're on the list")}</h3>
         <p>
-          {dia
+          {listo === "entra"
+            ? t(`Ya puedes entrar. Te mandamos tu enlace a ${f.correo.trim()}.`, `You can join now. We've sent your link to ${f.correo.trim()}.`)
+            : antes
+            ? t(`Entras el ${antes}, antes que los demás. Ese día te escribimos a ${f.correo.trim()} con tu enlace.`, `You get in on ${antes}, before everyone else. That day we'll write to ${f.correo.trim()} with your link.`)
+            : dia
             ? t(`Te escribimos a ${f.correo.trim()} el ${dia}, cuando abra la sala, con el enlace para entrar.`, `We'll write to ${f.correo.trim()} on ${dia}, when the room opens, with the link to join.`)
             : t(`Te escribimos a ${f.correo.trim()} en cuanto abra la sala, con el enlace para entrar.`, `We'll write to ${f.correo.trim()} as soon as the room opens, with the link to join.`)}
         </p>

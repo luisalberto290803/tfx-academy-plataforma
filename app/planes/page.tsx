@@ -7,19 +7,21 @@ import { riesgo } from "@/lib/publicaciones";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { corteManual, estadoDeSala, fechaLarga } from "@/lib/sala";
 import { apertura, puedePagar } from "@/lib/apertura";
+import { paseValido } from "@/lib/preregistro";
 import { redirect } from "next/navigation";
 
 export const generateMetadata = () => meta(["Planes · TFX Academy", "Plans · TFX Academy"]);
 
-export default async function Planes({ searchParams }: { searchParams: Promise<{ plan?: string; error?: string }> }) {
+export default async function Planes({ searchParams }: { searchParams: Promise<{ plan?: string; error?: string; pase?: string }> }) {
   const { t, idioma } = await textos();
-  const { plan, error } = await searchParams;
+  const { plan, error, pase } = await searchParams;
   const supabase = await supabaseServidor();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  // Sala en preregistro: la gente nueva va al formulario; quien ya es o fue miembro sí puede pagar.
-  if (apertura().cerrada && !puedePagar(user ? await estadoDeSala(supabase, user) : null)) redirect("/#preregistro");
+  // Sala en preregistro: la gente nueva va al formulario; quien ya es o fue miembro sí puede pagar,
+  // y quien se preregistró también, desde el día anticipado y con el enlace de su correo.
+  if (apertura().cerrada && !puedePagar(user ? await estadoDeSala(supabase, user) : null) && !(await paseValido(pase))) redirect("/#preregistro");
   const corte = user ? await corteManual(supabase) : null;
   const diferido = corte && Date.parse(corte) - Date.now() > 49 * 3600 * 1000;
   return (
@@ -54,7 +56,7 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
               )}
         </div>
       )}
-      <Elegir inicial={plan === "mensual" ? "mensual" : "anual"} />
+      <Elegir inicial={plan === "mensual" ? "mensual" : "anual"} pase={typeof pase === "string" ? pase : undefined} />
       <p className={s.riesgo}>
         {riesgo(idioma)}
       </p>
