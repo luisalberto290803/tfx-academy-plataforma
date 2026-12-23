@@ -107,7 +107,7 @@ export default async function Landing() {
         </div>
         <figure className={s.figura}>
           <div className={s.marcoImg}>
-            <img src="/terminal-resumen.jpg" alt={t("Pantalla Resumen de la terminal TFX con el sesgo macro, indicadores líderes, inflación, empleo y Fed", "Summary screen of the TFX terminal with the macro bias, leading indicators, inflation, employment and the Fed")} />
+            <img src={t("/terminal-contexto-es.jpg", "/terminal-contexto-en.jpg")} alt={t("Pantalla Resumen de la terminal TFX con el sesgo macro, indicadores líderes, inflación, empleo y Fed", "Summary screen of the TFX terminal with the macro bias, leading indicators, inflation, employment and the Fed")} />
           </div>
           <figcaption>{t("Captura real de la terminal TFX, pantalla Resumen", "Actual screenshot of the TFX terminal, Summary screen")}</figcaption>
         </figure>

@@ -28,7 +28,7 @@ export default async function Marca() {
         {t("Tu sala: la terminal macro, la academia completa, las ideas de cada semana y la comunidad, con una sola cuenta.", "Your room: the macro terminal, the full academy, weekly ideas and the community, with a single account.")}
       </p>
       <figure className={s.captura}>
-        <img src="/terminal-resumen.jpg" alt={t("Pantalla de resumen de la terminal TFX con el sesgo macro y los indicadores", "Summary screen of the TFX terminal with the macro bias and the indicators")} />
+        <img src={t("/terminal-contexto-es.jpg", "/terminal-contexto-en.jpg")} alt={t("Pantalla de resumen de la terminal TFX con el sesgo macro y los indicadores", "Summary screen of the TFX terminal with the macro bias and the indicators")} />
         <figcaption>{t("Captura real de la terminal TFX", "Actual screenshot of the TFX terminal")}</figcaption>
       </figure>
     </section>
