@@ -11,7 +11,7 @@ export const CAPA_CSS = `
 @font-face{font-family:"Schibsted Grotesk";src:url(/fuentes/schibsted-grotesk-latin.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Schibsted Grotesk";src:url(/fuentes/schibsted-grotesk-latin-ext.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
-html.tfx-int{--f-body:"Schibsted Grotesk",Arial,sans-serif;--f-mono:"Schibsted Grotesk",Arial,sans-serif;--f-head:"Schibsted Grotesk",Arial,sans-serif;--lado:250px}
+html.tfx-int{--f-body:"Schibsted Grotesk",Arial,sans-serif;--f-mono:"Schibsted Grotesk",Arial,sans-serif;--f-head:"Schibsted Grotesk",Arial,sans-serif;--f-num:"Schibsted Grotesk",Arial,sans-serif;--lado:250px}
 html.tfx-int[data-theme="dark"]{
   --bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886;--line:#2a2418;--soft:#050504;
   --accent:#FFD248;--accent-soft:rgba(255,210,72,.12);--hot:#FFD248;--hot-soft:rgba(255,210,72,.12);
@@ -27,6 +27,9 @@ html.tfx-int[data-theme="light"]{
 html.tfx-int body *{text-transform:none!important;letter-spacing:normal!important}
 html.tfx-int body{font-family:var(--f-body);margin:0}
 html.tfx-int h1 em,html.tfx-int h2 em{color:var(--gold);-webkit-text-stroke:0}
+html.tfx-int svg text{font-family:var(--f-num)}
+/* Sin cifras de ancho fijo: en Schibsted Grotesk separan los puntos y las comas y parecen de otra letra */
+html.tfx-int body *{font-feature-settings:normal!important;font-variant-numeric:normal!important}
 html.tfx-int .k{font-family:var(--f-body);font-size:13px}
 html.tfx-int .panel>.k,html.tfx-int .regime>.k{font-size:14px;font-weight:600;opacity:1}
 html.tfx-int .panel:not(.regime)>.k{color:var(--gold)}

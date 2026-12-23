@@ -399,7 +399,7 @@ function stats(v){
 let hC,tC;
 const marker={id:'marker',afterDatasetsDraw(c,_,o){if(o.x==null)return;const{ctx,chartArea:a,scales:{x}}=c,px=x.getPixelForValue(o.x);
   ctx.save();ctx.strokeStyle=o.color;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(px,a.top);ctx.lineTo(px,a.bottom);ctx.stroke();
-  ctx.setLineDash([]);ctx.fillStyle=o.color;ctx.font='600 12px JetBrains Mono, monospace';const r=px>a.right-110;ctx.textAlign=r?'right':'left';ctx.fillText(o.text,px+(r?-8:8),a.top+14);ctx.restore();}};
+  ctx.setLineDash([]);ctx.fillStyle=o.color;ctx.font='600 12px '+(css('--f-mono')||'monospace');const r=px>a.right-110;ctx.textAlign=r?'right':'left';ctx.fillText(o.text,px+(r?-8:8),a.top+14);ctx.restore();}};
 if(window.Chart)Chart.register(marker);
 function dorPick(){
   if(!CATS.includes(dst.c))dst.c='Inflación';
@@ -3131,13 +3131,13 @@ try{uiz();chartResizeFix();chartZoomDefaults();chartFx();pointerFx();palette();h
 function chartTheme(){
   try{fxTheme();}catch(e){}
   if(!window.Chart)return;const d=Chart.defaults,dark=getComputedStyle(document.documentElement).colorScheme==='dark';
-  d.font.family='Calibri,Carlito,Montserrat,system-ui,sans-serif';d.font.size=13;d.color=css('--muted');d.borderColor=css('--line');
+  d.font.family=css('--f-num')||'sans-serif';d.font.size=13;d.color=css('--muted');d.borderColor=css('--line');
   d.elements.line.borderJoinStyle='round';d.elements.line.borderCapStyle='round';
   d.elements.point.hoverRadius=5;d.elements.point.hoverBorderWidth=2;d.elements.bar.borderRadius=2;
-  const L=d.plugins.legend.labels;L.usePointStyle=true;L.pointStyle='circle';L.boxHeight=7;L.padding=16;L.font={family:'Montserrat,system-ui,sans-serif',size:11.5,weight:'500'};
+  const L=d.plugins.legend.labels;L.usePointStyle=true;L.pointStyle='circle';L.boxHeight=7;L.padding=16;L.font={family:css('--f-body')||'sans-serif',size:11.5,weight:'500'};
   Object.assign(d.plugins.tooltip,{backgroundColor:dark?'rgba(15,28,46,.97)':'rgba(15,28,46,.96)',titleColor:'#FFFFFF',bodyColor:'#E6EAF0',footerColor:'#E6EAF0',
     borderColor:dark?'rgba(255,210,72,.45)':'rgba(255,210,72,.35)',borderWidth:1,padding:12,cornerRadius:10,caretSize:6,boxPadding:6,usePointStyle:true,
-    titleFont:{family:'Montserrat,system-ui,sans-serif',size:11.5,weight:'600'},bodyFont:{family:'Calibri,Carlito,Montserrat,sans-serif',size:14}});
+    titleFont:{family:css('--f-body')||'sans-serif',size:11.5,weight:'600'},bodyFont:{family:css('--f-num')||'sans-serif',size:14}});
 }
 function renderAll(){chartTheme();show(view||(location.hash||'').slice(1)||store.get('view2','hoy'),false);}
 renderAll();wireNav();freshBadges();introOut();setInterval(()=>{if(view==='catalizador')renderCatalyst();},60000);
