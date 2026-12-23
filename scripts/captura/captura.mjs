@@ -9,7 +9,8 @@ createServer((q, r) => {
   const idioma = u.searchParams.get("l") === "en" ? "en" : "es";
   if (u.pathname === "/terminal") {
     r.setHeader("content-type", tipos.html);
-    return r.end(prepararPagina(readFileSync("terminal/index.html", "utf8"), { integrada: { idioma, plan: idioma === "en" ? "The room" : "La sala", portal: false } }));
+    const letra = '<style>@font-face{font-family:Calibri;src:url(/fuentes/schibsted-grotesk-latin.woff2) format("woff2");font-weight:400 900}</style></head>'; // los números usan una letra del sistema que aquí no existe
+    return r.end(prepararPagina(readFileSync("terminal/index.html", "utf8"), { integrada: { idioma, plan: idioma === "en" ? "The room" : "La sala", portal: false } }).replace(/<\/head>/i, letra));
   }
   const f = u.pathname.startsWith("/terminal/") ? u.pathname.slice(1) : "public" + u.pathname;
   if (f.includes("..") || !existsSync(f)) { r.statusCode = 404; return r.end(); }
@@ -19,7 +20,7 @@ createServer((q, r) => {
 mkdirSync("capturas", { recursive: true });
 const b = await chromium.launch({ channel: "chrome" });
 for (const idioma of ["es", "en"]) {
-  const p = await b.newPage({ viewport: { width: 1440, height: 860 }, deviceScaleFactor: 2, timezoneId: "America/Cancun" });
+  const p = await b.newPage({ viewport: { width: 1440, height: 786 }, deviceScaleFactor: 2, timezoneId: "America/Cancun" });
   p.on("pageerror", (e) => console.log("error de página:", e.message));
   await p.goto(`http://localhost:8099/terminal?l=${idioma}#resumen`);
   await p.waitForSelector("#tfxCarga", { state: "detached", timeout: 60000 });
