@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-23 — Números con la letra de la marca
+- Los números, las etiquetas de los gráficos y sus recuadros de detalle usan Schibsted Grotesk en cualquier computadora (antes Calibri, o la letra del sistema si no estaba instalada). `chartTheme` toma la letra de `--f-num` y `--f-body`, que define la plataforma en `lib/terminal-capa.ts`. Se quitaron las cifras de ancho fijo: en esa letra separan los puntos y las comas.
+
 ## 2026-12-03 — Panel Índices FX (Mercado)
 - Nuevo módulo **Índices FX** con el índice de cada divisa: **DXY** (oficial del dólar), **EXY** (euro), **BXY** (libra), **JXY** (yen), **NXY** (dólar neozelandés), **CXY** (dólar canadiense), **SXY** (franco suizo) y **AXY** (dólar australiano). Tarjetas con nivel, cambio del día y mini gráfico; gráfico de rendimiento normalizado (1M a Todo, desde 2008); tabla de fuerza por periodo (1D, 1S, 1M, 3M, 6M, YTD, 1A y el periodo elegido) ordenada de la divisa más fuerte a la más débil.
 - DXY viene de `data/fxindex.json` (`scripts/fxindex/`, `.github/workflows/fxindex.yml`). Los otros siete se calculan en la página con los 28 pares: media geométrica contra las otras siete divisas, con el mismo peso, base 100 el 2-ene-2008. Sus niveles no coinciden con los de otras plataformas (esas fórmulas no son públicas); la dirección y la fuerza relativa sí son comparables. Entrada en el vigilante.
