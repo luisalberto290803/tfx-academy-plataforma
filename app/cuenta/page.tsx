@@ -152,7 +152,7 @@ export default async function Cuenta() {
             <div className={s.plan}>
               <b>{t(`Ruta ${ob.ruta}`, `${nombreRuta(ob.ruta, "en")} path`)}</b>
               <span>
-                {t("Empiezas con", "You start with")} {cursos(idioma)[rutas(idioma)[ob.ruta].cursos[0]][0]} · {t("terminal en modo", "terminal mode:")} {rutas(idioma)[ob.ruta].nivel === "pro" ? "Pro" : "Simple"}
+                {t("Empiezas con", "You start with")} {cursos(idioma)[rutas(idioma)[ob.ruta].cursos[0]][0]}
               </span>
             </div>
             <div className={s.botones}>

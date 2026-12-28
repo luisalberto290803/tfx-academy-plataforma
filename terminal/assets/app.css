@@ -508,7 +508,7 @@ nav.menu a:focus-visible,.chip:focus-visible,.tab:focus-visible,.rp-form input:f
 .groups button{display:flex;align-items:center;gap:8px;font:600 13.5px var(--f-body);color:var(--muted);background:none;border:0;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px;transition:background .2s,color .2s}
 .groups button:hover{color:var(--ink);background:var(--soft)}
 .groups button[aria-current="true"]{background:var(--ink);color:var(--panel)}
-.groups button:focus-visible,.lvl button:focus-visible,.nextpill:focus-visible,.hoylink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.groups button:focus-visible,.nextpill:focus-visible,.hoylink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .groups svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tools{grid-area:tools;display:flex;align-items:center;gap:10px}
 .top-in .themebtn{grid-area:theme}
@@ -518,11 +518,8 @@ nav.menu a[hidden]{display:none}
 .nextpill{display:inline-flex;align-items:center;gap:8px;font:500 12.5px var(--f-mono);color:var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:999px;text-decoration:none;white-space:nowrap;min-height:36px;box-sizing:border-box}
 .nextpill[hidden]{display:none}
 .nextpill .ic{width:16px;height:16px}
-.lvl{display:flex;padding:3px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
-.lvl button{font:600 12.5px var(--f-body);border:0;background:none;color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer;min-height:34px}
-.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .groups button[aria-current="true"],:root:not([data-theme="light"]) .lvl button[aria-pressed="true"]{background:var(--accent);color:#0F1C2E}}
-:root[data-theme="dark"] .groups button[aria-current="true"],:root[data-theme="dark"] .lvl button[aria-pressed="true"]{background:var(--accent);color:#0F1C2E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .groups button[aria-current="true"]{background:var(--accent);color:#0F1C2E}}
+:root[data-theme="dark"] .groups button[aria-current="true"]{background:var(--accent);color:#0F1C2E}
 @media (max-width:1199px){.top-in{grid-template-columns:1fr auto auto;grid-template-areas:"brand tools theme" "groups groups groups" "menu menu menu"}.groups{justify-self:start}}
 
 .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -684,9 +681,9 @@ td.num,.pop{font-size:15px}
 .brand svg{overflow:visible}
 html.motion .brand svg path{stroke-dasharray:640;stroke-dashoffset:640;animation:draw 2.2s var(--ease) .2s forwards,bolt 7s ease-in-out 3s infinite}
 @keyframes bolt{0%,92%,100%{filter:none}95%{filter:drop-shadow(0 0 10px #FFD248) brightness(1.5)}}
-.groups,.lvl,nav.menu{box-shadow:none}
-.groups button,.lvl button,nav.menu a,.chip,.po-ib,.themebtn,.cmdbtn{position:relative;overflow:hidden;isolation:isolate}
-:root:root .groups button[aria-current="true"],:root:root .lvl button[aria-pressed="true"],:root:root nav.menu a.on,:root:root .chip[aria-pressed="true"]{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bg);box-shadow:0 0 0 0 transparent}
+.groups,nav.menu{box-shadow:none}
+.groups button,nav.menu a,.chip,.po-ib,.themebtn,.cmdbtn{position:relative;overflow:hidden;isolation:isolate}
+:root:root .groups button[aria-current="true"],:root:root nav.menu a.on,:root:root .chip[aria-pressed="true"]{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bg);box-shadow:0 0 0 0 transparent}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .groups button[aria-current="true"],:root:not([data-theme="light"]) nav.menu a.on{box-shadow:0 6px 22px -8px rgba(255,210,72,.7)}}
 :root[data-theme="dark"] .groups button[aria-current="true"],:root[data-theme="dark"] nav.menu a.on{box-shadow:0 6px 22px -8px rgba(255,210,72,.7)}
 .nextpill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);animation:ping 2s ease-out infinite}
@@ -823,7 +820,7 @@ html.motion .chart.sweep canvas{animation:sweep 1.3s var(--ease) both}
   .sh::before{font-size:92px;right:-6vw}
   .groups{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 90%,transparent)}
   :root:root .groups button[aria-current="true"]{background:transparent;color:var(--accent);box-shadow:inset 0 2px 0 var(--gold)}
-  .tools{min-width:0;gap:8px}.nextpill{min-width:0;flex:0 1 auto;overflow:hidden;font-size:11.5px;padding-inline:10px}.lvl button{padding-inline:11px}
+  .tools{min-width:0;gap:8px}.nextpill{min-width:0;flex:0 1 auto;overflow:hidden;font-size:11.5px;padding-inline:10px}
   .tape{height:30px}.tk{padding:0 14px}
   .site-foot{padding-bottom:110px}
 }

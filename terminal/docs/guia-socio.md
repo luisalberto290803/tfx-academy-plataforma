@@ -69,7 +69,7 @@ Extras repartidos por la terminal: buscador rápido (Ctrl + K o la tecla «/»),
 
 - **Sin servidor ni base de datos.** Es un sitio estático: HTML, CSS y JavaScript sin *framework*, con Chart.js para los gráficos. Todo el «backend» son los procesos de GitHub que escriben archivos JSON.
 - **Los datos no esperan a una publicación.** La página descarga `data/` desde GitHub (raw.githubusercontent.com) cada vez que se abre, y cada 5 minutos revisa si hay datos nuevos para recargarse sola. La copia de `data/` que va con el sitio es solo respaldo.
-- **Preferencias del usuario** (tema, nivel Simple/Pro, notas de TV, par elegido…) se guardan en el navegador de cada persona (`localStorage`, claves `tfx-mon-…`). No viajan entre computadoras ni las ve nadie más.
+- **Preferencias del usuario** (tema, notas de TV, par elegido…) se guardan en el navegador de cada persona (`localStorage`, claves `tfx-mon-…`). No viajan entre computadoras ni las ve nadie más.
 - **El historial de git es el archivo histórico**: cada commit de datos es el dato tal como se conocía ese día.
 
 ### 4.2 Carpetas del proyecto
@@ -253,6 +253,5 @@ Cómo editarla: abrir `data/manual.json` en GitHub → lápiz → cambiar `perio
 | DoR | Distribución de retorno: niveles de stop y objetivo según percentiles históricos |
 | ATRP | Rango verdadero promedio como porcentaje del precio; mide cuánto se mueve un instrumento |
 | Carry | Diferencia de tasas entre dos monedas; dice si mantener la posición paga o cuesta swap |
-| Simple / Pro | Dos niveles de lectura: lenguaje claro o todo el detalle numérico |
 | PR (*pull request*) | Propuesta de cambio en GitHub que se revisa antes de llegar a producción |
 | Vista previa | Copia temporal del sitio con los cambios de un PR, antes de fusionarlo |

@@ -23,7 +23,7 @@ const pilares = (t: T) => [
 ];
 
 const faq = (t: T) => [
-  [t("¿Necesito experiencia previa?", "Do I need previous experience?"), t("No. La academia arranca desde lo básico y la terminal tiene un modo simple para quien está aprendiendo a leer el contexto.", "No. The academy starts with the basics, and the terminal has a simple mode for people who are still learning to read the context.")],
+  [t("¿Necesito experiencia previa?", "Do I need previous experience?"), t("No. La academia arranca desde lo básico y la terminal abre con un resumen del día en lenguaje claro para quien está aprendiendo a leer el contexto.", "No. The academy starts with the basics, and the terminal opens with a plain-language summary of the day for people who are still learning to read the context.")],
   [t("¿Cómo cancelo?", "How do I cancel?"), t("Desde tu cuenta, en cualquier momento. Mantienes el acceso hasta que termina el periodo que ya pagaste.", "From your account, at any time. You keep access until the end of the period you already paid for.")],
   [t("¿La terminal me dice qué operar?", "Does the terminal tell me what to trade?"), t("No. Te muestra el contexto y lo que suele pasar según la historia. Las decisiones son tuyas.", "No. It shows you the context and what has tended to happen historically. The decisions are yours.")],
   [t("¿Cuánto cuesta la mentoría?", "How much does mentoring cost?"), t("Depende de tu punto de partida. Primero aplicas y agendamos una llamada de diagnóstico; si el programa es para ti, ahí te damos la propuesta.", "It depends on where you're starting from. You apply first and we schedule an assessment call; if the program is right for you, we give you the proposal there.")],

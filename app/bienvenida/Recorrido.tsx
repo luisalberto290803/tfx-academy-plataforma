@@ -47,9 +47,6 @@ export default function Recorrido({ nombre, previas, avisosPrevios }: Props) {
       setFalla(t("No pudimos guardar tus respuestas. Revisa tu conexión e intenta de nuevo.", "We couldn't save your answers. Check your connection and try again."));
       return false;
     }
-    try {
-      localStorage.setItem("tfx-mon-nivel", JSON.stringify(R.nivel)); // la terminal abre en Simple o Pro según tu ruta
-    } catch {}
     return true;
   };
 

@@ -1,6 +1,6 @@
 // Terminal integrada: capa que la plataforma pone sobre la terminal sin tocar su código.
 // - Menú lateral de la sala (Inicio, Terminal con sus módulos, Ideas y reportes, Mi cuenta) y tarjeta del plan.
-// - La barra de la terminal queda como franja: próximo dato, buscador, Simple/Pro, modo día y cinta de precios.
+// - La barra de la terminal queda como franja: próximo dato, buscador, modo día y cinta de precios.
 // - Colores, letra y reglas del sistema de diseño (Schibsted Grotesk, Ónix, sin mayúsculas espaciadas,
 //   sin puntos que laten, sube = dorado y baja = azul frío; verde y rojo solo en la cinta de precios).
 // Diseño de referencia: lienzo "Plataforma TFX Academy", tablero Terminal integrada.
@@ -101,7 +101,6 @@ html.tfx-int #menu{display:flex;justify-content:flex-start;background:none;borde
 html.tfx-int #menu.solo{display:none}
 html.tfx-int #menu a{font:600 14px var(--f-body);color:var(--i-text-2);border:1px solid var(--line);padding:6px 12px}
 html.tfx-int #menu a.on{background:var(--gold);color:var(--i-on-gold);border-color:var(--gold)}
-html.tfx-int #lvl button[aria-pressed="true"]{background:var(--gold);color:var(--i-on-gold)}
 html.tfx-int .tk b{font-size:14px}
 html.tfx-int main{max-width:none}
 

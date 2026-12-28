@@ -1060,7 +1060,7 @@ function poInfoWire(btn,box,key,html){
 }
 function renderPos(){
   const Z=S.pos;if(!Z)return;
-  const C=Z.ccy,sv=()=>store.set('po',po),PL=poPairs(),pro=isPro();
+  const C=Z.ccy,sv=()=>store.set('po',po),PL=poPairs();
   if(!PL.length)return;
   if(PL.indexOf(po.p)<0)po.p=PL.indexOf('EURUSD')>=0?'EURUSD':PL[0];
   if(!POIX.some(x=>x[0]===po.ix))po.ix=52;
@@ -1245,9 +1245,9 @@ function renderPos(){
         {label:`Cuentas pequeñas · % largo`,data:B.nshL.slice(j0),borderColor:mu,borderWidth:1.6,borderDash:[5,3],pointRadius:0,fill:false}]},
         plugins:[PO50],options:opt({plugins:{tooltip:{callbacks:{label:i=>`${i.dataset.label}: ${i.raw.toFixed(1)}%`}}},
           scales:{x:xs,y:{grid:{color:ln},ticks:{color:mu,callback:v=>v+'%'}}}})};
-      const row=(n,L,S2,sh,net,npoi,dn)=>`<tr><td><b>${n}</b></td>${pro?`<td class="num pop">${L.toLocaleString('es-MX')}</td><td class="num pop">${S2.toLocaleString('es-MX')}</td>`:''}<td class="num pop">${sh.toFixed(1)}%</td>`
-        +`${pro?`<td class="num pop ${net>0?'gain':'loss'}">${net.toLocaleString('es-MX')}</td>`:''}<td class="num pop ${npoi>0?'gain':'loss'}">${npoi.toFixed(2)}%</td><td class="num pop">${poSg(dn)}</td></tr>`;
-      $('poExtra').innerHTML=`<div class="scroll"><table id="poDivT"><thead><tr><th>${b} · categoría</th>${pro?'<th class="num">Largos</th><th class="num">Cortos</th>':''}<th class="num">% largo</th>${pro?'<th class="num">Neto</th>':''}<th class="num">Neto / OI</th><th class="num">Cambio semanal</th></tr></thead><tbody>`
+      const row=(n,L,S2,sh,net,npoi,dn)=>`<tr><td><b>${n}</b></td><td class="num pop">${L.toLocaleString('es-MX')}</td><td class="num pop">${S2.toLocaleString('es-MX')}</td><td class="num pop">${sh.toFixed(1)}%</td>`
+        +`<td class="num pop ${net>0?'gain':'loss'}">${net.toLocaleString('es-MX')}</td><td class="num pop ${npoi>0?'gain':'loss'}">${npoi.toFixed(2)}%</td><td class="num pop">${poSg(dn)}</td></tr>`;
+      $('poExtra').innerHTML=`<div class="scroll"><table id="poDivT"><thead><tr><th>${b} · categoría</th><th class="num">Largos</th><th class="num">Cortos</th><th class="num">% largo</th><th class="num">Neto</th><th class="num">Neto / OI</th><th class="num">Cambio semanal</th></tr></thead><tbody>`
         +row(poCat(B),B.now.L,B.now.S,B.now.shL,B.now.net,B.now.npoi,B.now.dnet)
         +row('Cuentas pequeñas',B.now.nL,B.now.nS,B.now.nshL,B.now.nnet,B.now.nnpoi,B.now.dnnet)+'</tbody></table></div>';
       break;}
@@ -1294,7 +1294,7 @@ function renderPos(){
       +`<p>Las etiquetas marcan los extremos: arriba de 90 o debajo de 10.</p>`;
     const all=Object.values(C).sort((a,c2)=>c2.st['5'].pct-a.st['5'].pct);
     body.innerHTML=`<div class="scroll"><table id="poMap"><thead><tr><th>${nOt?'Mercado':'Divisa'}</th><th>Fondos · largo / corto</th><th class="num">Neto / OI</th><th>Extremo · 5 años</th><th class="num">Semana</th><th>Lectura</th>`
-      +(pro?'<th class="num">Largos</th><th class="num">Cortos</th><th class="num">z 5a</th>':'')+`</tr></thead><tbody>`
+      +'<th class="num">Largos</th><th class="num">Cortos</th><th class="num">z 5a</th>'+`</tr></thead><tbody>`
       +all.map(x=>{const p5=x.st['5'],lec=x.now.net>=0
           ?(p5.pct>=90?['lo','Largo extremo']:p5.pct>=75?['md','Largo cargado']:['','Largo en rango'])
           :(p5.pct<=10?['lo','Corto extremo']:p5.pct<=25?['md','Corto cargado']:['','Corto en rango']);
@@ -1304,7 +1304,7 @@ function renderPos(){
           +`<td><div class="po-gauge sm"><i class="zl"></i><i class="zh"></i><b style="left:${p5.pct}%"></b></div><span class="po-sp">${Math.round(p5.pct)}</span></td>`
           +`<td class="num pop ${x.now.dnet>0?'gain':x.now.dnet<0?'loss':''}">${x.now.dnet>0?'▲':x.now.dnet<0?'▼':''} ${poK(Math.abs(x.now.dnet))}</td>`
           +`<td><span class="poex ${lec[0]||'md'}">${lec[1]}</span></td>`
-          +(pro?`<td class="num pop">${x.now.L.toLocaleString('es-MX')}</td><td class="num pop">${x.now.S.toLocaleString('es-MX')}</td><td class="num pop">${p5.z>0?'+':''}${p5.z}</td>`:'')+`</tr>`;}).join('')+'</tbody></table></div>';
+          +`<td class="num pop">${x.now.L.toLocaleString('es-MX')}</td><td class="num pop">${x.now.S.toLocaleString('es-MX')}</td><td class="num pop">${p5.z>0?'+':''}${p5.z}</td>`+`</tr>`;}).join('')+'</tbody></table></div>';
     body.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>pickCcy(tr.dataset.c));
   }else{
     const FW=poForward(A,ix,P);
@@ -1313,13 +1313,13 @@ function renderPos(){
       +`<p>Compárala con <b>Todas las semanas</b>: si se parecen, el extremo no dio ventaja en este par. Es historia, no una señal.</p>`;
     if(FW&&FW.G.all[4].length){
       const st=a=>a.length?{n:a.length,m:a.reduce((x,y)=>x+y,0)/a.length,up:a.filter(x=>x>0).length/a.length}:null;
-      const cell=a=>{const s=st(a);return s?`<td class="num pop ${s.m>0?'gain':'loss'}"><b>${s.m>0?'+':''}${s.m.toFixed(2)}%</b></td><td class="num pop">${Math.round(s.up*100)}%</td>${pro?`<td class="num pop">${s.n}</td>`:''}`
-        :`<td class="num">—</td><td class="num">—</td>${pro?'<td class="num">0</td>':''}`;};
+      const cell=a=>{const s=st(a);return s?`<td class="num pop ${s.m>0?'gain':'loss'}"><b>${s.m>0?'+':''}${s.m.toFixed(2)}%</b></td><td class="num pop">${Math.round(s.up*100)}%</td><td class="num pop">${s.n}</td>`
+        :`<td class="num">—</td><td class="num">—</td><td class="num">0</td>`;};
       const lab={hi:'Compra saturada (≥ 80)',lo:'Venta saturada (≤ 20)',all:'Todas las semanas'};
-      body.innerHTML=`<div class="scroll"><table id="poFw"><thead><tr><th rowspan="2">Situación</th>${FW.H.map(h=>`<th colspan="${pro?3:2}" class="num">${h} semanas</th>`).join('')}</tr>`
-        +`<tr>${FW.H.map(()=>`<th class="num">Promedio</th><th class="num">Veces al alza</th>${pro?'<th class="num">n</th>':''}`).join('')}</tr></thead><tbody>`
+      body.innerHTML=`<div class="scroll"><table id="poFw"><thead><tr><th rowspan="2">Situación</th>${FW.H.map(h=>`<th colspan="3" class="num">${h} semanas</th>`).join('')}</tr>`
+        +`<tr>${FW.H.map(()=>`<th class="num">Promedio</th><th class="num">Veces al alza</th><th class="num">n</th>`).join('')}</tr></thead><tbody>`
         +['hi','lo','all'].map(gk=>`<tr${gk===zone?' class="sel"':''}><td><b>${lab[gk]}</b>${gk===zone?' <span class="poex md">hoy</span>':''}</td>${FW.H.map(h=>cell(FW.G[gk][h])).join('')}</tr>`).join('')+'</tbody></table></div>'
-        +(pro?`<p class="po-mut">Las semanas consecutivas se solapan: n exagera el número de episodios independientes.</p>`:'');
+        +`<p class="po-mut">Las semanas consecutivas se solapan: n exagera el número de episodios independientes.</p>`;
     }else body.innerHTML=`<p class="po-mut">No hay serie diaria de precios para ${po.p}, así que no se puede medir qué pasó después.</p>`;
   }
   $('poCmpT').textContent=CT;$('poCmpS').textContent=CS;
@@ -2204,7 +2204,6 @@ function renderDorSec(){
 // One screen in the order a trader reads it: the macro picture in plain words, the next release that moves the
 // market (consensus vs TFX model, probabilities, scenarios), what changed this week, a checklist for the chosen pair
 // and what history says on CPI days. Simple shows plain language; Pro adds the numbers behind it.
-const isPro=()=>document.documentElement.dataset.nivel==='pro';
 const hesc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const IC={
   up:'<svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>',
@@ -2235,7 +2234,7 @@ function hoyRegimen(){
     <div class="lvl5 lab">${NIV.map((x,i)=>`<span class="${i===n?'on':''}">${x}${i===n?' · hoy':''}</span>`).join('')}</div>
     <div class="imps-w"><span class="hoy-small">Qué suele implicar (tendencia condicional, no una señal)</span>
     <div class="imps">${imp.map(([i,t])=>`<span class="imp">${i}${t}</span>`).join('')}</div></div>
-    ${isPro()?`<div class="prow"><div><span>Compuesto</span><b>${sg(c)} de ±2</b></div><div><span>Líderes · catalizadores</span><b>${sg(sb.lead)} · ${sg(sb.coin)}</b></div><div><span>Calientan</span><b>${b.hot} de ${b.n}</b></div><div><span>Fase en 3 meses</span><b>${PHN[pp]} ${pct(ppv)}</b></div></div>`:''}
+    <div class="prow"><div><span>Compuesto</span><b>${sg(c)} de ±2</b></div><div><span>Líderes · catalizadores</span><b>${sg(sb.lead)} · ${sg(sb.coin)}</b></div><div><span>Calientan</span><b>${b.hot} de ${b.n}</b></div><div><span>Fase en 3 meses</span><b>${PHN[pp]} ${pct(ppv)}</b></div></div>
     ${hoyLink('resumen','Ver el detalle en Contexto')}`;
 }
 
@@ -2260,7 +2259,7 @@ function hoyProximo(){
       <div class="pbar" role="img" aria-label="Arriba ${pct(M.above)}, en línea ${pct(M.inline)}, abajo ${pct(M.below)}"><i class="hot" style="flex:${M.above} 1 0"></i><i class="mid" style="flex:${M.inline} 1 0"></i><i class="cold" style="flex:${M.below} 1 0"></i></div>
       <div class="plab"><span><b class="warm">▲ ${pct(M.above)} arriba</b> (${k?'>':'≥'} ${fr(ref+step)})</span><span class="c"><b>${pct(M.inline)} en línea</b></span><span class="r"><b class="coolc">▼ ${pct(M.below)} abajo</b> (${k?'<':'≤'} ${fr(ref-step)})</span></div></div>
       <div class="scn"><div><b class="warm">Si sale arriba</b><span>${R[0]}</span></div><div><b>Si sale en línea</b><span>${R[1]}</span></div><div><b class="coolc">Si sale abajo</b><span>${R[2]}</span></div></div>
-      ${isPro()?`<p class="hoy-mono">Rango 90%: ${fx(t,M.p5)} a ${fx(t,M.p95)} · central: ${{reg:'regresión',arima:'ARIMA',ens:'ensamble'}[N.central]}${tg.slice(1).map(t2=>{const N2=S.nowcast[t2];return ` · ${NCN[t2]}: modelo ${fx(t2,N2.pred)} vs ${N2.consKind} ${isK(t2)?sg(N2.refv,0)+'k':sg(N2.refv,1)+'%'}`;}).join('')}</p>`:''}`;
+      <p class="hoy-mono">Rango 90%: ${fx(t,M.p5)} a ${fx(t,M.p95)} · central: ${{reg:'regresión',arima:'ARIMA',ens:'ensamble'}[N.central]}${tg.slice(1).map(t2=>{const N2=S.nowcast[t2];return ` · ${NCN[t2]}: modelo ${fx(t2,N2.pred)} vs ${N2.consKind} ${isK(t2)?sg(N2.refv,0)+'k':sg(N2.refv,1)+'%'}`;}).join('')}</p>`;
   }else{
     body=`<div class="figs"><div class="fig"><span>Consenso</span><b>${hesc(nx.cons||'—')}</b></div><div class="fig"><span>Dato previo</span><b>${hesc(nx.prev||'—')}</b></div></div>
       <p class="hoy-p">Este dato no tiene modelo TFX: se compara contra el consenso cuando se publica.</p>`;
@@ -2314,7 +2313,7 @@ function hoyCheck(){
   else items.push({k:'info',t:'Sin datos de alto impacto en 48 h',s:nx?`El siguiente: ${CATN[nx.key]||nx.name}, ${fShort(nx.t)}.`:''});
   // 5. Volatilidad
   if(S.vol&&S.vol.vix!=null){const v=S.vol.vix,cl=v<20?'tranquila':v<25?'elevada':'alta',B=(S.vol.buckets||[]).find(x=>{const m=/^(\d+)-(\d+)$/.exec(x.lab);return m?v>=+m[1]&&v<+m[2]:x.lab[0]==='<'?v<+x.lab.slice(1):v>=+x.lab.slice(1);});
-    items.push({k:v>=25?'warn':'info',t:`Volatilidad ${cl}: VIX ${v.toFixed(1)}`,s:isPro()&&B?`Movimiento diario típico del S&P 500 en este tramo: ${B.med.toFixed(2)}% (p90 ${B.p90.toFixed(2)}%).`:v>=25?'Movimientos amplios: stops más holgados o posiciones más chicas.':'Condiciones normales de volatilidad.'});}
+    items.push({k:v>=25?'warn':'info',t:`Volatilidad ${cl}: VIX ${v.toFixed(1)}`,s:(v>=25?'Movimientos amplios: stops más holgados o posiciones más chicas.':'Condiciones normales de volatilidad.')+(B?` Movimiento diario típico del S&P 500 en este tramo: ${B.med.toFixed(2)}% (p90 ${B.p90.toFixed(2)}%).`:'')});}
   const ico=k=>k==='venta'?IC.dn:k==='compra'?IC.up:k==='warn'?IC.warn:IC.flat;
   const lab=k=>k==='venta'?'Favorece vender':k==='compra'?'Favorece comprar':k==='warn'?'Atención':'Contexto';
   const nv=items.filter(i=>i.k==='venta').length,nc=items.filter(i=>i.k==='compra').length,nw=items.filter(i=>i.k==='warn').length;
@@ -2331,7 +2330,7 @@ function hoyHistoria(){
   const f=(a,v)=>E[a].unit==='pb'?`${sg(v,1)} pb`:`${sg(v,2)}%`,T=a=>E[a].surp.cpi_surp.terc;
   const simple=E.dxy&&E.spx?`<p class="hoy-p">Cuando el CPI sale <b class="warm">más caliente</b> que el modelo, el día del dato el dólar se movió en promedio ${f('dxy',T('dxy').caliente.mean)} y el S&amp;P 500 ${f('spx',T('spx').caliente.mean)}. Cuando sale <b class="coolc">más frío</b>: dólar ${f('dxy',T('dxy').fria.mean)}, S&amp;P 500 ${f('spx',T('spx').fria.mean)}. Son promedios: el dólar subió solo el ${pct(T('dxy').caliente.up)} de los días calientes.</p>`:'';
   const tbl=`<div class="scroll"><table><thead><tr><th>Activo</th><th class="num">CPI más frío</th><th class="num">En línea</th><th class="num">CPI más caliente</th></tr></thead><tbody>${Object.keys(NM).filter(a=>E[a]).map(a=>`<tr><td>${NM[a]}</td>${['fria','media','caliente'].map(t=>`<td class="num">${f(a,T(a)[t].mean)}<span class="sub">sube ${pct(T(a)[t].up)} de los días</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  $('hoyHist').innerHTML=`<span class="hk">5 · Lo que dice la historia · día del CPI desde 2016</span>${isPro()?tbl:simple}${hoyLink('catalizador','Ver escenarios por dato')}`;
+  $('hoyHist').innerHTML=`<span class="hk">5 · Lo que dice la historia · día del CPI desde 2016</span>${simple}${tbl}${hoyLink('catalizador','Ver escenarios por dato')}`;
 }
 
 function renderHoy(){
@@ -2583,10 +2582,6 @@ function syncGroups(id){
   menu.querySelectorAll('a').forEach(a=>{a.hidden=!GROUPS[g].includes(a.getAttribute('href').slice(1));});
   const tb=$('tvwBtn');if(tb)tb.hidden=g!=='mercado';
 }
-function setNivel(n){
-  document.documentElement.dataset.nivel=n;store.set('nivel',n);
-  document.querySelectorAll('#lvl [data-lvl]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lvl===n)));
-}
 function show(id,hash=true){
   if(!VIEWS[id])id='hoy';
   view=id;store.set('view2',id);syncGroups(id);
@@ -2601,7 +2596,6 @@ function show(id,hash=true){
 function wireNav(){
   document.querySelectorAll('nav.menu a').forEach(a=>{a.onclick=e=>{e.preventDefault();go(a.getAttribute('href').slice(1));};});
   document.querySelectorAll('#groups [data-g]').forEach(b=>{b.onclick=()=>{const g=b.dataset.g;go(GROUPS[g].includes(lastIn[g])?lastIn[g]:GROUPS[g][0]);};});
-  document.querySelectorAll('#lvl [data-lvl]').forEach(b=>{b.onclick=()=>{setNivel(b.dataset.lvl);if(VIEWS[view])try{VIEWS[view]();}catch(e){console.error(e);}};});
   const tb=$('tvwBtn');if(tb)tb.onclick=()=>tvwOpen();
   const np=$('nextPill');if(np)np.onclick=e=>{e.preventDefault();go('catalizador');};
   nextPill();setInterval(nextPill,60000);
@@ -2671,7 +2665,7 @@ function freshBadges(){
       :'La terminal está conectada y funcionando correctamente.'+(t!=null?`\nDatos al ${freshLab(t)}.`:'')+(late.length?`\nAtrasados frente a su calendario habitual:\n- ${late.join('\n- ')}`:'');
   }
 }
-setNivel(store.get('nivel','simple'));chartTheme();
+chartTheme();
 // UI scale: the page is drawn at --ui (0.85 on wide screens) with CSS zoom. Pointer positions come in screen pixels,
 // so anything that is written back as a CSS length inside the zoomed area is divided by this factor.
 let UIZ=1;
@@ -3056,7 +3050,7 @@ function chartFx(){
 // Pointer: 3D tilt on cards, magnetic header buttons, ripple on press and a ring that follows the cursor.
 function pointerFx(){
   const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
-  const RIP='.chip,.groups button,.lvl button,nav.menu a,.po-ib,.themebtn,.cmdbtn,.cmd-it';
+  const RIP='.chip,.groups button,nav.menu a,.po-ib,.themebtn,.cmdbtn,.cmd-it';
   document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest(RIP);if(!t||!MOTION)return;
     const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');s.className='rip';
     s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;t.appendChild(s);s.addEventListener('animationend',()=>s.remove());});
@@ -3066,7 +3060,7 @@ function pointerFx(){
     po.tab=tab;store.set('po',po);renderPos();const tb=$('poTabs');if(tb)tb.scrollIntoView({behavior:MOTION?'smooth':'auto',block:'start'});});
   addEventListener('scroll',()=>document.documentElement.style.setProperty('--sy',String(Math.min(scrollY,900))),{passive:true});
   if(!fine||!MOTION)return;
-  const TILT='.po-tile,.blk,.vcard,.fig,.ck,.asset',MAG='.groups button,.themebtn,.cmdbtn,.lvl button';
+  const TILT='.po-tile,.blk,.vcard,.fig,.ck,.asset',MAG='.groups button,.themebtn,.cmdbtn';
   let tl=null,mg=null;
   const cur=document.createElement('div');cur.id='cur';cur.setAttribute('aria-hidden','true');document.body.appendChild(cur);
   let cx=0,cy=0,tx=0,ty=0,run=false;
@@ -3101,8 +3095,6 @@ function palette(){
     tvCh().forEach(c=>A.push({t:'Ver '+c.n,k:'TV',run:()=>{tv.sel=c.id;tv.full=false;tvSv();go('tv');}}));
     A.push({t:'Abrir gráfico de TradingView',k:'Acción',run:()=>tvwOpen()});
     A.push({t:'Cambiar tema claro / oscuro',k:'Acción',run:()=>$('themeBtn').click()});
-    A.push({t:'Nivel Simple',k:'Acción',run:()=>document.querySelector('#lvl [data-lvl="simple"]').click()});
-    A.push({t:'Nivel Pro',k:'Acción',run:()=>document.querySelector('#lvl [data-lvl="pro"]').click()});
     return A;};
   const all=build();
   const draw=()=>{const s=norm(q.value.trim());items=all.filter(x=>!s||norm(x.t+' '+x.k).includes(s)).slice(0,40);sel=Math.min(sel,Math.max(0,items.length-1));

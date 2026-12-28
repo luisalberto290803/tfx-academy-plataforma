@@ -10,7 +10,6 @@ const incluye = (t: T) => [
   t("Academia completa con tu ruta personal", "Full academy with your personal path"),
   t("Ideas de trading y reportes de cada semana", "Trading ideas and reports every week"),
   t("Comunidad con otros traders de la sala", "Community with other traders in the room"),
-  t("Modo Simple para aprender y Pro cuando ya operas", "Simple mode for learning, and Pro once you're trading"),
   t("Cancelas cuando quieras desde tu cuenta", "Cancel whenever you want from your account"),
 ];
 

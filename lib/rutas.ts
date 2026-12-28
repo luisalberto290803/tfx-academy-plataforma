@@ -16,7 +16,7 @@ export const preguntas = (idioma: Idioma = "es"): { k: keyof Respuestas; t: stri
   ];
 };
 
-// La academia tiene un solo curso. Las rutas cambian el enfoque y el modo de la terminal, no las clases.
+// La academia tiene un solo curso. Las rutas cambian el enfoque, no las clases.
 export const cursos = (idioma: Idioma = "es"): Record<string, [string, number]> => ({
   pp: [traductor(idioma)("Programa profesional", "Professional Program"), 30],
 });
@@ -24,26 +24,23 @@ export const cursos = (idioma: Idioma = "es"): Record<string, [string, number]> 
 // El nombre guardado en la cuenta no cambia ("Fondeo"); esto es solo cómo se muestra.
 export const nombreRuta = (ruta: NombreRuta, idioma: Idioma = "es") => traductor(idioma)(ruta, { Base: "Foundations", Macro: "Macro", Fondeo: "Funding" }[ruta]);
 
-export const rutas = (idioma: Idioma = "es"): Record<NombreRuta, { porque: string; cursos: string[]; modo: string; nivel: "simple" | "pro" }> => {
+export const rutas = (idioma: Idioma = "es"): Record<NombreRuta, { porque: string; cursos: string[]; modo: string }> => {
   const t = traductor(idioma);
   return {
   Base: {
-    porque: t("Empiezas desde lo básico. Ve el Programa profesional en orden, sin saltarte clases, y usa la terminal en modo Simple para leerla sin enredarte.", "You're starting with the basics. Watch the Professional Program in order, without skipping lessons, and use the terminal in Simple mode so it's easy to read."),
+    porque: t("Empiezas desde lo básico. Ve el Programa profesional en orden, sin saltarte clases, y abre la terminal en Hoy, que resume lo importante en lenguaje claro.", "You're starting with the basics. Watch the Professional Program in order, without skipping lessons, and open the terminal on Today, which sums up what matters in plain language."),
     cursos: ["pp"],
-    modo: t("Terminal en modo Simple para que la leas sin enredarte", "Terminal in Simple mode, so it's easy to read"),
-    nivel: "simple",
+    modo: t("En la terminal, empieza por Hoy", "In the terminal, start with Today"),
   },
   Macro: {
     porque: t("Ya operas. Ve el programa completo y pon atención especial a los indicadores líderes y a la volatilidad: es lo que vas a leer todos los días en la terminal.", "You already trade. Watch the full program and pay special attention to leading indicators and volatility: that's what you'll read every day in the terminal."),
     cursos: ["pp"],
-    modo: t("Terminal en modo Pro, con explicaciones a la mano", "Terminal in Pro mode, with explanations at hand"),
-    nivel: "pro",
+    modo: t("En la terminal, revisa Contexto y Mercado cada día", "In the terminal, check Context and Market every day"),
   },
   Fondeo: {
     porque: t("Vas por una cuenta fondeada. Sigue el programa hasta la operativa profesional del final y usa la terminal para preparar cada sesión antes de operar.", "You're going for a funded account. Follow the program through to the professional trading lessons at the end and use the terminal to prepare every session before you trade."),
     cursos: ["pp"],
-    modo: t("Terminal en modo Pro. Si quieres ir más rápido, la mentoría 1 a 1 está en tu cuenta", "Terminal in Pro mode. If you want to move faster, 1-on-1 mentoring is available from your account"),
-    nivel: "pro",
+    modo: t("Si quieres ir más rápido, la mentoría 1 a 1 está en tu cuenta", "If you want to move faster, 1-on-1 mentoring is available from your account"),
   },
   };
 };
