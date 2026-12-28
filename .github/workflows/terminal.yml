@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - terminal/index.html
+      - terminal/sentimiento.html
       - terminal/assets/**
       - terminal/data/manual.json
       - terminal/data/tv-config.json

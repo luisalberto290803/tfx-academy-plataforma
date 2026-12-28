@@ -55,7 +55,8 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
 .card h2{font-size:20px;font-weight:700;margin:0 0 2px;line-height:1.2}
 .step{font-size:15px;font-weight:600;color:var(--g);margin:0 0 4px}
 .lbl{font-size:14px;color:var(--w72);margin:0 0 14px}
-.reg{font-size:clamp(40px,4.4vw,64px);font-weight:700;line-height:1}
+/* El tamaño sale del ancho de la tarjeta (cqi), no de la ventana: «Constructivo» tiene que caber siempre */
+.reg{font-size:clamp(28px,15.5cqi,64px);font-weight:700;line-height:1}
 .scorerow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px;color:var(--w72)}
 .scorerow .n{font-size:32px;font-weight:700;color:var(--g)}
 .gauge{position:relative;height:12px;border-radius:6px;margin:16px 0 6px;background:linear-gradient(90deg,var(--b7) 0%,#3a4a66 30%,#555 45%,#555 55%,var(--gm) 70%,var(--g) 100%)}

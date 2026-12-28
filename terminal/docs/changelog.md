@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27 — Sentimiento: el veredicto cabe en su tarjeta
+- «Constructivo» se salía de la tarjeta Veredicto en laptops (ventanas de 1280 a 1600 px). El tamaño de la letra seguía el ancho de la ventana; ahora sigue el de la tarjeta (`.reg` en `sentimiento.html`).
+- `terminal.yml` también se dispara cuando cambia `sentimiento.html`; antes un cambio solo en esa página no se publicaba.
+
 ## 2026-12-23 — Carry con fuente de respaldo
 - La API del BIS respondió 503 todo el día y el proceso no pudo actualizar. Si la API falla, `scripts/carry/update.mjs` usa el archivo completo que el BIS publica a diario (mismos datos). La tasa del BCE también se lee de FRED (`ECBDFR`) y gana cuando es más reciente que la del BIS.
 
