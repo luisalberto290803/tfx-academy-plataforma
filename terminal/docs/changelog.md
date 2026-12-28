@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Sentimiento con el diseño del resto de la terminal
+- `sentimiento.html` ahora carga `assets/app.css` y usa sus paneles, tablas, etiquetas y botones: veredicto en la tarjeta azul marino, «¿Cómo funciona?» en cada panel, sello de datos al día. Sigue el modo día y noche (antes siempre se veía oscuro).
+- La franja superior (próximo dato, cinta y modo día) la arma `assets/sentimiento-barra.js`; repite `nextPill` y `tapeItems` de `app.js`: si cambian allá, cambiar aquí.
+- Cálculos, datos y textos iguales. Las secciones ocultas siguen ocultas y ya tienen el diseño nuevo.
+
 ## 2026-12-27 — Sentimiento: el veredicto cabe en su tarjeta
 - «Constructivo» se salía de la tarjeta Veredicto en laptops (ventanas de 1280 a 1600 px). El tamaño de la letra seguía el ancho de la ventana; ahora sigue el de la tarjeta (`.reg` en `sentimiento.html`).
 - `terminal.yml` también se dispara cuando cambia `sentimiento.html`; antes un cambio solo en esa página no se publicaba.

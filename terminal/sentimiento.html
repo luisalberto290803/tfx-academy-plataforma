@@ -4,15 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sentimiento de mercado · TFX Terminal</title>
-<style>
-html,body{margin:0;background:#000}
-.dash-skeleton{opacity:.4}
-html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886;--line:#2a2418;--soft:#050504;--gold:#FFD248;
-  --i-surface-2:#050504;--i-text-2:#c9c3b1;--i-wash:rgba(255,210,72,.12);--i-on-gold:#000;color-scheme:dark}
-.drv li.vacio{display:block;color:rgba(255,255,255,.72);list-style:none;padding-left:0}
-.drv li.vacio::before{content:none!important;display:none!important}
-.lbl:empty,[data-where="tipo=overnight"]:empty{display:none}
-</style>
+<link rel="stylesheet" href="assets/app.css">
 <script src="assets/d3.v7.9.0.min.js"></script>
 <script>
     // Todo sale de dos archivos del bucket privado: los datos (proceso sentimiento.yml) y los motivos del día aprobados en el panel.
@@ -28,312 +20,237 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
   };
 </script>
 <script src="assets/sentimiento-shim.js"></script>
+<style>
+/* Usa los estilos de la terminal (assets/app.css): paneles, tablas, botones, etiquetas y los dos temas.
+   Aquí solo va lo propio de esta sección. Los colores salen siempre de las variables del tema. */
+.dash-skeleton{opacity:.4}
+#sentimiento [hidden]{display:none!important}
+#sentimiento .muted{color:var(--muted)}
+.se-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px}
+.se-ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.se-ph>div{display:grid;gap:6px;min-width:0}
+.se-ph .po-ib{flex:none}
+.se-ph h3{font-size:19px;line-height:1.3}
+html.tfx-int #sentimiento .regime .po-ib{background:var(--soft)}
+.se-lbl:empty{display:none}
+/* Veredicto. El tamaño sale del ancho de la tarjeta (cqi): «Constructivo» tiene que caber siempre */
+#veredicto{container-type:inline-size;--hot:#FFD248;--hot-soft:rgba(255,210,72,.14);--cool:#8EA9FF;--cool-soft:rgba(142,169,255,.16)}
+#veredicto .big{font-size:clamp(28px,13cqi,52px);line-height:1.1}
+.se-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;color:var(--muted);font-size:14px}
+.se-score b{font-size:32px;line-height:1.1;color:var(--ink)}
+/* Cinco tramos: los mismos cortes del régimen (30, 45, 55 y 70) */
+#veredicto .gauge{background:linear-gradient(90deg,var(--cool) 0 30%,color-mix(in srgb,var(--cool) 45%,var(--muted)) 30% 45%,var(--muted) 45% 55%,color-mix(in srgb,var(--hot) 45%,var(--muted)) 55% 70%,var(--hot) 70% 100%)}
+.se-ticks{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)}
+.se-conv{margin:0;font-size:15px}
+.se-pil{display:grid}
+.se-pil>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.se-pil .nm{font-size:13px;color:var(--muted)}
+.se-pil .dt{font-size:14.5px;font-weight:600}
+.se-pil .is{grid-column:2;grid-row:1/3}
+#sentimiento .is{display:inline-block;font-size:12px;letter-spacing:normal;min-width:76px;padding:4px 8px}
+/* Histórico */
+.se-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+#sentimiento .chart{height:auto;min-height:220px}
+#sentimiento .chart svg{display:block;width:100%;overflow:visible}
+#sentimiento .chart svg text{fill:var(--muted);font-size:13px}
+#historico .chart{touch-action:pan-y;cursor:crosshair}
+#historico .selection{fill:color-mix(in srgb,var(--hot) 20%,transparent);stroke:var(--gold)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap;z-index:2}
+.legend .sw{width:14px;height:10px;border-radius:3px}
+.legend .sw.ln{height:2px}
+/* Lectura para FX */
+.se-fx{border-left:4px solid var(--accent)}
+.se-tags{display:flex;flex-wrap:wrap;gap:6px}
+.st .se-tags{margin-top:4px}
+/* Motivos del día */
+.drv{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.drv li{flex:1 1 300px;display:grid;gap:8px;align-content:start;padding:16px;border-radius:10px;background:var(--bg)}
+.drv li h4{margin:0;font-size:15.5px;line-height:1.35;font-weight:700}
+.drv li p{margin:0;font-size:14px;line-height:1.6}
+.drv li .ev{color:var(--accent);font-size:13px;font-weight:600}
+.drv li.vacio{color:var(--muted);font-size:14px}
+/* Overnight */
+.se-ov{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.se-ov .is{justify-self:start}
+.se-ov .q{font-weight:700;font-size:17px;line-height:1.25}
+#sentimiento .split{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:start}
+#sentimiento .split.prob{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+#sentimiento td{vertical-align:middle}
+#overnight td,#overnight th{padding:9px 12px}
+td.hm{color:var(--ink)}
+.stk{display:flex;height:10px;border-radius:5px;overflow:hidden;min-width:120px}
+.stk span{display:block;height:100%}
+.se-off{background:var(--cool)}.se-neu{background:var(--muted)}.se-on{background:var(--hot)}
+/* Secciones apagadas (hidden): quedan listas por si se vuelven a mostrar */
+.comp{display:grid;grid-template-columns:minmax(90px,1fr) 40px minmax(80px,1.4fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.comp .nm,.rc .nm{font-weight:600}
+.comp .sc{font-weight:700;color:var(--accent)}
+.comp .rd{grid-column:1/-1;color:var(--muted);font-size:13px}
+.spark{position:relative;height:34px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.rc{background:var(--bg);border-radius:10px;padding:14px}
+.rc .hd,.rc .vv,.sumline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px}
+.rc .ds,.rc .c,.sumline{color:var(--muted);font-size:13px}
+.rc .v{font-size:22px;font-weight:700}
+.cgrp .gl{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.brow{display:grid;grid-template-columns:84px 1fr 130px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.brow .tr{position:relative;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.brow .bf,.brow .mid{position:absolute;top:0;bottom:0}
+.brow .mid{left:50%;width:1px;background:var(--muted)}
+.watch{display:flex;flex-wrap:wrap;gap:8px}
+.wp{border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
+@media (max-width:1200px){.se-hero,#sentimiento .split,#sentimiento .split.prob{grid-template-columns:minmax(0,1fr)}.se-ov{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:680px){.se-ph .po-ib span{display:none}.se-ov{gap:10px}#overnight table{min-width:520px}#overnight .split>div+div table{min-width:0}#probabilidad table{min-width:640px}}
+</style>
 </head>
 <body>
-<div id="dash-root">
-<style>
-#dash-root{--dash-gutter:0}
-.tfx{--k:#000;--s:#111111;--w72:rgba(255,255,255,.72);--w12:rgba(255,255,255,.12);--g:#FFD248;--gv:#CBA30B;--gm:#987700;--b3:#8EA9FF;--b7:#0754C1;
-  container-type:inline-size;background:var(--k);color:#fff;font-family:'Schibsted Grotesk',Arial,sans-serif;font-size:15px;line-height:1.45;min-height:100vh;padding:clamp(16px,2vw,32px);display:grid;gap:16px;align-content:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.tfx *{box-sizing:border-box}
-.tfx-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--w12)}
-.tfx-lock{display:flex;align-items:center;gap:10px}
-.tfx-lock svg{width:26px;height:auto;overflow:visible}
-.tfx-wm{font-size:19px;font-weight:500}
-.tfx-wm b{font-weight:700}
-.tfx-crumb{font-size:15px;font-weight:600;color:var(--w72)}
-.tfx-crumb b{color:#fff;font-weight:700}
-.tfx-sp{flex:1}
-.tfx-meta{font-size:14px;color:var(--w72)}
-.tfx-h1{font-size:clamp(26px,3vw,40px);font-weight:700;line-height:1.1;margin:0}
-.tfx-h1 em{font-style:normal;color:var(--g)}
-.tfx-sub{color:var(--w72);margin:6px 0 0;max-width:90ch}
-.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
-.s4{grid-column:span 4}.s6{grid-column:span 6}.s8{grid-column:span 8}.s12{grid-column:1/-1}
-@container (max-width:1100px){.s4,.s6,.s8{grid-column:1/-1}}
-.card{position:relative;container-type:inline-size;background:var(--s);border-radius:20px;padding:20px;min-width:0}
-.card h2{font-size:20px;font-weight:700;margin:0 0 2px;line-height:1.2}
-.step{font-size:15px;font-weight:600;color:var(--g);margin:0 0 4px}
-.lbl{font-size:14px;color:var(--w72);margin:0 0 14px}
-/* El tamaño sale del ancho de la tarjeta (cqi), no de la ventana: «Constructivo» tiene que caber siempre */
-.reg{font-size:clamp(28px,15.5cqi,64px);font-weight:700;line-height:1}
-.scorerow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px;color:var(--w72)}
-.scorerow .n{font-size:32px;font-weight:700;color:var(--g)}
-.gauge{position:relative;height:12px;border-radius:6px;margin:16px 0 6px;background:linear-gradient(90deg,var(--b7) 0%,#3a4a66 30%,#555 45%,#555 55%,var(--gm) 70%,var(--g) 100%)}
-.pin{position:absolute;top:-6px;width:4px;height:24px;background:#fff;border-radius:2px;transform:translateX(-2px)}
-.ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--w72)}
-.lead{margin:16px 0;font-size:16px}
-.lead b{font-weight:700}
-.pil{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--w12);border-bottom:1px solid var(--w12)}
-.pil .nm{font-weight:600}
-.pil .dt{color:var(--w72);font-size:14px}
-.chip{display:inline-block;padding:2px 12px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap;border:1px solid transparent}
-.chip.on{background:var(--g);color:#000}
-.chip.off{background:var(--b7);color:#fff}
-.chip.neu{border-color:rgba(255,255,255,.4);color:#fff}
-.facts{display:flex;flex-wrap:wrap;gap:6px 20px;margin:12px 0;color:var(--w72);font-size:14px}
-.facts b{color:#fff}
-.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-weight:600;font-size:14px;margin:0 6px 6px 0}
-.pill.up{background:var(--g);color:#000}
-.pill.dn{border:1px solid var(--b3);color:var(--b3)}
-.muted{color:var(--w72)}
-.chart{position:relative;min-height:320px}
-.chart svg{display:block;width:100%}
-.tfx svg text{fill:var(--w72);font-size:13px;font-family:'Schibsted Grotesk',Arial,sans-serif}
-.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--w72);margin-top:8px}
-.leg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.tip{position:absolute;pointer-events:none;background:#000;border:1px solid var(--w12);border-radius:10px;padding:6px 10px;font-size:14px;white-space:nowrap;color:#fff;z-index:2}
-.comp{display:grid;grid-template-columns:minmax(90px,1fr) 40px minmax(80px,1.4fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--w12)}
-.comp:last-of-type{border-bottom:0}
-.comp .nm{font-weight:600}
-.comp .rd{grid-column:1/-1;color:var(--w72);font-size:14px;margin-top:-4px}
-.comp .sc{font-weight:700;text-align:right}
-.spark{height:34px;position:relative}
-.spark svg{display:block;width:100%}
-.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@container (max-width:760px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container (max-width:460px){.rgrid{grid-template-columns:1fr}}
-.rc{border:1px solid var(--w12);border-radius:14px;padding:14px;min-width:0}
-.rc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.rc .nm{font-weight:700;font-size:16px}
-.rc .ds{color:var(--w72);font-size:14px;margin:2px 0 8px;min-height:40px}
-.rc .vv{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
-.rc .v{font-size:22px;font-weight:700}
-.rc .c{color:var(--w72);font-size:14px}
-.rc .spark{height:52px;margin-top:8px}
-.cgrp{margin:0 0 14px}
-.cgrp .gl{font-size:14px;font-weight:600;color:var(--w72);margin-bottom:6px}
-.brow{display:grid;grid-template-columns:84px 1fr 130px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
-.brow .tr{position:relative;height:14px;background:rgba(255,255,255,.06);border-radius:4px}
-.brow .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.5)}
-.brow .bf{position:absolute;top:0;bottom:0;border-radius:4px}
-.brow .vl{text-align:right;color:var(--w72)}
-.brow .cc{font-weight:600}
-.sumline{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-top:12px;border-top:1px solid var(--w12);font-size:14px;color:var(--w72)}
-.sumline b{color:#fff}
-.note{border-left:2px solid var(--gm);padding-left:12px;margin:12px 0 0;color:var(--w72);font-size:14px}
-.watch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
-.wp{border:1px solid var(--w12);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
-.wp b{font-weight:600}
-.tfx details{font-size:14px;color:var(--w72)}
-.tfx details summary{cursor:pointer;font-weight:600;color:#fff;font-size:15px}
-.tfx details li{margin:6px 0}
-.s5{grid-column:span 5}.s7{grid-column:span 7}
-@container (max-width:1100px){.s5,.s7{grid-column:1/-1}}
-.drv{margin:0;padding:0;list-style:none;counter-reset:d;display:grid;gap:14px}
-.drv li{counter-increment:d;display:grid;grid-template-columns:36px 1fr;gap:4px 12px}
-.drv li::before{content:counter(d,decimal-leading-zero);font-weight:700;color:var(--g);font-size:20px;grid-row:span 4;line-height:1.2}
-.drv h3{margin:0;font-size:17px;font-weight:700}
-.drv p{margin:0}
-.drv .ev{color:var(--g);font-size:14px}
-.drv .src{display:none;color:var(--w72);font-size:14px}
-.drv .src a{color:var(--b3)}
-.scroll{overflow-x:auto}
-.tbl{width:100%;border-collapse:collapse;font-size:14px}
-.tbl th{text-align:left;font-weight:600;background:var(--g);color:#000;padding:6px 8px}
-.tbl th:first-child{border-radius:8px 0 0 8px}.tbl th:last-child{border-radius:0 8px 8px 0}
-.tbl td{padding:7px 8px;border-bottom:1px solid var(--w12)}
-.tbl .n{text-align:right}
-.tbl td.b{font-weight:700}
-.stk{display:flex;height:14px;border-radius:4px;overflow:hidden;min-width:120px}
-.stk span{display:block;height:100%}
-.rng{display:block;font-size:12px;color:var(--w72);font-weight:400}
-.lead2{font-size:16px;max-width:110ch;margin:0 0 16px}
-.lead2 b{font-weight:700;color:#fff}
-.how{position:absolute;top:16px;right:16px;z-index:5}
-.how summary{list-style:none;cursor:pointer;width:26px;height:26px;border-radius:50%;border:1px solid var(--gm);color:var(--g);font-weight:700;font-size:14px;display:grid;place-items:center;user-select:none}
-.how summary::-webkit-details-marker{display:none}
-.how summary:hover,.how[open] summary{background:var(--g);color:#000}
-.how summary:focus-visible{outline:2px solid var(--g);outline-offset:2px}
-.how p{position:absolute;right:0;top:34px;width:min(340px,80vw);margin:0;background:#000;border:1px solid var(--gm);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.6)}
-.card>.step{padding-right:36px}
-.ovsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
-.ovsum div{background:#000;border-radius:12px;padding:8px 10px;display:grid;gap:4px;justify-items:start}
-.ovsum .k{font-size:13px;color:var(--w72)}
-.ovsum .q{font-weight:700;font-size:15px}
-@container (max-width:520px){.ovsum{grid-template-columns:repeat(2,1fr)}}
-.tbl td.hm{font-variant-numeric:tabular-nums}
-.tbl td .chip{font-size:12px;padding:1px 8px}
-.tfx [hidden]{display:none!important}
-.histbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 10px}
-.histbar .lbl{margin:0}
-.rbtns{display:flex;gap:4px;background:#000;border-radius:999px;padding:3px}
-.rbtns button{font:inherit;font-size:13px;font-weight:600;color:var(--w72);background:transparent;border:0;border-radius:999px;padding:4px 12px;cursor:pointer}
-.rbtns button:hover{color:#fff}
-.rbtns button[aria-pressed="true"]{background:var(--g);color:#000}
-.rbtns button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
-#historico .chart{touch-action:pan-y;cursor:crosshair}
-#historico .selection{fill:rgba(255,210,72,.2);stroke:#FFD248}
-.foot{border-top:1px solid var(--w12);padding-top:14px;font-size:14px;color:var(--w72);display:grid;gap:6px}
-.foot p{margin:0}
-</style>
+<header class="top" id="top">
+  <div class="top-in">
+    <div class="tools"><a class="nextpill" id="nextPill" href="/terminal#catalizador" hidden></a></div>
+    <button class="themebtn" id="themeBtn" type="button" aria-label="Cambiar a tema claro" title="Tema claro / oscuro"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></button>
+  </div>
+  <div class="tape" role="marquee" hidden><div class="tape-in" id="tape"></div></div>
+</header>
+<script src="assets/sentimiento-barra.js"></script>
 
-<div class="tfx">
-  <div class="tfx-top">
-    <span class="tfx-crumb">Terminal · <b>Sentimiento de mercado</b></span>
-    <span class="tfx-sp"></span>
-    <span class="tfx-meta">Datos al cierre del <span data-draw="val" data-source="latest" data-field="date" data-row="0" data-fmt="date">—</span></span>
-    <span class="chip neu" data-draw="chip" data-source="verdict" data-field="motor" data-row="0">—</span>
+<main>
+<section id="sentimiento" class="view on">
+  <div class="sh">
+    <div class="sh-t"><span class="eyebrow">Sentimiento de mercado</span><h1>¿<em>Risk On</em> o Risk Off?</h1>
+      <p class="lead">La lectura diaria del apetito por riesgo para operar divisas: régimen, convicción, por qué estamos aquí y qué puede cambiarlo.</p></div>
+    <span class="stamp">Datos al cierre del <span data-draw="val" data-source="latest" data-field="date" data-row="0" data-fmt="date">—</span></span>
+    <span data-draw="fresh" data-source="latest"></span>
   </div>
 
-  <header id="titulo">
-    <h1 class="tfx-h1">¿<em>Risk On</em> o Risk Off?</h1>
-    <p class="tfx-sub">La lectura diaria del apetito por riesgo para operar divisas: régimen, convicción, por qué estamos aquí y qué puede cambiarlo.</p>
-  </header>
-
-  <div class="g12">
-    <section class="card s4" id="veredicto" data-embeddable>
-      <details class="how"><summary aria-label="Cómo funciona esta sección">?</summary><p>Resume en una sola lectura si el mercado está en modo Risk On o Risk Off. La convicción dice cuántas herramientas independientes respaldan esa lectura: alta cuando coinciden, baja cuando se contradicen. Úsalo como punto de partida de tu sesión, no como señal de entrada.</p></details>
-      <p class="step">Veredicto</p>
-      <div class="reg dash-skeleton" data-draw="regime-big" data-source="verdict" data-field="regime" data-row="0">—</div>
-      <div class="scorerow"><span class="n" data-draw="val" data-source="latest" data-field="score" data-row="0" data-fmt="n1">—</span><span>/ 100 score de riesgo</span><span>(<span data-draw="val" data-source="latest" data-field="chg5" data-row="0" data-fmt="n1s">—</span> en 5 sesiones)</span></div>
-      <div class="gauge" data-draw="pin"></div>
-      <div class="ticks"><span>0 Risk Off</span><span>45 · 55</span><span>Risk On 100</span></div>
-      <p class="lead">Convicción <b data-draw="val" data-source="verdict" data-field="conviction" data-row="0">—</b>: <b data-draw="val" data-source="verdict" data-field="n_off" data-row="0" data-fmt="n0">—</b> de <b data-draw="val" data-source="verdict" data-field="n_total" data-row="0" data-fmt="n0">—</b> señales en Risk Off, <b data-draw="val" data-source="verdict" data-field="n_on" data-row="0" data-fmt="n0">—</b> en Risk On y <b data-draw="val" data-source="verdict" data-field="n_neu" data-row="0" data-fmt="n0">—</b> neutrales.</p>
-      <div class="pil">
-        <span class="nm">Motor del score</span><span class="dt" data-draw="val" data-source="pillars" data-field="detail" data-where="key=motor">—</span><span class="chip neu" data-draw="chip" data-source="pillars" data-field="state" data-where="key=motor">—</span>
-        <span class="nm">Intermercado</span><span class="dt" data-draw="val" data-source="pillars" data-field="detail" data-where="key=inter">—</span><span class="chip neu" data-draw="chip" data-source="pillars" data-field="state" data-where="key=inter">—</span>
-        <span class="nm">Posicionamiento</span><span class="dt" data-draw="val" data-source="pillars" data-field="detail" data-where="key=pos">—</span><span class="chip neu" data-draw="chip" data-source="pillars" data-field="state" data-where="key=pos">—</span>
-        <span class="nm">Volatilidad FX</span><span class="dt" data-draw="val" data-source="pillars" data-field="detail" data-where="key=vol">—</span><span class="chip neu" data-draw="chip" data-source="pillars" data-field="state" data-where="key=vol">—</span>
+  <div class="se-hero">
+    <div class="panel regime" id="veredicto">
+      <div class="se-ph"><div><span class="k">Veredicto</span></div><button type="button" class="po-ib" data-como="como-veredicto" aria-expanded="false" aria-controls="como-veredicto" aria-label="¿Cómo funciona?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7h.01"></path></svg><span>¿Cómo funciona?</span></button></div>
+      <div class="po-info" id="como-veredicto" role="region" aria-label="Cómo funciona" hidden><p>Resume en una sola lectura si el mercado está en modo Risk On o Risk Off. La convicción dice cuántas herramientas independientes respaldan esa lectura: alta cuando coinciden, baja cuando se contradicen. Úsalo como punto de partida de tu sesión, no como señal de entrada.</p></div>
+      <div class="big dash-skeleton" data-draw="regime-big" data-source="verdict" data-field="regime" data-row="0">—</div>
+      <div class="se-score"><b data-draw="val" data-source="latest" data-field="score" data-row="0" data-fmt="n1">—</b><span>/ 100 score de riesgo</span><span><span data-draw="val" data-source="latest" data-field="chg5" data-row="0" data-fmt="n1s">—</span> en 5 sesiones</span></div>
+      <div><div class="gauge" data-draw="pin"></div>
+        <div class="se-ticks"><span>0 Risk Off</span><span>45 · 55</span><span>Risk On 100</span></div></div>
+      <p class="se-conv">Convicción <b data-draw="val" data-source="verdict" data-field="conviction" data-row="0">—</b>: <b data-draw="val" data-source="verdict" data-field="n_off" data-row="0" data-fmt="n0">—</b> de <b data-draw="val" data-source="verdict" data-field="n_total" data-row="0" data-fmt="n0">—</b> señales en Risk Off, <b data-draw="val" data-source="verdict" data-field="n_on" data-row="0" data-fmt="n0">—</b> en Risk On y <b data-draw="val" data-source="verdict" data-field="n_neu" data-row="0" data-fmt="n0">—</b> neutrales.</p>
+      <div class="se-pil">
+        <div><span class="nm">Motor del score</span><span class="dt" data-draw="val" data-source="pillars" data-field="detail" data-where="key=motor">—</span><span class="is flat" data-draw="chip" data-source="pillars" data-field="state" data-where="key=motor">—</span></div>
+        <div><span class="nm">Intermercado</span><span class="dt" data-draw="val" data-source="pillars" data-field="detail" data-where="key=inter">—</span><span class="is flat" data-draw="chip" data-source="pillars" data-field="state" data-where="key=inter">—</span></div>
+        <div><span class="nm">Posicionamiento</span><span class="dt" data-draw="val" data-source="pillars" data-field="detail" data-where="key=pos">—</span><span class="is flat" data-draw="chip" data-source="pillars" data-field="state" data-where="key=pos">—</span></div>
+        <div><span class="nm">Volatilidad FX</span><span class="dt" data-draw="val" data-source="pillars" data-field="detail" data-where="key=vol">—</span><span class="is flat" data-draw="chip" data-source="pillars" data-field="state" data-where="key=vol">—</span></div>
       </div>
-      <div class="facts">
-        <span>Percentil desde 2000: <b data-draw="val" data-source="dist" data-field="pct_below" data-row="0" data-fmt="n0">—</b></span>
-        <span>Racha: <b data-draw="val" data-source="streak" data-field="sessions" data-row="0" data-fmt="n0">—</b> sesiones en <b data-draw="val" data-source="streak" data-field="regime" data-row="0">—</b></span>
-      </div>
-      <p class="step" style="margin-top:4px">Lectura para FX</p>
-      <div data-draw="bias" data-source="latest"></div>
-    </section>
+    </div>
 
-    <section class="card s8" id="historico" data-embeddable>
-      <details class="how"><summary aria-label="Cómo funciona esta sección">?</summary><p>Pone la lectura de hoy en perspectiva: muestra cómo se ha movido el sentimiento desde 2000 y cuándo tocó extremos parecidos. Sirve para saber si estamos en un nivel normal o excepcional.</p></details>
-      <p class="step">Contexto histórico</p>
-      <h2>Score de riesgo semanal desde 2000</h2>
-      <div class="histbar">
-        <p class="lbl">Los puntos marcados son los mínimos del periodo visible. Arrastra sobre el gráfico para ampliar; doble clic para ver todo.</p>
-        <div class="rbtns" role="group" aria-label="Periodo del gráfico">
-          <button type="button" data-range="1" aria-pressed="false">1A</button>
-          <button type="button" data-range="3" aria-pressed="false">3A</button>
-          <button type="button" data-range="5" aria-pressed="false">5A</button>
-          <button type="button" data-range="10" aria-pressed="false">10A</button>
-          <button type="button" data-range="0" aria-pressed="true">Todo</button>
-        </div>
+    <div class="panel" id="historico">
+      <div class="se-ph"><div><span class="hk">Contexto histórico</span><h3>Score de riesgo semanal desde 2000</h3><p class="cap">Los puntos marcados son los mínimos del periodo visible. Arrastra sobre el gráfico para ampliar; doble clic para ver todo.</p></div><button type="button" class="po-ib" data-como="como-historico" aria-expanded="false" aria-controls="como-historico" aria-label="¿Cómo funciona?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7h.01"></path></svg><span>¿Cómo funciona?</span></button></div>
+      <div class="po-info" id="como-historico" role="region" aria-label="Cómo funciona" hidden><p>Pone la lectura de hoy en perspectiva: muestra cómo se ha movido el sentimiento desde 2000 y cuándo tocó extremos parecidos. Sirve para saber si estamos en un nivel normal o excepcional.</p></div>
+      <div class="filters" role="group" aria-label="Periodo del gráfico">
+          <button type="button" class="chip sm" data-range="1" aria-pressed="false">1 año</button>
+          <button type="button" class="chip sm" data-range="3" aria-pressed="false">3 años</button>
+          <button type="button" class="chip sm" data-range="5" aria-pressed="false">5 años</button>
+          <button type="button" class="chip sm" data-range="10" aria-pressed="false">10 años</button>
+          <button type="button" class="chip sm" data-range="0" aria-pressed="true">Todo</button>
       </div>
       <div class="chart" data-draw="hist" data-source="weekly" role="img" aria-label="Línea del score de riesgo semanal de 0 a 100 desde 2000, con bandas de Risk On y Risk Off y los mínimos marcados"></div>
-      <div class="leg"><span><i style="background:#FFD248"></i>Score</span><span><i style="background:rgba(255,210,72,.18)"></i>Risk On (&gt;70)</span><span><i style="background:rgba(7,84,193,.4)"></i>Risk Off (&lt;30)</span></div>
-    </section>
-
-    <section class="card s7" id="drivers" data-embeddable>
-      <details class="how"><summary aria-label="Cómo funciona esta sección">?</summary><p>Explica por qué el mercado está así: los cinco temas macro que hoy mueven el apetito por riesgo, cada uno con el precio que lo confirma. Se actualiza cada día antes de la apertura de NY.</p></details>
-      <p class="step">Por qué estamos aquí</p>
-      <h2>5 drivers del sentimiento actual</h2>
-      <p class="lbl">Macro primero: qué mueve hoy el apetito por riesgo y su evidencia en precios.</p>
-      <ol class="drv" data-draw="drivers" data-source="drivers"></ol>
-    </section>
-
-    <section class="card s5" id="overnight" data-embeddable>
-      <details class="how"><summary aria-label="Cómo funciona esta sección">?</summary><p>Muestra lo que pasó mientras NY estaba cerrado: cuánto se movió cada activo en Asia, en Europa y en lo que va de NY. Te dice si el sentimiento llega reforzado o corrigiendo a tu sesión.</p></details>
-      <p class="step">Contexto overnight</p>
-      <h2>Qué pasó antes y durante la apertura de NY</h2>
-      <p class="lbl" data-draw="val" data-source="drivers" data-field="evidencia" data-where="tipo=overnight">—</p>
-      <p style="margin:0 0 14px" data-draw="val" data-source="drivers" data-field="texto" data-where="tipo=overnight">—</p>
-      <div class="ovsum" data-draw="ovsum" data-source="overnight"></div>
-      <div class="scroll">
-        <table class="tbl" data-source="overnight" data-row-key="instrumento">
-          <thead><tr><th data-field="instrumento">Cambio % desde el cierre de NY</th><th data-field="asia" class="n">Asia</th><th data-field="europa" class="n">Europa</th><th data-field="ny" class="n">NY</th><th data-field="total" class="n">Total</th><th>Lectura</th></tr></thead>
-          <tbody data-draw="overnight"></tbody>
-        </table>
-      </div>
-      <div class="scroll" style="margin-top:14px">
-        <table class="tbl" data-source="regional" data-row-key="indice">
-          <thead><tr><th data-field="indice">Cierre regional</th><th data-field="region">Región</th><th data-field="cambio_pct" class="n">Cambio %</th></tr></thead>
-          <tbody data-draw="regional"></tbody>
-        </table>
-      </div>
-      <p class="note">Dorado: el movimiento apoya Risk On. Azul: apoya Risk Off. Gris: sin lectura clara. El bono se lee junto con la bolsa y el oro junto con el dólar, como lo lee un desk. Asia: 17:00 a 03:00 ET · Europa: 03:00 a 08:00 ET · NY: desde las 08:00 ET.</p>
-    </section>
-
-    <section class="card s12" id="probabilidad" data-embeddable>
-      <details class="how"><summary aria-label="Cómo funciona esta sección">?</summary><p>Responde si el sentimiento actual suele durar o girar. Revisa qué pasó cuando el mercado estuvo en una situación parecida a la de hoy y lo resume en porcentajes a 1, 4 y 12 semanas. El rango debajo de cada % indica qué tan firme es ese número. No es una predicción.</p></details>
-      <p class="step">Probabilidad</p>
-      <h2>¿El sentimiento sigue en esta dirección o cambia?</h2>
-      <p class="lbl">Qué pasó después cuando el mercado estuvo como hoy, desde 2000</p>
-      <p class="lead2">En <b data-draw="val" data-source="prob_meta" data-field="casos" data-row="0" data-fmt="n0">—</b> situaciones parecidas desde 2000, el sentimiento seguía en <b data-draw="val" data-source="prob_meta" data-field="side" data-row="0">—</b> una semana después el <b data-draw="val" data-source="prob_meta" data-field="p_cont_1" data-row="0" data-fmt="pct0">—</b> de las veces, a 4 semanas el <b data-draw="val" data-source="prob_meta" data-field="p_cont_4" data-row="0" data-fmt="pct0">—</b> y a 12 semanas el <b data-draw="val" data-source="prob_meta" data-field="p_cont_12" data-row="0" data-fmt="pct0">—</b>. En el <b data-draw="val" data-source="prob_meta" data-field="p_exit_12" data-row="0" data-fmt="pct0">—</b> de los casos cambió de lado al menos una vez dentro de 12 semanas; lo típico fue que tardara <b data-draw="val" data-source="prob_meta" data-field="exit_med" data-row="0" data-fmt="weeks">—</b> semanas.</p>
-      <div class="g12">
-        <div class="s7">
-          <div class="scroll">
-            <table class="tbl" data-source="prob" data-row-key="horizonte">
-              <thead><tr><th data-field="horizonte">Horizonte</th><th>Distribución</th><th data-field="p_off" class="n">Risk Off (&lt;45)</th><th data-field="p_neu" class="n">Neutral</th><th data-field="p_on" class="n">Risk On (&gt;55)</th><th data-field="mediana" class="n">Score mediano</th><th data-field="casos" class="n">Casos</th></tr></thead>
-              <tbody data-draw="prob"></tbody>
-            </table>
-          </div>
-          <div class="leg"><span><i style="background:#0754C1"></i>Risk Off</span><span><i style="background:#5a5a5a"></i>Neutral</span><span><i style="background:#FFD248"></i>Risk On</span></div>
-        </div>
-        <div class="s5">
-          <div class="chart" style="min-height:240px" data-draw="fan" data-source="analog_path latest" role="img" aria-label="Camino típico del sentimiento en las 12 semanas siguientes en situaciones parecidas, con su rango probable"></div>
-          <div class="leg"><span><i style="background:#FFD248;height:2px"></i>Camino típico</span><span><i style="background:rgba(255,210,72,.25)"></i>Rango probable</span></div>
-        </div>
-      </div>
-      <p class="note">Son frecuencias del pasado, no una predicción. Debajo de cada % va su rango probable.</p>
-    </section>
-
-    <section class="card s4" id="motor" data-embeddable hidden>
-      <details class="how"><summary aria-label="Cómo funciona esta sección">?</summary><p>Son los cinco termómetros de la lectura principal: miedo en acciones, estrés en crédito, divisas de carry, bolsa y bonos. Cada uno va de 0 (Risk Off) a 100 (Risk On) y la línea muestra hacia dónde se mueve.</p></details>
-      <p class="step">Capa 1 · Motor del score</p>
-      <h2>Qué compone el score</h2>
-      <p class="lbl">Sub-score 0-100 (100 = Risk On) · tendencia de las últimas 40 sesiones</p>
-      <div class="comp"><span class="nm">VIX</span><span class="sc" data-draw="val" data-source="contrib" data-field="sub" data-where="comp=VIX" data-fmt="n0">—</span><div class="spark" data-draw="spark-comp" data-k="s_vix" data-source="rr"></div><span class="chip neu" data-draw="chip" data-source="contrib" data-field="state" data-where="comp=VIX">—</span><span class="rd" data-draw="val" data-source="contrib" data-field="lectura" data-where="comp=VIX">—</span></div>
-      <div class="comp"><span class="nm">Crédito HY</span><span class="sc" data-draw="val" data-source="contrib" data-field="sub" data-where="comp=Crédito HY" data-fmt="n0">—</span><div class="spark" data-draw="spark-comp" data-k="s_hy" data-source="rr"></div><span class="chip neu" data-draw="chip" data-source="contrib" data-field="state" data-where="comp=Crédito HY">—</span><span class="rd" data-draw="val" data-source="contrib" data-field="lectura" data-where="comp=Crédito HY">—</span></div>
-      <div class="comp"><span class="nm">AUD/JPY</span><span class="sc" data-draw="val" data-source="contrib" data-field="sub" data-where="comp=AUD/JPY" data-fmt="n0">—</span><div class="spark" data-draw="spark-comp" data-k="s_audjpy" data-source="rr"></div><span class="chip neu" data-draw="chip" data-source="contrib" data-field="state" data-where="comp=AUD/JPY">—</span><span class="rd" data-draw="val" data-source="contrib" data-field="lectura" data-where="comp=AUD/JPY">—</span></div>
-      <div class="comp"><span class="nm">S&amp;P 500</span><span class="sc" data-draw="val" data-source="contrib" data-field="sub" data-where="comp=S%26P 500" data-fmt="n0">—</span><div class="spark" data-draw="spark-comp" data-k="s_spx" data-source="rr"></div><span class="chip neu" data-draw="chip" data-source="contrib" data-field="state" data-where="comp=S%26P 500">—</span><span class="rd" data-draw="val" data-source="contrib" data-field="lectura" data-where="comp=S%26P 500">—</span></div>
-      <div class="comp"><span class="nm">UST 10Y</span><span class="sc" data-draw="val" data-source="contrib" data-field="sub" data-where="comp=UST 10Y" data-fmt="n0">—</span><div class="spark" data-draw="spark-comp" data-k="s_ust10y" data-source="rr"></div><span class="chip neu" data-draw="chip" data-source="contrib" data-field="state" data-where="comp=UST 10Y">—</span><span class="rd" data-draw="val" data-source="contrib" data-field="lectura" data-where="comp=UST 10Y">—</span></div>
-          </section>
-
-    <section class="card s8" id="intermercado" data-embeddable hidden>
-      <details class="how"><summary aria-label="Cómo funciona esta sección">?</summary><p>Compara activos de riesgo contra activos refugio. Si el lado de riesgo gana terreno, respalda el Risk On; si lo pierde, respalda el Risk Off. Es una segunda opinión independiente.</p></details>
-      <p class="step">Capa 2 · Confirmación intermercado</p>
-      <h2>Ratios: activos de riesgo frente a activos refugio</h2>
-      <p class="lbl">Último año. La línea blanca marca la tendencia de referencia.</p>
-      <div class="rgrid">
-        <div class="rc"><div class="hd"><span class="nm">AUD/JPY</span><span class="chip neu" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=audjpy">—</span></div><p class="ds">Carry G10 frente a refugio</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=audjpy" data-fmt="n2">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=audjpy" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="audjpy" data-source="ratios"></div></div>
-        <div class="rc"><div class="hd"><span class="nm">MXN/JPY</span><span class="chip neu" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=mxnjpy">—</span></div><p class="ds">Carry emergente frente a refugio</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=mxnjpy" data-fmt="n3">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=mxnjpy" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="mxnjpy" data-source="ratios"></div></div>
-        <div class="rc"><div class="hd"><span class="nm">Cobre/Oro</span><span class="chip neu" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=copper_gold">—</span></div><p class="ds">Crecimiento global frente a refugio (×1000)</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=copper_gold" data-fmt="n3">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=copper_gold" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="copper_gold" data-source="ratios"></div></div>
-        <div class="rc"><div class="hd"><span class="nm">HYG/IEF</span><span class="chip neu" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=hyg_ief">—</span></div><p class="ds">Crédito high yield frente a Treasuries</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=hyg_ief" data-fmt="n3">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=hyg_ief" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="hyg_ief" data-source="ratios"></div></div>
-        <div class="rc"><div class="hd"><span class="nm">XLY/XLP</span><span class="chip neu" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=xly_xlp">—</span></div><p class="ds">Consumo discrecional frente a básico</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=xly_xlp" data-fmt="n3">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=xly_xlp" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="xly_xlp" data-source="ratios"></div></div>
-        <div class="rc"><div class="hd"><span class="nm">SPHB/SPLV</span><span class="chip neu" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=sphb_splv">—</span></div><p class="ds">Acciones de alta beta frente a baja volatilidad</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=sphb_splv" data-fmt="n3">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=sphb_splv" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="sphb_splv" data-source="ratios"></div></div>
-      </div>
-    </section>
-
-    <section class="card s6" id="posicionamiento" data-embeddable hidden>
-      <details class="how"><summary aria-label="Cómo funciona esta sección">?</summary><p>Muestra cómo están apostados los grandes especuladores en futuros de divisas. Si cargan divisas de riesgo, respaldan el Risk On; si cargan refugios, el Risk Off. Los extremos avisan que una apuesta está saturada.</p></details>
-      <p class="step">Capa 3 · Posicionamiento (COT)</p>
-      <h2>¿Los especuladores apuestan al riesgo o al refugio?</h2>
-      <p class="lbl">Fondos apalancados, de 0 (muy cortos) a 100 (muy largos) frente a su historia reciente. Reporte CFTC del <span data-draw="val" data-source="cot_latest" data-field="date" data-row="0" data-fmt="date">—</span>.</p>
-      <div class="cgrp"><div class="gl">Divisas pro-riesgo</div><div data-draw="cotbars" data-k="AUD,NZD,MXN" data-source="cot_latest"></div></div>
-      <div class="cgrp"><div class="gl">Divisas refugio</div><div data-draw="cotbars" data-k="JPY,CHF" data-source="cot_latest"></div></div>
-      <div class="cgrp"><div class="gl">Referencia (no entran en la señal)</div><div data-draw="cotbars" data-k="USD (DXY),EUR,GBP,CAD" data-source="cot_latest"></div></div>
-      <div class="sumline"><span>Pro-riesgo <b data-draw="val" data-source="cot_signal" data-field="pro" data-row="0" data-fmt="n0">—</b></span><span>Refugio <b data-draw="val" data-source="cot_signal" data-field="haven" data-row="0" data-fmt="n0">—</b></span><span>Diferencia <b data-draw="val" data-source="cot_signal" data-field="diff" data-row="0" data-fmt="n0s">—</b></span><span class="chip neu" data-draw="chip" data-source="cot_signal" data-field="state" data-row="0">—</span></div>
-      <p class="note">Extremos (≤10 o ≥90): <span data-draw="val" data-source="cot_signal" data-field="crowded" data-row="0">—</span>. Una posición extrema confirma la tendencia, pero también aumenta el riesgo de un cierre forzado si el régimen gira.</p>
-    </section>
-
-    <section class="card s6" id="volatilidad" data-embeddable hidden>
-      <details class="how"><summary aria-label="Cómo funciona esta sección">?</summary><p>Mide qué tan agitadas están las divisas y si esa agitación tiende a crecer. La tensión suele acompañar al Risk Off y la calma al Risk On.</p></details>
-      <p class="step">Capa 4 · Volatilidad FX</p>
-      <h2>¿Calma o tensión en divisas?</h2>
-      <p class="lbl">Qué tan agitada está cada divisa frente al USD comparada con el último año (0 calma, 100 máxima tensión)</p>
-      <div data-draw="volbars" data-source="vol_latest"></div>
-      <div class="sumline"><span>Nivel de tensión <b data-draw="val" data-source="vol_signal" data-field="avg_pctl" data-row="0" data-fmt="n0">—</b></span><span class="chip neu" data-draw="chip" data-source="vol_signal" data-field="state" data-row="0">—</span></div>
-          </section>
-
-    <section class="card s12" id="vigilar" data-embeddable hidden>
-      <details class="how"><summary aria-label="Cómo funciona esta sección">?</summary><p>Lista las señales que todavía no coinciden con el veredicto. Son las primeras a mirar: si se alinean, la lectura gana fuerza; si las demás empiezan a girar, puede venir un cambio de régimen.</p></details>
-      <p class="step">Qué vigilar</p>
-      <h2>Señales que todavía no acompañan al veredicto</h2>
-      <p class="lbl">Si estas señales pasan al lado del veredicto, la convicción sube. Si las que ya lo acompañan empiezan a girar, el régimen pierde fuerza.</p>
-      <div class="watch" data-draw="watch" data-source="signals verdict"></div>
-    </section>
+      <div class="legend"><span><i class="sw ln" style="background:var(--ink)"></i>Score</span><span><i class="sw" style="background:color-mix(in srgb,var(--hot) 30%,transparent)"></i>Risk On (&gt;70)</span><span><i class="sw" style="background:color-mix(in srgb,var(--cool) 30%,transparent)"></i>Risk Off (&lt;30)</span></div>
+    </div>
   </div>
 
-</div>
+  <div class="panel se-fx" id="lectura">
+    <span class="hk">Lectura para FX</span>
+    <div class="sesgo">
+      <div class="st"><span class="k">Qué implica</span><span class="n" data-draw="bias" data-k="txt" data-source="latest">—</span></div>
+      <div class="st"><span class="k">Tienden a ganar</span><div class="se-tags" data-draw="bias" data-k="up" data-source="latest">—</div></div>
+      <div class="st"><span class="k">Tienden a ceder</span><div class="se-tags" data-draw="bias" data-k="dn" data-source="latest">—</div></div>
+      <div class="st"><span class="k">Racha</span><b data-draw="racha" data-source="streak">—</b><span class="n">Percentil desde 2000: <span data-draw="val" data-source="dist" data-field="pct_below" data-row="0" data-fmt="n0">—</span></span></div>
+    </div>
+  </div>
+
+  <div class="panel" id="drivers">
+    <div class="se-ph"><div><span class="hk">Por qué estamos aquí</span><h3>5 drivers del sentimiento actual</h3><p class="cap">Macro primero: qué mueve hoy el apetito por riesgo y su evidencia en precios.</p></div><button type="button" class="po-ib" data-como="como-drivers" aria-expanded="false" aria-controls="como-drivers" aria-label="¿Cómo funciona?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7h.01"></path></svg><span>¿Cómo funciona?</span></button></div>
+      <div class="po-info" id="como-drivers" role="region" aria-label="Cómo funciona" hidden><p>Explica por qué el mercado está así: los cinco temas macro que hoy mueven el apetito por riesgo, cada uno con el precio que lo confirma. Se actualiza cada día antes de la apertura de NY.</p></div>
+    <ol class="drv" data-draw="drivers" data-source="drivers"></ol>
+  </div>
+
+  <div class="panel" id="overnight">
+    <div class="se-ph"><div><span class="hk">Contexto overnight</span><h3>Qué pasó antes y durante la apertura de NY</h3><p class="cap se-lbl" data-draw="val" data-source="drivers" data-field="evidencia" data-where="tipo=overnight">—</p></div><button type="button" class="po-ib" data-como="como-overnight" aria-expanded="false" aria-controls="como-overnight" aria-label="¿Cómo funciona?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7h.01"></path></svg><span>¿Cómo funciona?</span></button></div>
+      <div class="po-info" id="como-overnight" role="region" aria-label="Cómo funciona" hidden><p>Muestra lo que pasó mientras NY estaba cerrado: cuánto se movió cada activo en Asia, en Europa y en lo que va de NY. Te dice si el sentimiento llega reforzado o corrigiendo a tu sesión.</p></div>
+    <p class="se-lbl" style="margin:0;max-width:110ch" data-draw="val" data-source="drivers" data-field="texto" data-where="tipo=overnight">—</p>
+    <div class="se-ov" data-draw="ovsum" data-source="overnight"></div>
+    <div class="split">
+      <div class="scroll"><table data-source="overnight" data-row-key="instrumento">
+          <thead><tr><th data-field="instrumento">Cambio % desde el cierre de NY</th><th data-field="asia" class="num">Asia</th><th data-field="europa" class="num">Europa</th><th data-field="ny" class="num">NY</th><th data-field="total" class="num">Total</th><th>Lectura</th></tr></thead>
+          <tbody data-draw="overnight"></tbody>
+        </table></div>
+      <div class="scroll"><table data-source="regional" data-row-key="indice">
+          <thead><tr><th data-field="indice">Cierre regional</th><th data-field="region">Región</th><th data-field="cambio_pct" class="num">Cambio %</th></tr></thead>
+          <tbody data-draw="regional"></tbody>
+        </table></div>
+    </div>
+    <p class="note">Dorado: el movimiento apoya Risk On. Azul: apoya Risk Off. Gris: sin lectura clara. El bono se lee junto con la bolsa y el oro junto con el dólar, como lo lee un desk. Asia: 17:00 a 03:00 ET · Europa: 03:00 a 08:00 ET · NY: desde las 08:00 ET.</p>
+  </div>
+
+  <div class="panel" id="probabilidad">
+    <div class="se-ph"><div><span class="hk">Probabilidad</span><h3>¿El sentimiento sigue en esta dirección o cambia?</h3><p class="cap">Qué pasó después cuando el mercado estuvo como hoy, desde 2000</p></div><button type="button" class="po-ib" data-como="como-probabilidad" aria-expanded="false" aria-controls="como-probabilidad" aria-label="¿Cómo funciona?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7h.01"></path></svg><span>¿Cómo funciona?</span></button></div>
+      <div class="po-info" id="como-probabilidad" role="region" aria-label="Cómo funciona" hidden><p>Responde si el sentimiento actual suele durar o girar. Revisa qué pasó cuando el mercado estuvo en una situación parecida a la de hoy y lo resume en porcentajes a 1, 4 y 12 semanas. El rango debajo de cada % indica qué tan firme es ese número. No es una predicción.</p></div>
+    <p style="margin:0;max-width:110ch">En <b data-draw="val" data-source="prob_meta" data-field="casos" data-row="0" data-fmt="n0">—</b> situaciones parecidas desde 2000, el sentimiento seguía en <b data-draw="val" data-source="prob_meta" data-field="side" data-row="0">—</b> una semana después el <b data-draw="val" data-source="prob_meta" data-field="p_cont_1" data-row="0" data-fmt="pct0">—</b> de las veces, a 4 semanas el <b data-draw="val" data-source="prob_meta" data-field="p_cont_4" data-row="0" data-fmt="pct0">—</b> y a 12 semanas el <b data-draw="val" data-source="prob_meta" data-field="p_cont_12" data-row="0" data-fmt="pct0">—</b>. En el <b data-draw="val" data-source="prob_meta" data-field="p_exit_12" data-row="0" data-fmt="pct0">—</b> de los casos cambió de lado al menos una vez dentro de 12 semanas; lo típico fue que tardara <b data-draw="val" data-source="prob_meta" data-field="exit_med" data-row="0" data-fmt="weeks">—</b> semanas.</p>
+    <div class="split prob">
+      <div style="display:grid;gap:16px"><div class="scroll"><table data-source="prob" data-row-key="horizonte">
+              <thead><tr><th data-field="horizonte">Horizonte</th><th>Distribución</th><th data-field="p_off" class="num">Risk Off (&lt;45)</th><th data-field="p_neu" class="num">Neutral</th><th data-field="p_on" class="num">Risk On (&gt;55)</th><th data-field="mediana" class="num">Score mediano</th><th data-field="casos" class="num">Casos</th></tr></thead>
+              <tbody data-draw="prob"></tbody>
+            </table></div>
+        <div class="legend"><span><i class="sw se-off"></i>Risk Off</span><span><i class="sw se-neu"></i>Neutral</span><span><i class="sw se-on"></i>Risk On</span></div></div>
+      <div style="display:grid;gap:12px"><div class="chart" data-draw="fan" data-source="analog_path latest" role="img" aria-label="Camino típico del sentimiento en las 12 semanas siguientes en situaciones parecidas, con su rango probable"></div>
+        <div class="legend"><span><i class="sw ln" style="background:var(--accent)"></i>Camino típico</span><span><i class="sw" style="background:color-mix(in srgb,var(--hot) 25%,transparent)"></i>Rango probable</span></div></div>
+    </div>
+    <p class="note">Son frecuencias del pasado, no una predicción. Debajo de cada % va su rango probable.</p>
+  </div>
+
+  <div class="panel" id="motor" hidden>
+    <div class="se-ph"><div><span class="hk">Capa 1 · Motor del score</span><h3>Qué compone el score</h3><p class="cap">Sub-score 0-100 (100 = Risk On) · tendencia de las últimas 40 sesiones</p></div><button type="button" class="po-ib" data-como="como-motor" aria-expanded="false" aria-controls="como-motor" aria-label="¿Cómo funciona?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7h.01"></path></svg><span>¿Cómo funciona?</span></button></div>
+      <div class="po-info" id="como-motor" role="region" aria-label="Cómo funciona" hidden><p>Son los cinco termómetros de la lectura principal: miedo en acciones, estrés en crédito, divisas de carry, bolsa y bonos. Cada uno va de 0 (Risk Off) a 100 (Risk On) y la línea muestra hacia dónde se mueve.</p></div>
+    <div class="comp"><span class="nm">VIX</span><span class="sc" data-draw="val" data-source="contrib" data-field="sub" data-where="comp=VIX" data-fmt="n0">—</span><div class="spark" data-draw="spark-comp" data-k="s_vix" data-source="rr"></div><span class="is flat" data-draw="chip" data-source="contrib" data-field="state" data-where="comp=VIX">—</span><span class="rd" data-draw="val" data-source="contrib" data-field="lectura" data-where="comp=VIX">—</span></div>
+      <div class="comp"><span class="nm">Crédito HY</span><span class="sc" data-draw="val" data-source="contrib" data-field="sub" data-where="comp=Crédito HY" data-fmt="n0">—</span><div class="spark" data-draw="spark-comp" data-k="s_hy" data-source="rr"></div><span class="is flat" data-draw="chip" data-source="contrib" data-field="state" data-where="comp=Crédito HY">—</span><span class="rd" data-draw="val" data-source="contrib" data-field="lectura" data-where="comp=Crédito HY">—</span></div>
+      <div class="comp"><span class="nm">AUD/JPY</span><span class="sc" data-draw="val" data-source="contrib" data-field="sub" data-where="comp=AUD/JPY" data-fmt="n0">—</span><div class="spark" data-draw="spark-comp" data-k="s_audjpy" data-source="rr"></div><span class="is flat" data-draw="chip" data-source="contrib" data-field="state" data-where="comp=AUD/JPY">—</span><span class="rd" data-draw="val" data-source="contrib" data-field="lectura" data-where="comp=AUD/JPY">—</span></div>
+      <div class="comp"><span class="nm">S&amp;P 500</span><span class="sc" data-draw="val" data-source="contrib" data-field="sub" data-where="comp=S%26P 500" data-fmt="n0">—</span><div class="spark" data-draw="spark-comp" data-k="s_spx" data-source="rr"></div><span class="is flat" data-draw="chip" data-source="contrib" data-field="state" data-where="comp=S%26P 500">—</span><span class="rd" data-draw="val" data-source="contrib" data-field="lectura" data-where="comp=S%26P 500">—</span></div>
+      <div class="comp"><span class="nm">UST 10Y</span><span class="sc" data-draw="val" data-source="contrib" data-field="sub" data-where="comp=UST 10Y" data-fmt="n0">—</span><div class="spark" data-draw="spark-comp" data-k="s_ust10y" data-source="rr"></div><span class="is flat" data-draw="chip" data-source="contrib" data-field="state" data-where="comp=UST 10Y">—</span><span class="rd" data-draw="val" data-source="contrib" data-field="lectura" data-where="comp=UST 10Y">—</span></div>
+  </div>
+
+  <div class="panel" id="intermercado" hidden>
+    <div class="se-ph"><div><span class="hk">Capa 2 · Confirmación intermercado</span><h3>Ratios: activos de riesgo frente a activos refugio</h3><p class="cap">Último año. La línea blanca marca la tendencia de referencia.</p></div><button type="button" class="po-ib" data-como="como-intermercado" aria-expanded="false" aria-controls="como-intermercado" aria-label="¿Cómo funciona?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7h.01"></path></svg><span>¿Cómo funciona?</span></button></div>
+      <div class="po-info" id="como-intermercado" role="region" aria-label="Cómo funciona" hidden><p>Compara activos de riesgo contra activos refugio. Si el lado de riesgo gana terreno, respalda el Risk On; si lo pierde, respalda el Risk Off. Es una segunda opinión independiente.</p></div>
+    <div class="rgrid">
+        <div class="rc"><div class="hd"><span class="nm">AUD/JPY</span><span class="is flat" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=audjpy">—</span></div><p class="ds">Carry G10 frente a refugio</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=audjpy" data-fmt="n2">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=audjpy" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="audjpy" data-source="ratios"></div></div>
+        <div class="rc"><div class="hd"><span class="nm">MXN/JPY</span><span class="is flat" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=mxnjpy">—</span></div><p class="ds">Carry emergente frente a refugio</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=mxnjpy" data-fmt="n3">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=mxnjpy" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="mxnjpy" data-source="ratios"></div></div>
+        <div class="rc"><div class="hd"><span class="nm">Cobre/Oro</span><span class="is flat" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=copper_gold">—</span></div><p class="ds">Crecimiento global frente a refugio (×1000)</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=copper_gold" data-fmt="n3">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=copper_gold" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="copper_gold" data-source="ratios"></div></div>
+        <div class="rc"><div class="hd"><span class="nm">HYG/IEF</span><span class="is flat" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=hyg_ief">—</span></div><p class="ds">Crédito high yield frente a Treasuries</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=hyg_ief" data-fmt="n3">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=hyg_ief" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="hyg_ief" data-source="ratios"></div></div>
+        <div class="rc"><div class="hd"><span class="nm">XLY/XLP</span><span class="is flat" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=xly_xlp">—</span></div><p class="ds">Consumo discrecional frente a básico</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=xly_xlp" data-fmt="n3">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=xly_xlp" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="xly_xlp" data-source="ratios"></div></div>
+        <div class="rc"><div class="hd"><span class="nm">SPHB/SPLV</span><span class="is flat" data-draw="chip" data-source="ratios_latest" data-field="state" data-where="ratio=sphb_splv">—</span></div><p class="ds">Acciones de alta beta frente a baja volatilidad</p><div class="vv"><span class="v" data-draw="val" data-source="ratios_latest" data-field="value" data-where="ratio=sphb_splv" data-fmt="n3">—</span><span class="c"><span data-draw="val" data-source="ratios_latest" data-field="chg20" data-where="ratio=sphb_splv" data-fmt="pct2s">—</span> en 20 sesiones</span></div><div class="spark" data-draw="spark-ratio" data-k="sphb_splv" data-source="ratios"></div></div>
+      </div>
+  </div>
+
+  <div class="panel" id="posicionamiento" hidden>
+    <div class="se-ph"><div><span class="hk">Capa 3 · Posicionamiento (COT)</span><h3>¿Los especuladores apuestan al riesgo o al refugio?</h3><p class="cap">Fondos apalancados, de 0 (muy cortos) a 100 (muy largos) frente a su historia reciente. Reporte CFTC del <span data-draw="val" data-source="cot_latest" data-field="date" data-row="0" data-fmt="date">—</span>.</p></div><button type="button" class="po-ib" data-como="como-posicionamiento" aria-expanded="false" aria-controls="como-posicionamiento" aria-label="¿Cómo funciona?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7h.01"></path></svg><span>¿Cómo funciona?</span></button></div>
+      <div class="po-info" id="como-posicionamiento" role="region" aria-label="Cómo funciona" hidden><p>Muestra cómo están apostados los grandes especuladores en futuros de divisas. Si cargan divisas de riesgo, respaldan el Risk On; si cargan refugios, el Risk Off. Los extremos avisan que una apuesta está saturada.</p></div>
+    <div class="cgrp"><div class="gl">Divisas pro-riesgo</div><div data-draw="cotbars" data-k="AUD,NZD,MXN" data-source="cot_latest"></div></div>
+      <div class="cgrp"><div class="gl">Divisas refugio</div><div data-draw="cotbars" data-k="JPY,CHF" data-source="cot_latest"></div></div>
+      <div class="cgrp"><div class="gl">Referencia (no entran en la señal)</div><div data-draw="cotbars" data-k="USD (DXY),EUR,GBP,CAD" data-source="cot_latest"></div></div>
+      <div class="sumline"><span>Pro-riesgo <b data-draw="val" data-source="cot_signal" data-field="pro" data-row="0" data-fmt="n0">—</b></span><span>Refugio <b data-draw="val" data-source="cot_signal" data-field="haven" data-row="0" data-fmt="n0">—</b></span><span>Diferencia <b data-draw="val" data-source="cot_signal" data-field="diff" data-row="0" data-fmt="n0s">—</b></span><span class="is flat" data-draw="chip" data-source="cot_signal" data-field="state" data-row="0">—</span></div>
+      <p class="note">Extremos (≤10 o ≥90): <span data-draw="val" data-source="cot_signal" data-field="crowded" data-row="0">—</span>. Una posición extrema confirma la tendencia, pero también aumenta el riesgo de un cierre forzado si el régimen gira.</p>
+  </div>
+
+  <div class="panel" id="volatilidad" hidden>
+    <div class="se-ph"><div><span class="hk">Capa 4 · Volatilidad FX</span><h3>¿Calma o tensión en divisas?</h3><p class="cap">Qué tan agitada está cada divisa frente al USD comparada con el último año (0 calma, 100 máxima tensión)</p></div><button type="button" class="po-ib" data-como="como-volatilidad" aria-expanded="false" aria-controls="como-volatilidad" aria-label="¿Cómo funciona?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7h.01"></path></svg><span>¿Cómo funciona?</span></button></div>
+      <div class="po-info" id="como-volatilidad" role="region" aria-label="Cómo funciona" hidden><p>Mide qué tan agitadas están las divisas y si esa agitación tiende a crecer. La tensión suele acompañar al Risk Off y la calma al Risk On.</p></div>
+    <div data-draw="volbars" data-source="vol_latest"></div>
+      <div class="sumline"><span>Nivel de tensión <b data-draw="val" data-source="vol_signal" data-field="avg_pctl" data-row="0" data-fmt="n0">—</b></span><span class="is flat" data-draw="chip" data-source="vol_signal" data-field="state" data-row="0">—</span></div>
+  </div>
+
+  <div class="panel" id="vigilar" hidden>
+    <div class="se-ph"><div><span class="hk">Qué vigilar</span><h3>Señales que todavía no acompañan al veredicto</h3><p class="cap">Si estas señales pasan al lado del veredicto, la convicción sube. Si las que ya lo acompañan empiezan a girar, el régimen pierde fuerza.</p></div><button type="button" class="po-ib" data-como="como-vigilar" aria-expanded="false" aria-controls="como-vigilar" aria-label="¿Cómo funciona?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7h.01"></path></svg><span>¿Cómo funciona?</span></button></div>
+      <div class="po-info" id="como-vigilar" role="region" aria-label="Cómo funciona" hidden><p>Lista las señales que todavía no coinciden con el veredicto. Son las primeras a mirar: si se alinean, la lectura gana fuerza; si las demás empiezan a girar, puede venir un cambio de régimen.</p></div>
+    <div class="watch" data-draw="watch" data-source="signals verdict"></div>
+  </div>
+</section>
+</main>
 
 <script>
 {
@@ -673,9 +590,10 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     }
   });
 
-  const div = d3.piecewise(d3.interpolateRgb, ['#0754C1', '#5a5a5a', '#FFD248']);
-  const divCol = (s) => div(Math.max(0, Math.min(100, s)) / 100);
-  const txtCol = (s) => s < 45 ? '#8EA9FF' : s <= 55 ? '#d0d0d0' : '#FFD248';
+  // Los colores van como variables del tema: al cambiar entre día y noche no hay que volver a dibujar.
+  const mez = (c, p) => `color-mix(in srgb,var(--${c}) ${Math.round(p)}%,transparent)`;
+  const divCol = (s) => s < 45 ? 'var(--cool)' : s <= 55 ? 'var(--muted)' : 'var(--hot)';
+  const txtCol = (s) => s < 45 ? 'var(--cool)' : s <= 55 ? 'var(--ink)' : 'var(--hot)';
   const fmtDate = d3.utcFormat('%d/%m/%Y');
   const sg = (v, s) => (v > 0 ? '+' : '') + s;
   const FMT = {
@@ -702,7 +620,7 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     return d.data[+(el.dataset.row || 0)] || null;
   };
   const unsk = (el) => { if (dash.data(el.dataset.source).status !== 'loading') el.classList.remove('dash-skeleton'); };
-  const CLS = {'Risk On': 'on', 'Risk Off': 'off', 'Neutral': 'neu'};
+  const CLS = {'Risk On': 'hot', 'Risk Off': 'cold', 'Neutral': 'flat'};
 
   dash.draw('val', (el) => {
     const r = rowOf(el);
@@ -715,7 +633,7 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     const r = rowOf(el);
     const v = r ? r[el.dataset.field] : null;
     el.textContent = v == null ? '—' : v;
-    el.className = 'chip ' + (CLS[v] || 'neu');
+    el.className = 'is ' + (CLS[v] || 'flat');
   });
 
   dash.draw('regime-big', (el) => {
@@ -729,36 +647,48 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     const d = dash.data('latest');
     el.replaceChildren();
     if (d.status !== 'ok' || !d.data.length) return;
-    const p = document.createElement('div'); p.className = 'pin';
+    const p = document.createElement('i');
     p.style.left = Math.max(0, Math.min(100, d.data[0].score)) + '%';
     el.append(p);
   });
 
   dash.draw('bias', (el) => {
-    const d = dash.data('latest');
+    const d = dash.data('latest'), k = el.dataset.k;
     el.replaceChildren();
-    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
-    const b = BIAS[d.data[0].regime];
-    const add = (label, list, cls) => {
-      if (!list.length) return;
-      const p = document.createElement('div'); p.style.margin = '4px 0';
-      const s = document.createElement('span'); s.className = 'muted'; s.style.marginRight = '8px'; s.style.fontSize = '14px'; s.textContent = label;
-      p.append(s);
-      for (const c of list) { const x = document.createElement('span'); x.className = 'pill ' + cls; x.textContent = c; p.append(x); }
-      el.append(p);
-    };
-    add('Tienden a ganar', b.up, 'up');
-    add('Tienden a ceder', b.dn, 'dn');
-    const t = document.createElement('p'); t.className = 'muted'; t.style.margin = '4px 0 0'; t.style.fontSize = '14px'; t.textContent = b.txt;
-    el.append(t);
+    const v = d.status === 'ok' && d.data.length ? BIAS[d.data[0].regime][k] : null;
+    if (!v || !v.length) { el.textContent = v ? 'Ninguna' : '—'; return; }
+    if (k === 'txt') { el.textContent = v; return; }
+    for (const c of v) { const x = document.createElement('span'); x.className = 'pts ' + (k === 'up' ? 'p1' : 'm1'); x.textContent = c; el.append(x); }
   });
 
+  dash.draw('racha', (el) => {
+    const r = rowOf(el);
+    el.textContent = r ? `${r.sessions} ${r.sessions === 1 ? 'sesión' : 'sesiones'} en ${r.regime}` : '—';
+  });
+
+  // Mismo sello que las demás secciones: solo dice si la terminal está al día.
+  dash.draw('fresh', (el) => {
+    const r = rowOf(el);
+    el.replaceChildren();
+    el.className = '';
+    if (!r) return;
+    const dias = Math.floor((Date.now() - Date.parse(r.date + 'T00:00:00Z')) / 864e5), viejo = dias > 6;
+    el.className = 'fresh ' + (viejo ? 'old' : 'ok');
+    el.append(document.createElement('i'), viejo ? `Sin actualizar · hace ${dias} días` : 'Terminal conectada');
+  });
+
+  document.querySelectorAll('[data-como]').forEach((b) => b.addEventListener('click', () => {
+    const caja = document.getElementById(b.dataset.como);
+    caja.hidden = !caja.hidden;
+    b.setAttribute('aria-expanded', String(!caja.hidden));
+  }));
+
   const tipAt = (el, tip, x, y, w) => { tip.hidden = false; tip.style.left = Math.min(Math.max(0, x - 90), Math.max(0, w - 260)) + 'px'; tip.style.top = Math.max(0, y - 52) + 'px'; };
-  const axisStyle = (g) => g.selectAll('line,path').style('stroke', 'rgba(255,255,255,.12)');
+  const axisStyle = (g) => g.selectAll('line,path').style('stroke', 'var(--line)');
 
   let histDomain = null;
-  const histPress = (val) => document.querySelectorAll('#historico .rbtns button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.range === val)));
-  document.querySelectorAll('#historico .rbtns button').forEach((b) => b.addEventListener('click', () => {
+  const histPress = (val) => document.querySelectorAll('#historico [data-range]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.range === val)));
+  document.querySelectorAll('#historico [data-range]').forEach((b) => b.addEventListener('click', () => {
     const n = +b.dataset.range;
     histDomain = n ? n : null;
     histPress(b.dataset.range);
@@ -783,14 +713,14 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     const y = d3.scaleLinear().domain([0, 100]).range([h - m.b, m.t]);
     const span = (dom[1] - dom[0]) / 864e5;
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('height', h);
-    svg.append('rect').attr('x', m.l).attr('width', w - m.l - m.r).attr('y', y(30)).attr('height', y(0) - y(30)).style('fill', 'rgba(7,84,193,.4)');
-    svg.append('rect').attr('x', m.l).attr('width', w - m.l - m.r).attr('y', y(100)).attr('height', y(70) - y(100)).style('fill', 'rgba(255,210,72,.18)');
-    svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(50)).attr('y2', y(50)).style('stroke', 'rgba(255,255,255,.6)').style('stroke-dasharray', '4 4');
+    svg.append('rect').attr('x', m.l).attr('width', w - m.l - m.r).attr('y', y(30)).attr('height', y(0) - y(30)).style('fill', mez('cool', 18));
+    svg.append('rect').attr('x', m.l).attr('width', w - m.l - m.r).attr('y', y(100)).attr('height', y(70) - y(100)).style('fill', mez('hot', 14));
+    svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(50)).attr('y2', y(50)).style('stroke', 'var(--muted)').style('stroke-dasharray', '4 4');
     const fmtX = span > 365 * 4 ? d3.utcFormat('%Y') : span > 120 ? ((dt) => ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][dt.getUTCMonth()] + ' ' + String(dt.getUTCFullYear()).slice(2)) : ((dt) => dt.getUTCDate() + '/' + (dt.getUTCMonth() + 1));
     svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(w / 90))).tickFormat(fmtX)).call(axisStyle);
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([0, 30, 50, 70, 100])).call(axisStyle);
-    svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.s))).style('fill', 'none').style('stroke', '#FFD248').style('stroke-width', span > 365 * 6 ? 1.5 : 2);
-    if (span < 365 * 3) svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.t)).attr('cy', (r) => y(r.s)).attr('r', 2).style('fill', '#FFD248');
+    svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.s))).style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', span > 365 * 6 ? 1 : 1.8);
+    if (span < 365 * 3) svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.t)).attr('cy', (r) => y(r.s)).attr('r', 2).style('fill', 'var(--ink)');
     const gap = Math.max(span / 8, 21) * 864e5, lows = [];
     for (const r of [...rows].sort((a, b) => a.s - b.s)) {
       if (lows.length >= 6 || r.s > 15) break;
@@ -798,14 +728,14 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     }
     const lowLbl = span > 365 * 4 ? (q) => String(q.t.getUTCFullYear()) : (q) => fmtDate(q.t);
     for (const q of lows) {
-      svg.append('circle').attr('cx', x(q.t)).attr('cy', y(q.s)).attr('r', 3.5).style('fill', '#fff');
-      const tx = svg.append('text').attr('x', x(q.t)).attr('y', y(q.s) - 8).attr('text-anchor', 'middle').text(lowLbl(q)).style('fill', '#fff').style('font-weight', 600);
+      svg.append('circle').attr('cx', x(q.t)).attr('cy', y(q.s)).attr('r', 3.5).style('fill', 'var(--accent)');
+      const tx = svg.append('text').attr('x', x(q.t)).attr('y', y(q.s) - 8).attr('text-anchor', 'middle').text(lowLbl(q)).style('fill', 'var(--ink)').style('font-weight', 600).style('paint-order', 'stroke').style('stroke', 'var(--panel)').style('stroke-width', 3);
       if (x(q.t) > w - 60) tx.attr('text-anchor', 'end');
       if (x(q.t) < m.l + 40) tx.attr('text-anchor', 'start');
     }
     const last = rows[rows.length - 1];
-    if (+last.t === +lastT) svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.s)).attr('r', 5).style('fill', '#FFD248').style('stroke', '#000');
-    const dot = svg.append('circle').attr('r', 4).style('fill', '#fff').style('display', 'none').style('pointer-events', 'none');
+    if (+last.t === +lastT) svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.s)).attr('r', 5).style('fill', 'var(--accent)').style('stroke', 'var(--panel)');
+    const dot = svg.append('circle').attr('r', 4).style('fill', 'var(--accent)').style('display', 'none').style('pointer-events', 'none');
     const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
     const bis = d3.bisector((r) => r.t).center;
     const brush = d3.brushX().extent([[m.l, m.t], [w - m.r, h - m.b]]).on('end', (ev) => {
@@ -832,10 +762,10 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     const all = vals.concat(opts.ref || []).filter((v) => v != null);
     const y = d3.scaleLinear().domain(opts.domain || d3.extent(all)).range([h - 3, 3]);
     const x = d3.scaleLinear().domain([0, vals.length - 1]).range([2, w - 6]);
-    if (opts.mid != null) svg.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(opts.mid)).attr('y2', y(opts.mid)).style('stroke', 'rgba(255,255,255,.2)').style('stroke-dasharray', '3 3');
-    if (opts.ref) svg.append('path').datum(opts.ref).attr('d', d3.line().defined((v) => v != null).x((v, i) => x(i)).y((v) => y(v))).style('fill', 'none').style('stroke', 'rgba(255,255,255,.75)').style('stroke-width', 1.5);
-    svg.append('path').datum(vals).attr('d', d3.line().x((v, i) => x(i)).y((v) => y(v))).style('fill', 'none').style('stroke', '#FFD248').style('stroke-width', 2);
-    svg.append('circle').attr('cx', x(vals.length - 1)).attr('cy', y(vals[vals.length - 1])).attr('r', 3).style('fill', '#FFD248');
+    if (opts.mid != null) svg.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(opts.mid)).attr('y2', y(opts.mid)).style('stroke', 'var(--line)').style('stroke-dasharray', '3 3');
+    if (opts.ref) svg.append('path').datum(opts.ref).attr('d', d3.line().defined((v) => v != null).x((v, i) => x(i)).y((v) => y(v))).style('fill', 'none').style('stroke', 'var(--muted)').style('stroke-width', 1.5);
+    svg.append('path').datum(vals).attr('d', d3.line().x((v, i) => x(i)).y((v) => y(v))).style('fill', 'none').style('stroke', 'var(--accent)').style('stroke-width', 2);
+    svg.append('circle').attr('cx', x(vals.length - 1)).attr('cy', y(vals[vals.length - 1])).attr('r', 3).style('fill', 'var(--accent)');
     return {svg, x, w};
   };
 
@@ -905,7 +835,7 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
       const a = document.createElement('span'); a.className = 'cc'; a.textContent = r.ccy;
       const tr = document.createElement('div'); tr.className = 'tr';
       const bf = document.createElement('div'); bf.className = 'bf';
-      bf.style.left = '0'; bf.style.width = Math.max(1, r.pctl) + '%'; bf.style.background = d3.interpolateRgb('#684E00', '#FFD248')(r.pctl / 100);
+      bf.style.left = '0'; bf.style.width = Math.max(1, r.pctl) + '%'; bf.style.background = mez('hot', 35 + r.pctl * 0.65);
       tr.append(bf);
       const vl = document.createElement('span'); vl.className = 'vl'; vl.textContent = `${r.pctl} · ${r.rv20.toFixed(1)}% anual`;
       row.append(a, tr, vl);
@@ -924,7 +854,7 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     if (!d.data.some((x) => x.tipo === 'driver')) { const li = document.createElement('li'); li.className = 'vacio'; li.textContent = 'Los motivos del día se publican antes de la apertura de Nueva York.'; el.append(li); }
     for (const r of d.data.filter((x) => x.tipo === 'driver').sort((a, b) => a.n - b.n)) {
       const li = document.createElement('li');
-      const h = document.createElement('h3'); h.textContent = r.titulo;
+      const h = document.createElement('h4'); h.textContent = r.titulo;
       const p = document.createElement('p'); p.textContent = r.texto;
       const ev = document.createElement('p'); ev.className = 'ev'; ev.textContent = r.evidencia;
       li.append(h, p, ev);
@@ -963,7 +893,7 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     return (OV_SIGN[r.instrumento] ?? 0) * v;
   };
   const ovState = (x) => x > 0.05 ? 'Risk On' : x < -0.05 ? 'Risk Off' : 'Neutral';
-  const ovBg = (x) => { if (!x) return 'transparent'; const a = Math.min(Math.abs(x), 1) * 0.75 + 0.1; return x > 0 ? `rgba(255,210,72,${a})` : `rgba(7,84,193,${a})`; };
+  const ovBg = (x) => { if (!x) return 'transparent'; return mez(x > 0 ? 'hot' : 'cool', Math.min(Math.abs(x), 1) * 36 + 6); };
   dash.draw('ovsum', (el) => {
     const d = dash.data('overnight');
     el.replaceChildren();
@@ -971,11 +901,11 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     const R = ovRows(d.data);
     for (const [k, lab] of [['asia', 'Asia'], ['europa', 'Europa'], ['ny', 'NY'], ['total', 'Desde el cierre']]) {
       const [st, name, hint] = quadOf(R, k);
-      const b = document.createElement('div'); b.title = hint;
-      const s1 = document.createElement('span'); s1.className = 'k'; s1.textContent = lab;
-      const s2 = document.createElement('span'); s2.className = 'chip ' + CLS[st]; s2.textContent = st;
+      const b = document.createElement('div'); b.className = 'po-tile';
+      const s1 = document.createElement('span'); s1.className = 'po-tk'; s1.textContent = lab;
+      const s2 = document.createElement('span'); s2.className = 'is ' + CLS[st]; s2.textContent = st;
       const s3 = document.createElement('span'); s3.className = 'q'; s3.textContent = name;
-      const s4 = document.createElement('span'); s4.className = 'k'; s4.textContent = hint;
+      const s4 = document.createElement('span'); s4.className = 'po-tn'; s4.textContent = hint;
       b.append(s1, s2, s3, s4); el.append(b);
     }
   });
@@ -990,13 +920,12 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
       tr.insertCell().textContent = r.instrumento;
       for (const k of ['asia', 'europa', 'ny', 'total']) {
         const c = tr.insertCell(), x = ovScore(R, r, k);
-        c.className = 'n hm' + (k === 'total' ? ' b' : '');
+        c.className = 'num hm'; if (k === 'total') c.style.fontWeight = 700;
         c.style.background = ovBg(x);
-        c.style.color = x > 0.4 ? '#000' : '#fff';
         c.textContent = signed(r[k]);
       }
       const x = ovScore(R, r, 'total'), amb = r.instrumento === 'Petróleo WTI' || (r.instrumento === OV_GOLD && !x);
-      const ch = document.createElement('span'); ch.className = 'chip ' + (amb ? 'neu' : CLS[ovState(x)]);
+      const ch = document.createElement('span'); ch.className = 'is ' + (amb ? 'flat' : CLS[ovState(x)]);
       ch.textContent = amb ? 'Ambiguo' : ovState(x);
       tr.insertCell().append(ch);
     }
@@ -1011,7 +940,7 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
       const tr = tb.insertRow();
       tr.insertCell().textContent = r.indice;
       tr.insertCell().textContent = r.region;
-      const c = tr.insertCell(); c.className = 'n b'; c.textContent = signed(r.cambio_pct);
+      const c = tr.insertCell(); c.className = 'num'; c.textContent = signed(r.cambio_pct);
     }
   });
 
@@ -1022,16 +951,16 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     if (d.status !== 'ok' || !d.data) return;
     for (const r of d.data) {
       const tr = tb.insertRow();
-      const h = tr.insertCell(); h.textContent = r.horizonte; h.className = 'b';
+      const h = tr.insertCell(); h.textContent = r.horizonte; h.style.fontWeight = 700;
       const st = document.createElement('div'); st.className = 'stk';
-      for (const [v, c] of [[r.p_off, '#0754C1'], [r.p_neu, '#5a5a5a'], [r.p_on, '#FFD248']]) { const s = document.createElement('span'); s.style.width = v + '%'; s.style.background = c; st.append(s); }
+      for (const [v, c] of [[r.p_off, 'se-off'], [r.p_neu, 'se-neu'], [r.p_on, 'se-on']]) { const s = document.createElement('span'); s.style.width = v + '%'; s.className = c; st.append(s); }
       tr.insertCell().append(st);
       for (const [k, lo, hi] of [['p_off', 'off_lo', 'off_hi'], ['p_neu', 'neu_lo', 'neu_hi'], ['p_on', 'on_lo', 'on_hi']]) {
-        const c = tr.insertCell(); c.className = 'n'; c.textContent = Math.round(r[k]) + '%';
-        if (r[lo] != null) { const sm = document.createElement('span'); sm.className = 'rng'; sm.textContent = `${r[lo]}–${r[hi]}`; c.append(sm); }
+        const c = tr.insertCell(); c.className = 'num'; c.textContent = Math.round(r[k]) + '%';
+        if (r[lo] != null) { const sm = document.createElement('span'); sm.className = 'sub'; sm.textContent = `${r[lo]}–${r[hi]}`; c.append(sm); }
       }
-      const m = tr.insertCell(); m.className = 'n'; m.textContent = r.mediana.toFixed(1);
-      const n = tr.insertCell(); n.className = 'n'; n.textContent = r.casos;
+      const m = tr.insertCell(); m.className = 'num'; m.textContent = r.mediana.toFixed(1);
+      const n = tr.insertCell(); n.className = 'num'; n.textContent = r.casos;
     }
   });
 
@@ -1040,18 +969,18 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
     el.replaceChildren();
     if (d.status === 'error') { el.textContent = 'No se pudo calcular.'; return; }
     if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
-    const rows = d.data, w = el.clientWidth || 400, h = 240, m = {t: 10, r: 12, b: 34, l: 34};
+    const rows = d.data, w = el.clientWidth || 400, h = 260, m = {t: 10, r: 12, b: 46, l: 34};
     const x = d3.scaleLinear().domain([0, 12]).range([m.l, w - m.r]);
     const y = d3.scaleLinear().domain([0, 100]).range([h - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('height', h);
-    svg.append('rect').attr('x', m.l).attr('width', w - m.l - m.r).attr('y', y(45)).attr('height', y(0) - y(45)).style('fill', 'rgba(7,84,193,.22)');
-    svg.append('rect').attr('x', m.l).attr('width', w - m.l - m.r).attr('y', y(100)).attr('height', y(55) - y(100)).style('fill', 'rgba(255,210,72,.10)');
+    svg.append('rect').attr('x', m.l).attr('width', w - m.l - m.r).attr('y', y(45)).attr('height', y(0) - y(45)).style('fill', mez('cool', 14));
+    svg.append('rect').attr('x', m.l).attr('width', w - m.l - m.r).attr('y', y(100)).attr('height', y(55) - y(100)).style('fill', mez('hot', 9));
     svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickValues([0, 1, 4, 8, 12])).call(axisStyle);
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([0, 45, 55, 100])).call(axisStyle);
     svg.append('text').attr('x', w - m.r).attr('y', h - 4).attr('text-anchor', 'end').text('Semanas hacia adelante');
-    svg.append('path').datum(rows).attr('d', d3.area().x((r) => x(r.h)).y0((r) => y(r.q25)).y1((r) => y(r.q75))).style('fill', 'rgba(255,210,72,.25)');
-    svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.h)).y((r) => y(r.q50))).style('fill', 'none').style('stroke', '#FFD248').style('stroke-width', 2);
-    if (l.status === 'ok' && l.data.length) svg.append('circle').attr('cx', x(0)).attr('cy', y(l.data[0].score)).attr('r', 5).style('fill', '#fff');
+    svg.append('path').datum(rows).attr('d', d3.area().x((r) => x(r.h)).y0((r) => y(r.q25)).y1((r) => y(r.q75))).style('fill', mez('hot', 22));
+    svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.h)).y((r) => y(r.q50))).style('fill', 'none').style('stroke', 'var(--accent)').style('stroke-width', 2);
+    if (l.status === 'ok' && l.data.length) svg.append('circle').attr('cx', x(0)).attr('cy', y(l.data[0].score)).attr('r', 5).style('fill', 'var(--ink)');
     const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
     svg.on('pointermove', (e) => {
       const r = rows[Math.max(0, Math.min(12, Math.round(x.invert(d3.pointer(e)[0]))))];
@@ -1071,14 +1000,12 @@ html.tfx-int[data-theme]{--bg:#000;--panel:#111111;--ink:#f2f2f2;--muted:#9e9886
       const p = document.createElement('span'); p.className = 'wp';
       const b = document.createElement('b'); b.textContent = r.signal;
       const l = document.createElement('span'); l.className = 'muted'; l.textContent = ` · ${r.layer} `;
-      const c = document.createElement('span'); c.className = 'chip ' + (CLS[r.state] || 'neu'); c.style.marginLeft = '6px'; c.textContent = r.state;
+      const c = document.createElement('span'); c.className = 'is ' + (CLS[r.state] || 'flat'); c.style.marginLeft = '6px'; c.textContent = r.state;
       p.append(b, l, c);
       el.append(p);
     }
   });
 }
 </script>
-
-</div>
 </body>
 </html>
