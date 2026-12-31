@@ -36,9 +36,7 @@ html.tfx-int[data-theme="light"]{
 html.tfx-int body *{text-transform:none!important;letter-spacing:normal!important}
 html.tfx-int body{font-family:var(--f-body);margin:0;background:linear-gradient(180deg,transparent 900px,var(--bg) 1490px) 0 0/100% 1500px no-repeat,var(--i-fondo) 0 0/100% 1500px no-repeat,var(--bg)}
 html.tfx-int body{position:relative;isolation:isolate}
-html.tfx-int body::before{content:"";position:absolute;inset:0 0 auto;height:1300px;max-height:100%;z-index:-1;opacity:1;animation:none;pointer-events:none;
-  background:url(/estilo/grano.png);
-  -webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+html.tfx-int body::before{content:none}
 html.tfx-int h1 em,html.tfx-int h2 em{color:var(--gold);-webkit-text-stroke:0}
 html.tfx-int svg text{font-family:var(--f-num)}
 /* Sin cifras de ancho fijo: en Schibsted Grotesk separan los puntos y las comas y parecen de otra letra */

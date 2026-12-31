@@ -107,20 +107,6 @@ body {
     color 0.32s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* Grano fino sobre la luz de fondo, sin cuadrícula. */
-body::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1300px;
-  max-height: 100%;
-  z-index: -1;
-  pointer-events: none;
-  background: url(/estilo/grano.png);
-  -webkit-mask-image: linear-gradient(#000 45%, transparent);
-  mask-image: linear-gradient(#000 45%, transparent);
-}
-
 a {
   color: var(--ink);
 }

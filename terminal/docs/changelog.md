@@ -5,7 +5,7 @@
 - El régimen se dibuja con cinco piezas separadas: la de hoy en oro con luz y una aguja en el puntaje exacto. Hoy y Contexto usan `barraNivel`; Sentimiento comparte el estilo (`.gauge` en `lib/terminal-capa.ts`).
 - Sectores, Índices FX y otras comparaciones usan `TONO` y `TRAZO` (tonos de dorado, blanco y gris; línea continua, punteada o de guiones). Los textos que nombraban colores se cambiaron.
 - En celular, los módulos de cada grupo se deslizan dentro de su barra y la página ya no se ensancha.
-- El fondo de la terminal va sin cuadrícula: solo la luz cálida y un grano fino. Las líneas de las gráficas se quedan.
+- El fondo de la terminal va liso, sin cuadrícula ni grano: solo la luz cálida. Las líneas de las gráficas se quedan.
 - La franja superior se vuelve sólida al bajar (`html.tfx-baja`), para que el contenido no se lea por debajo.
 - Los filtros elegidos van llenos en dorado y los botones de acción en contorno dorado.
 - La vista previa (ramas `prueba/**`) muestra el código de la terminal de la rama con los datos del bucket.

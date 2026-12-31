@@ -1,6 +1,5 @@
 .pagina { position: relative; overflow-x: clip; min-height: 100vh; font-size: 17px; background: linear-gradient(var(--bg) 0, transparent 500px, transparent 900px, var(--bg) 1490px) 0 1900px / 100% 1500px no-repeat, var(--fondo2) 0 1900px / 100% 1500px no-repeat, linear-gradient(var(--bg) 0, transparent 500px, transparent 900px, var(--bg) 1490px) 0 3900px / 100% 1500px no-repeat, var(--fondo3) 0 3900px / 100% 1500px no-repeat, linear-gradient(var(--bg) 0, transparent 500px, transparent 900px, var(--bg) 1490px) 0 5900px / 100% 1500px no-repeat, var(--fondo1) 0 5900px / 100% 1500px no-repeat; }
 .pagina { isolation: isolate; }
-.pagina::before { content: ""; position: absolute; inset: 1900px 0 0; z-index: -1; pointer-events: none; background: url(/estilo/grano.png); -webkit-mask-image: linear-gradient(transparent, #000 700px, #000 calc(100% - 900px), transparent); mask-image: linear-gradient(transparent, #000 700px, #000 calc(100% - 900px), transparent); }
 .gris { color: var(--gris); }
 .cabeza { position: relative; z-index: 2; }
 .barra { max-width: 1240px; margin: 0 auto; padding: 14px clamp(16px, 4vw, 48px); box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
