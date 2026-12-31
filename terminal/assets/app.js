@@ -43,11 +43,10 @@ function ideaCond(){
   return {lab:'Selectiva',cls:'fl',br};
 }
 function renderSummary(){
-  // La escala son cinco tramos iguales y los cortes del régimen no lo son: la posición se interpola dentro de su tramo.
-  const c=S.composite,nv=nivelDe(c),CT=[-2,-1,-.4,.4,1,2],pos=Math.max(1,Math.min(99,(nv+(c-CT[nv])/(CT[nv+1]-CT[nv]))*20)).toFixed(1),sb=S.sub;
+  const c=S.composite,nv=nivelDe(c),sb=S.sub;
   $('regime').innerHTML=`<span class="k">Régimen de política monetaria</span>
     <div class="big">${regime(c)}</div><span class="num">Puntaje compuesto ${sg(c)} de ±2</span>
-    <div style="display:grid;gap:10px"><div class="gauge n${nv}"><i style="left:${pos}%"></i></div>
+    <div style="display:grid;gap:10px">${barraNivel(c)}
     <div class="gscale">${NIV.map((x,i)=>`<span${i===nv?' class="on"':''}>${x}</span>`).join('')}</div></div>
     <span class="num" style="font-size:14px">Catalizadores ${sg(sb.coin)} · Líderes ${sg(sb.lead)}</span>
     <div class="rchart"><canvas id="rChart"></canvas></div>`;
@@ -2215,6 +2214,9 @@ const IC={
 const BLOQ={'Inflación':'la inflación','Empleo':'el empleo','Actividad':'la actividad','Precios y expectativas':'los precios y las expectativas','Tasas y liquidez':'las tasas y la liquidez'};
 const NIV=['Alivio claro','Alivio','Neutral','Restrictivo','Restrictivo fuerte'];
 const nivelDe=c=>c>=1?4:c>=0.4?3:c>-0.4?2:c>-1?1:0;
+// Barra del régimen (Hoy y Contexto). Son cinco tramos iguales y los cortes no lo son: la aguja se interpola dentro de su tramo.
+const barraNivel=c=>{const n=nivelDe(c),CT=[-2,-1,-.4,.4,1,2],pos=Math.max(1,Math.min(99,(n+(c-CT[n])/(CT[n+1]-CT[n]))*20)).toFixed(1);
+  return `<div class="gauge n${n}" role="img" aria-label="Régimen: ${NIV[n]}"><i style="left:${pos}%"></i></div>`;};
 function hoyLink(id,txt){return `<a class="hoylink" href="#${id}" data-go="${id}">${txt}</a>`;}
 
 function hoyRegimen(){
@@ -2231,7 +2233,7 @@ function hoyRegimen(){
   const [pp,ppv]=projPhase();
   $('hoyReg').innerHTML=`<span class="k">1 · El panorama macro de EE.UU.</span>
     <h2 class="hoy-h2">${head}</h2><p class="hoy-p">${sub}</p>
-    <div class="lvl5" role="img" aria-label="Régimen: ${NIV[n]}">${NIV.map((x,i)=>`<i class="l${i}${i===n?' on':''}"></i>`).join('')}</div>
+    ${barraNivel(c)}
     <div class="lvl5 lab">${NIV.map((x,i)=>`<span class="${i===n?'on':''}">${x}${i===n?' · hoy':''}</span>`).join('')}</div>
     <div class="imps-w"><span class="hoy-small">Qué suele implicar (tendencia condicional, no una señal)</span>
     <div class="imps">${imp.map(([i,t])=>`<span class="imp">${i}${t}</span>`).join('')}</div></div>
