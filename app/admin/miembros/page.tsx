@@ -164,7 +164,7 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
                     {f.nombre && nombreValido(f.nombre) ? <b style={{ display: "block" }}>{f.nombre}</b> : f.cuenta ? <b style={{ display: "block", color: "var(--gold)" }}>{f.nombre ? `${f.nombre} · falta apellido` : "Sin nombre"}</b> : <span style={{ display: "block", color: "var(--faint)", fontSize: 14 }}>Aún no crea su cuenta</span>}
                     <span style={{ color: "var(--text-2)", fontSize: 14 }}>{f.email}</span>
                     {f.cuenta && (
-                      <a href={`/admin/miembros/ver?correo=${encodeURIComponent(f.email)}`} style={{ display: "block", marginTop: 4, fontSize: 13, color: "var(--gold)", fontWeight: 600 }}>
+                      <a href={`/admin/miembros/ver?correo=${encodeURIComponent(f.email)}`} style={{ display: "block", marginTop: 4, fontSize: 13, color: "var(--ink)", fontWeight: 600 }}>
                         Ver ficha →
                       </a>
                     )}

@@ -50,7 +50,7 @@
 .captura img {
   width: 100%;
   height: auto;
-  border-radius: 14px;
+  border-radius: 20px;
   border: 1px solid var(--line);
 }
 
@@ -142,8 +142,8 @@
 }
 
 .aviso {
-  border: 1px solid var(--gold-mid);
-  background: var(--gold-wash);
+  border: 1px solid var(--ink);
+  background: var(--soft);
   border-radius: 12px;
   padding: 12px 14px;
   font-size: 15px;
@@ -151,8 +151,8 @@
 }
 
 .boton {
-  background: var(--gold);
-  color: var(--on-gold);
+  background: var(--sel);
+  color: var(--on-sel);
   border: 0;
   border-radius: 999px;
   padding: 15px 20px;
@@ -169,7 +169,7 @@
   background: none;
   border: 0;
   padding: 0;
-  color: var(--gold);
+  color: var(--ink);
   font: 600 15px var(--font-schibsted), Arial, sans-serif;
   cursor: pointer;
   text-align: left;

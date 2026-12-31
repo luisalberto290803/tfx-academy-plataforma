@@ -62,6 +62,13 @@ export async function cinta(simbolos: string[]): Promise<Cotizacion[]> {
   });
 }
 
+// Velas diarias [fecha AAAAMMDD, apertura, máximo, mínimo, cierre] de un instrumento, para las gráficas de Inicio y la landing.
+export async function velasDe(simbolo: string): Promise<number[][]> {
+  const datos = await leer<{ live: Record<string, number[][]> }>("data/mkt-live.json");
+  const v = datos?.live?.[simbolo.replace(/[^A-Za-z0-9]/g, "").toUpperCase()];
+  return v && v.length > 5 ? v.slice(-32) : [];
+}
+
 export type ReporteTerminal = { id: string; cat: string; title: string; date: string; file: string; type: string };
 
 // Biblioteca de reportes de la terminal (data/reports.json). Se abren por /terminal/<file>, detrás del login.

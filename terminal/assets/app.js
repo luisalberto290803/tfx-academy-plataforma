@@ -43,11 +43,12 @@ function ideaCond(){
   return {lab:'Selectiva',cls:'fl',br};
 }
 function renderSummary(){
-  const c=S.composite,pos=((c+2)/4*100).toFixed(1),sb=S.sub;
+  // La escala son cinco tramos iguales y los cortes del régimen no lo son: la posición se interpola dentro de su tramo.
+  const c=S.composite,nv=nivelDe(c),CT=[-2,-1,-.4,.4,1,2],pos=Math.max(1,Math.min(99,(nv+(c-CT[nv])/(CT[nv+1]-CT[nv]))*20)).toFixed(1),sb=S.sub;
   $('regime').innerHTML=`<span class="k">Régimen de política monetaria</span>
     <div class="big">${regime(c)}</div><span class="num">Puntaje compuesto ${sg(c)} de ±2</span>
-    <div style="display:grid;gap:10px"><div class="gauge"><i style="left:${pos}%"></i></div>
-    <div class="gscale"><span>Alivio claro</span><span>Alivio</span><span>Neutral</span><span>Restrictivo</span><span>Restrictivo fuerte</span></div></div>
+    <div style="display:grid;gap:10px"><div class="gauge n${nv}"><i style="left:${pos}%"></i></div>
+    <div class="gscale">${NIV.map((x,i)=>`<span${i===nv?' class="on"':''}>${x}</span>`).join('')}</div></div>
     <span class="num" style="font-size:14px">Catalizadores ${sg(sb.coin)} · Líderes ${sg(sb.lead)}</span>
     <div class="rchart"><canvas id="rChart"></canvas></div>`;
   drawBias();
@@ -1138,7 +1139,7 @@ function renderPos(){
       const pxW=A.d.slice(w0).map(d=>{if(!P)return null;const e=P.at(poMs(d));return e<0||P.t[e]-poMs(d)>4*864e5?null:P.px[e][4];});
       const rv=A.rel.slice(w0);
       T='Posición de los fondos vs precio';Sb=`${po.p} · ${wlab} · hoy ${sgp(relNow,2)} pp a favor de ${fav(relNow)}`;
-      I=`<p>${sgl?`<b>Barras verdes:</b> los fondos están netos largos en ${b}. <b>Rojas:</b> netos cortos.`:`<b>Barras verdes:</b> los fondos apuestan a favor de ${b}. <b>Rojas:</b> a favor de ${q}.`} La línea es el precio (eje derecho).</p>`
+      I=`<p>${sgl?`<b>Barras llenas:</b> los fondos están netos largos en ${b}. <b>Apagadas:</b> netos cortos.`:`<b>Barras llenas:</b> los fondos apuestan a favor de ${b}. <b>Apagadas:</b> a favor de ${q}.`} La línea es el precio (eje derecho).</p>`
         +`<p><b>Lo que buscas:</b> barras que se estiran mientras el precio ya no avanza. Suele anticipar agotamiento.</p>`
         +(A.mode==='cross'?`<p class="po-mut">En cruces es la diferencia: neto/OI de ${b} menos el de ${q}.</p>`:A.mode==='quote'?`<p class="po-mut">Usa el contrato de ${q} con el signo invertido para leerlo en el sentido del par.</p>`:'');
       cfg={type:'bar',data:{labels:lbW,datasets:[
@@ -1152,7 +1153,7 @@ function renderPos(){
       chipset($('poOpts'),POIX.map(([k,lb])=>({id:String(k),label:'Ventana '+lb})),String(po.ix),id=>{po.ix=+id;re();},'chip sm');
       T='Índice COT (0–100)';Sb=`${po.p} · ventana ${ixw} · hoy ${ixNow==null?'—':Math.round(ixNow)}`;
       I=`<p>Ubica la posición de hoy dentro de su rango de la ventana elegida: 0 = la más vendida, 100 = la más comprada.</p>`
-        +`<p><b>Zona verde (≥ 80):</b> compra saturada. <b>Zona roja (≤ 20):</b> venta saturada. Un extremo no da el momento: avisa que queda poco combustible de ese lado.</p>`;
+        +`<p><b>Zona alta (≥ 80):</b> compra saturada. <b>Zona baja (≤ 20):</b> venta saturada. Un extremo no da el momento: avisa que queda poco combustible de ese lado.</p>`;
       // El índice toca 0 y 100 a menudo (cada mínimo o máximo de la ventana): con la escala justo en 0–100 la línea quedaba
       // pegada al borde y medio recortada. Margen arriba y abajo; las marcas y las zonas siguen en 0–100.
       cfg={type:'line',data:{labels:lbW,datasets:[{label:'Índice COT',data:ix.slice(w0),borderColor:ac,borderWidth:1.8,pointRadius:0,fill:false,spanGaps:false}]},
@@ -1163,7 +1164,7 @@ function renderPos(){
       const k0=Math.max(5,w0),fd=[],fs=[];
       for(let j=k0;j<nA;j++){fd.push(+(A.rel[j]-A.rel[j-1]).toFixed(2));fs.push(+(A.rel[j]-A.rel[j-4]).toFixed(2));}
       T='Flujo semanal';Sb=`${po.p} · ${wlab} · 4 semanas ${sgp(fl4,2)} pp`;
-      I=`<p><b>Barras:</b> cuánto cambió la posición cada semana (verde = compran ${b}, rojo = venden).</p>`
+      I=`<p><b>Barras:</b> cuánto cambió la posición cada semana (dorada, hacia arriba = compran ${b}; gris, hacia abajo = venden).</p>`
         +`<p><b>Línea:</b> suma de 4 semanas, la tendencia del flujo. Importa la dirección reciente, no una semana suelta.</p>`;
       cfg={type:'bar',data:{labels:A.d.slice(k0).map(poFmtD),datasets:[
         {type:'bar',label:'Cambio semanal',data:fd,backgroundColor:fd.map(x=>x>=0?g:l),borderWidth:0,order:2},
@@ -1191,7 +1192,7 @@ function renderPos(){
       const per=(($('poCv').parentNode.clientWidth||900)-60)/Math.max(1,k),bp=per>=12?.72:per>=7?.8:per>=4?.88:1,rad=per>=7?4:per>=4?2:0;
       const gold=css('--gold'),solid=lb=>lb==='Largo'?g:lb==='Corto'?l:gold,dark=getComputedStyle(document.documentElement).colorScheme==='dark';
       T=`Largos vs cortos · ${cc}`;Sb=`${X.name} · ${wlab} · hoy ${X.now.shL.toFixed(0)}% largo`;
-      I=`<p>Cada barra es una semana y suma 100%: <b>verde</b> = % de contratos largos, <b>rojo</b> = cortos. La línea punteada marca el 50%.</p>`
+      I=`<p>Cada barra es una semana y suma 100%: el tramo <b>lleno</b> (abajo) es el % de contratos largos y el <b>apagado</b> (arriba), los cortos. La línea punteada marca el 50%.</p>`
         +`<p>La <b>línea dorada</b> es el promedio de 4 semanas (la tendencia) y el <b>recuadro dorado</b> marca la última semana. Mientras más lejos del 50%, más cargado está un lado.</p>`;
       const anim=CHA?{duration:700,easing:'easeOutQuart',
         delay:c=>c.type==='data'&&c.mode==='default'?Math.round(c.dataIndex*Math.min(16,620/Math.max(1,k)))+c.datasetIndex*140:0}:false;
@@ -1370,7 +1371,7 @@ function renderSeas(){
   const line=css('--line'),muted=css('--muted'),acc=css('--accent'),ink=css('--ink');
   esC?.destroy();
   if(window.Chart){
-    const WC={'5':[css('--cool'),[2,3]],'10':[css('--hot'),[6,3]],'15':[css('--gain'),[9,3]],'20':[css('--muted'),[3,3]],'0':[css('--flat'),[12,4]]};
+    const WC={'5':[css('--cool'),[2,3]],'10':[css('--muted'),[6,3]],'15':[css('--cool'),[9,3]],'20':[css('--muted'),[3,3]],'0':[css('--cool'),[12,4]]};
     const ds=[{label:`Promedio ${es.w==='0'?'de toda la muestra':es.w+' años'}`,data:PA,borderColor:acc,borderWidth:2.2,pointRadius:0,fill:false}];
     ['5','10','15','20','0'].forEach(k=>{if(k!==es.w&&I.paths[k]){const c=WC[k];
       ds.push({label:(k==='0'?'Toda la muestra':k+' años'),data:I.paths[k],borderColor:c[0],borderWidth:1.4,borderDash:c[1],pointRadius:0,fill:false});}});
@@ -2350,11 +2351,14 @@ function nextPill(){
 
 // ---------- Navegación por secciones ----------
 // ---------- Sectores: tabla de ETF y rendimiento normalizado ----------
-const SXCOL=['#b6e61b','#e11d48','#c79a00','#ff2d55','#8b7cf6','#a855f7','#b45f2b','#4caf50','#ff8c1a','#2f80ed','#22d3ee','#f472b6','#94a3b8','#facc15','#34d399','#fb7185','#60a5fa','#c084fc','#f59e0b','#10b981','#ef4444','#14b8a6','#eab308','#a3e635','#38bdf8','#d946ef'];
+// Series comparadas: ocho tonos de dorado, blanco y gris (--s1 a --s8 en la capa de la plataforma). Al pasar de cuatro
+// se distinguen también por el trazo; el nombre va siempre al final de la línea.
+const TONO=i=>`var(--s${i%8+1})`,TRAZO=i=>[[],[7,4],[2,3],[9,3,2,3]][(i>>2)%4];
+const cssv=c=>c.startsWith('var(')?css(c.slice(4,-1)):c;
 const SXP=['1D','5D','MTD','1M','3M','YTD','1Y','3Y','5Y','10Y'];
 let sx=Object.assign({p:'1D',sel:null,shut:{},dir:'none'},store.get('sx',{})),sxC=null,sxTimer=null,sxBusy=false;
 const sxSave=()=>store.set('sx',sx);
-const sxColor=(D,t)=>SXCOL[D.tickers.findIndex(x=>x.t===t)%SXCOL.length];
+const sxIdx=(D,t)=>D.tickers.findIndex(x=>x.t===t),sxColor=(D,t)=>TONO(sxIdx(D,t));
 const sxLast=a=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null;};
 // Hora de Nueva York de cada barra de 15 minutos (se calcula una vez por carga de datos).
 function sxMeta(D){
@@ -2432,7 +2436,7 @@ function sxDraw(){
   const B=sxBuild(D,sx.p),ink=css('--muted'),ln=css('--line');
   sxC&&sxC.destroy();sxC=null;
   if(!window.Chart)return;
-  const ds=T.filter(x=>sel.has(x.t)).map(x=>({label:x.t,data:B.out[x.t],borderColor:sxColor(D,x.t),backgroundColor:sxColor(D,x.t),borderWidth:1.5,pointRadius:0,pointHoverRadius:3,tension:0,spanGaps:true}));
+  const ds=T.filter(x=>sel.has(x.t)).map(x=>({label:x.t,data:B.out[x.t],borderColor:cssv(sxColor(D,x.t)),backgroundColor:cssv(sxColor(D,x.t)),borderDash:TRAZO(sxIdx(D,x.t)),borderWidth:1.8,pointRadius:0,pointHoverRadius:3,tension:0,spanGaps:true}));
   sxC=new Chart($('sxCv'),{type:'line',data:{labels:B.labels,datasets:ds},plugins:[SXLAB],
     options:{responsive:true,maintainAspectRatio:false,animation:CHA,interaction:{mode:'index',intersect:false},layout:{padding:{right:112}},
       plugins:{legend:{display:false},tooltip:{itemSort:(a,b)=>b.raw-a.raw,callbacks:{label:i=>`${i.dataset.label}: ${i.raw==null?'—':(i.raw>0?'+':'')+i.raw.toFixed(2)+'%'}`}}},
@@ -2469,8 +2473,8 @@ function renderSectores(){
 // ---------- Índices FX: el índice de cada divisa ----------
 // DXY es el índice oficial del dólar (data/fxindex.json). Los demás se calculan aquí con las velas diarias de los 28 pares:
 // media geométrica de la divisa contra las otras siete, con el mismo peso, y base 100 el primer día (2-ene-2008).
-const FXI=[['DXY','Dólar de EE.UU.','USD','#4aa3ff'],['EXY','Euro','EUR','#f5c542'],['BXY','Libra esterlina','GBP','#e11d48'],['JXY','Yen japonés','JPY','#a855f7'],
-  ['NXY','Dólar neozelandés','NZD','#22c55e'],['CXY','Dólar canadiense','CAD','#ff8c1a'],['SXY','Franco suizo','CHF','#94a3b8'],['AXY','Dólar australiano','AUD','#14b8a6']];
+const FXI=[['DXY','Dólar de EE.UU.','USD',TONO(0)],['EXY','Euro','EUR',TONO(1)],['BXY','Libra esterlina','GBP',TONO(2)],['JXY','Yen japonés','JPY',TONO(3)],
+  ['NXY','Dólar neozelandés','NZD',TONO(4)],['CXY','Dólar canadiense','CAD',TONO(5)],['SXY','Franco suizo','CHF',TONO(6)],['AXY','Dólar australiano','AUD',TONO(7)]];
 const FXP=['1M','3M','6M','YTD','1A','3A','5A','10A','Todo'];
 const FXW={'1M':22,'3M':63,'6M':126,'1A':252,'3A':756,'5A':1260,'10A':2520};
 let fiS=Object.assign({p:'3M',sel:null},store.get('fi',{})),fiC=null,fiTimer=null,fiDXY=null,fiMem=null,fiBusy=false;
@@ -2532,7 +2536,7 @@ function fiDraw(){
   fiC&&fiC.destroy();fiC=null;
   if(window.Chart){
     const ink=css('--muted'),ln=css('--line');
-    const ds=FXI.filter(x=>sel.has(x[0])&&D.s[x[0]]).map(x=>({label:x[0],data:fiPct(D.s[x[0]],s0,D.t.length),borderColor:x[3],backgroundColor:x[3],borderWidth:1.6,pointRadius:0,pointHoverRadius:3,tension:0,spanGaps:true}));
+    const ds=FXI.filter(x=>sel.has(x[0])&&D.s[x[0]]).map(x=>({label:x[0],data:fiPct(D.s[x[0]],s0,D.t.length),borderColor:cssv(x[3]),backgroundColor:cssv(x[3]),borderDash:TRAZO(FXI.indexOf(x)),borderWidth:1.8,pointRadius:0,pointHoverRadius:3,tension:0,spanGaps:true}));
     fiC=new Chart($('fiCv'),{type:'line',data:{labels:labs,datasets:ds},plugins:[SXLAB],
       options:{responsive:true,maintainAspectRatio:false,animation:CHA,interaction:{mode:'index',intersect:false},layout:{padding:{right:92}},
         plugins:{legend:{display:false},tooltip:{itemSort:(a,b)=>b.raw-a.raw,callbacks:{label:i=>`${i.dataset.label}: ${i.raw==null?'—':(i.raw>0?'+':'')+i.raw.toFixed(2)+'%'}`}}},
@@ -3127,8 +3131,8 @@ function chartTheme(){
   d.elements.line.borderJoinStyle='round';d.elements.line.borderCapStyle='round';
   d.elements.point.hoverRadius=5;d.elements.point.hoverBorderWidth=2;d.elements.bar.borderRadius=2;
   const L=d.plugins.legend.labels;L.usePointStyle=true;L.pointStyle='circle';L.boxHeight=7;L.padding=16;L.font={family:css('--f-body')||'sans-serif',size:11.5,weight:'500'};
-  Object.assign(d.plugins.tooltip,{backgroundColor:dark?'rgba(15,28,46,.97)':'rgba(15,28,46,.96)',titleColor:'#FFFFFF',bodyColor:'#E6EAF0',footerColor:'#E6EAF0',
-    borderColor:dark?'rgba(255,210,72,.45)':'rgba(255,210,72,.35)',borderWidth:1,padding:12,cornerRadius:10,caretSize:6,boxPadding:6,usePointStyle:true,
+  Object.assign(d.plugins.tooltip,{backgroundColor:'rgba(17,17,17,.97)',titleColor:'#FFFFFF',bodyColor:'#DDD7C8',footerColor:'#DDD7C8',
+    borderColor:'rgba(255,236,190,.34)',borderWidth:1,padding:12,cornerRadius:10,caretSize:6,boxPadding:6,usePointStyle:true,
     titleFont:{family:css('--f-body')||'sans-serif',size:11.5,weight:'600'},bodyFont:{family:css('--f-num')||'sans-serif',size:14}});
 }
 function renderAll(){chartTheme();show(view||(location.hash||'').slice(1)||store.get('view2','hoy'),false);}

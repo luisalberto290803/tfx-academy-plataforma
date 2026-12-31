@@ -1,67 +1,103 @@
-/* Sistema de diseño TFX. Los valores salen del tablero "Sistema de diseño" del lienzo. */
+/* Sistema de diseño TFX, guía de identidad 2027: negro, blanco y grises; el dorado es el único protagonista.
+   Sin verde, rojo ni azul: lo que sube va lleno, lo que baja va hueco o en gris, siempre con su signo. */
 :root,
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #000;
-  --surface: #111111;
-  --surface-2: #050504;
-  --ink: #f2f2f2;
-  --text-2: #c9c3b1;
-  --muted: #9e9886;
-  --faint: #6f6a58;
-  --line: #2a2418;
-  --line-soft: #1f1a10;
-  --line-strong: #3a3222;
+  --surface: rgba(255, 240, 205, 0.075);
+  --surface-2: rgba(255, 240, 205, 0.07);
+  --solido: #111111;
+  --campo: rgba(5, 4, 3, 0.55);
+  --lado: rgba(12, 10, 6, 0.72);
+  --ink: #fff;
+  --text-2: #ddd7c8;
+  --muted: #a8a39a;
+  --faint: #a8a39a;
+  --gris: #8e8b85;
+  --line: rgba(255, 236, 190, 0.22);
+  --line-soft: rgba(255, 236, 190, 0.2);
+  --line-strong: rgba(255, 236, 190, 0.34);
+  /* --gold: dorado para letra. --sel / --on-sel: fondo dorado de los botones principales. --act: lo activo o elegido. */
   --gold: #ffd248;
-  --on-gold: #000;
+  --on-gold: #140c00;
+  --sel: #ffd248;
+  --on-sel: #140c00;
+  --act: rgba(255, 255, 255, 0.15);
+  --soft: rgba(255, 240, 205, 0.07);
   --gold-mid: #987700;
-  --gold-wash: rgba(255, 210, 72, 0.12);
-  --gold-soft: rgba(255, 210, 72, 0.08);
-  --navy-a: #13203d;
-  --navy-b: #0a1020;
-  --navy-line: #233256;
-  --navy-ink: #f2f2f2;
-  --navy-2: #a9b6d6;
-  --cold: #8ea9ff;
-  --cold-bg: rgba(142, 169, 255, 0.14);
-  --up: #4ade80;
-  --down: #f05252;
+  --cold: #fff;
+  --cold-bg: rgba(255, 255, 255, 0.1);
+  --up: #fff;
+  --down: #a8a39a;
+  /* velas: llena si cierra arriba, hueca si cierra abajo */
+  --vela: #ffd248;
+  --hueca: #2a2417;
+  --hueca-b: #a89c7c;
+  --banda: rgba(255, 240, 205, 0.075);
+  --r1: #262320;
+  --r2: #3a3222;
+  --r3: #54461f;
+  --r4: #745c12;
+  --r5: #987700;
+  --rb: #a89c7c;
+  --anillo: #000;
+  --fondo1: url(/estilo/noche1.webp);
+  --fondo2: url(/estilo/noche2.webp);
+  --fondo3: url(/estilo/noche3.webp);
+  --horizonte: url(/estilo/hzn.webp);
 }
 
 [data-theme="light"] {
-  --bg: #f7f6f2;
-  --surface: #ffffff;
-  --surface-2: #efede6;
-  --ink: #0f0d05;
-  --text-2: #4a4538;
-  --muted: #5c5647;
-  --faint: #6e6857;
-  --line: #e4dfd2;
-  --line-soft: #ece8de;
-  --line-strong: #d3ccba;
+  color-scheme: light;
+  --bg: #f9f8f6;
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-2: rgba(20, 12, 0, 0.045);
+  --solido: #fff;
+  --campo: #fff;
+  --lado: rgba(255, 255, 255, 0.7);
+  --ink: #140c00;
+  --text-2: #3b3527;
+  --muted: #666158;
+  --faint: #666158;
+  --gris: #757067;
+  --line: rgba(20, 12, 0, 0.16);
+  --line-soft: rgba(20, 12, 0, 0.16);
+  --line-strong: rgba(20, 12, 0, 0.32);
   --gold: #684e00;
-  --on-gold: #ffffff;
-  --gold-mid: #987700;
-  --gold-wash: rgba(104, 78, 0, 0.08);
-  --gold-soft: rgba(104, 78, 0, 0.06);
-  --navy-a: #e8edf8;
-  --navy-b: #f4f6fb;
-  --navy-line: #c9d3ea;
-  --navy-ink: #0f1a33;
-  --navy-2: #3e4c6e;
-  --cold: #0754c1;
-  --cold-bg: rgba(7, 84, 193, 0.08);
-  --up: #15803d;
-  --down: #b91c1c;
+  --act: rgba(20, 12, 0, 0.1);
+  --soft: rgba(20, 12, 0, 0.045);
+  --cold: #140c00;
+  --cold-bg: rgba(20, 12, 0, 0.06);
+  --up: #140c00;
+  --down: #666158;
+  --vela: #140c00;
+  --hueca: #fff;
+  --hueca-b: #140c00;
+  --banda: #140c00;
+  --r1: #ebe4d2;
+  --r2: #e3d6ac;
+  --r3: #dac47e;
+  --r4: #c5a545;
+  --rb: #140c00;
+  --anillo: #140c00;
+  --fondo1: url(/estilo/dia1.webp);
+  --fondo2: url(/estilo/dia2.webp);
+  --fondo3: url(/estilo/dia3.webp);
+  --horizonte: url(/estilo/hzd.webp);
 }
 
 * {
   box-sizing: border-box;
 }
 
-html,
+html {
+  background: var(--bg);
+}
+
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background: linear-gradient(180deg, transparent 900px, var(--bg) 1490px) 0 0 / 100% 1500px no-repeat, var(--fondo1) 0 0 / 100% 1500px no-repeat, var(--bg);
   color: var(--ink);
   font-family: var(--font-schibsted), Arial, sans-serif;
   transition:
@@ -70,13 +106,31 @@ body {
 }
 
 a {
-  color: var(--gold);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+option {
+  background: var(--solido);
+  color: var(--ink);
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 .btn {
   display: inline-block;
-  background: var(--gold);
-  color: var(--on-gold);
+  background: var(--sel);
+  color: var(--on-sel);
   border: 0;
   border-radius: 999px;
   padding: 14px 22px;
@@ -111,8 +165,8 @@ a {
 
 /* Botón de modo día / noche */
 .tema {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -120,7 +174,7 @@ a {
   border-radius: 50%;
   border: 1px solid var(--line);
   background: transparent;
-  color: var(--muted);
+  color: var(--ink);
   cursor: pointer;
 }
 .tema:hover {
@@ -138,8 +192,8 @@ a {
   border-radius: 999px;
 }
 .idioma button {
-  min-width: 34px;
-  height: 32px;
+  min-width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 999px;
   padding: 0 8px;
@@ -152,15 +206,33 @@ a {
   color: var(--ink);
 }
 .idioma button[aria-pressed="true"] {
-  background: var(--gold);
-  color: var(--on-gold);
+  background: var(--act);
+  color: var(--ink);
+}
+
+/* Lo que cambia según el tema o el ancho */
+.de-dia,
+[data-theme="light"] .de-noche,
+.solo-cel {
+  display: none !important;
+}
+[data-theme="light"] .de-dia {
+  display: block !important;
+}
+@media (max-width: 560px) {
+  .solo-ancho {
+    display: none !important;
+  }
+  .solo-cel {
+    display: block !important;
+  }
 }
 
 .btn2 {
   display: inline-block;
   background: transparent;
   color: var(--ink);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--ink);
   border-radius: 999px;
   padding: 13px 20px;
   font: 600 15px var(--font-schibsted), Arial, sans-serif;

@@ -28,3 +28,6 @@ cloudflare-env.d.ts
 /terminal/.r2-codigo.json
 /terminal/.cache/
 /terminal/watchdog-report.md
+
+# Copia del código de la terminal que arma vista-previa.yml
+/public/_terminal-prueba/

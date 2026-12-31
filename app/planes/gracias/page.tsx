@@ -2,7 +2,7 @@ import { meta, textos } from "@/lib/idioma-servidor";
 import { stripe } from "@/lib/stripe";
 import { supabaseServidor } from "@/lib/supabase/server";
 import s from "../planes.module.css";
-import { Rayo } from "../../acceso/Marca";
+import Rayo from "@/components/Rayo";
 
 export const generateMetadata = () => meta(["Pago recibido · TFX Academy", "Payment received · TFX Academy"]);
 export const dynamic = "force-dynamic";
@@ -29,7 +29,7 @@ export default async function Gracias({ searchParams }: { searchParams: Promise<
   return (
     <main className={s.pagina} style={{ maxWidth: 640 }}>
       <a href="/" className={s.logo}>
-        <Rayo size={22} />
+        <Rayo ancho={20} />
         TFX Academy
       </a>
       <div style={{ display: "flex", flexDirection: "column", gap: 18, animation: "up .48s cubic-bezier(.16,1,.3,1) both" }}>

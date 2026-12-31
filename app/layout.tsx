@@ -46,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0F1C2E" };
+export const viewport: Viewport = { themeColor: "#000000" };
 
 // Aplica el tema guardado antes de pintar, para que no parpadee al cargar.
 const temaGuardado = `try{var t=localStorage.getItem('tfx-tema');if(t){document.documentElement.dataset.theme=t}if(localStorage.getItem('tfx-lado')==='corto'){document.documentElement.classList.add('tfx-corto')}}catch(e){}`;

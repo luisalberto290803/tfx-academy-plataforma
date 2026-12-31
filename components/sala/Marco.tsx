@@ -1,3 +1,4 @@
+import Rayo from "@/components/Rayo";
 import type { Miembro } from "@/lib/miembro";
 import { estadoPlan, nombrePlan } from "@/lib/miembro";
 import Tema from "@/components/Tema";
@@ -24,12 +25,11 @@ type Props = {
   ceja?: string;
   titulo?: React.ReactNode;
   acciones?: React.ReactNode;
-  cuadricula?: boolean;
   children: React.ReactNode;
 };
 
 // Marco de las pantallas del miembro: menú lateral, tarjeta del plan y cabecera con modo día.
-export default async function Marco({ m, activo, ceja, titulo, acciones, cuadricula, children }: Props) {
+export default async function Marco({ m, activo, ceja, titulo, acciones, children }: Props) {
   const { t, idioma } = await textos();
   const plan = estadoPlan(m.sala, idioma);
   return (
@@ -37,23 +37,19 @@ export default async function Marco({ m, activo, ceja, titulo, acciones, cuadric
       <aside className={s.lado}>
         <div className={s.ladoCabeza}>
         <a className={s.marca} href="/inicio">
-          <svg width="26" height="30" viewBox="0 0 30 34" aria-hidden="true">
-            <path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinejoin="round" />
-          </svg>
-          <span>TFX Academy</span>
+          <Rayo ancho={20} />
+          <span>TFX Academy<small>{t("La sala", "The room")}</small></span>
         </a>
         <Plegar className={s.plegar} />
         </div>
         <nav className={s.menu} aria-label={t("Menú del miembro", "Member menu")}>
           {SECCIONES.map(([clave, href, en]) => (
             <a key={href} href={href} className={`${s.item} ${clave === activo ? s.itemOn : ""}`} aria-current={clave === activo ? "page" : undefined}>
-              <i aria-hidden="true" />
               {t<string>(clave, en)}
             </a>
           ))}
           {m.rol && (
             <a href="/admin" className={s.item}>
-              <i aria-hidden="true" />
               {t("Administración", "Admin")}
             </a>
           )}
@@ -68,22 +64,20 @@ export default async function Marco({ m, activo, ceja, titulo, acciones, cuadric
           <button type="submit">{t("Cerrar sesión", "Sign out")}</button>
         </form>
       </aside>
-      <main className={`${s.cuerpo} ${cuadricula ? s.cuadricula : ""}`}>
-        <div className={s.cabeza}>
-          {titulo ? (
-            <div className={s.cabezaTxt}>
-              {ceja && <span className={s.ceja}>{ceja}</span>}
-              <h1 className={s.titulo}>{titulo}</h1>
-            </div>
-          ) : (
-            <span />
-          )}
+      <main className={s.cuerpo}>
+        <div className={s.regla}>
+          <span className={s.ceja}>{ceja}</span>
           <div className={s.acciones}>
-            {acciones}
             <SelectorIdioma />
             <Tema />
           </div>
         </div>
+        {(titulo || acciones) && (
+          <div className={s.cabeza}>
+            {titulo ? <h1 className={s.titulo}>{titulo}</h1> : <span />}
+            {acciones && <div className={s.acciones}>{acciones}</div>}
+          </div>
+        )}
         {children}
       </main>
     </div>

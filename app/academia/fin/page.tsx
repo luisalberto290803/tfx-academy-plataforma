@@ -1,3 +1,4 @@
+import Rayo from "@/components/Rayo";
 import { meta, textos } from "@/lib/idioma-servidor";
 import { redirect } from "next/navigation";
 import Marco from "@/components/sala/Marco";
@@ -101,9 +102,7 @@ export default async function Fin() {
         <section className={s.const}>
           <h2>{t("Tu constancia", "Your certificate")}</h2>
           <div className={s.hoja}>
-            <svg width="28" height="32" viewBox="0 0 30 34" aria-hidden="true">
-              <path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="#987700" strokeWidth="2" strokeLinejoin="round" />
-            </svg>
+            <Rayo ancho={22} color="#684E00" />
             <small>{t("TFX Academy otorga esta constancia a", "TFX Academy awards this certificate to")}</small>
             <strong>{m.nombre || m.user.email}</strong>
             <span>

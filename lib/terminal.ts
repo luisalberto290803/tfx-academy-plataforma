@@ -18,10 +18,27 @@ type BucketR2 = {
   head(clave: string): Promise<{ httpEtag: string } | null>;
 };
 
+const CODIGO = /^(index\.html|sentimiento\.html|assets\/)/;
+
+// El código de la terminal llega al bucket solo desde main. En la vista previa se lee del que trae la rama
+// (vista-previa.yml lo copia a public/_terminal-prueba); los datos siguen saliendo del bucket.
+async function codigoDePrueba(env: Record<string, unknown>, clave: string): Promise<ObjetoR2 | null> {
+  const archivos = env.ASSETS as { fetch(url: string): Promise<Response> } | undefined;
+  if (!archivos) return null;
+  const nombre = clave.endsWith(".html") ? `${clave}.txt` : clave;
+  const r = await archivos.fetch(`https://assets.local/_terminal-prueba/${nombre}`);
+  if (!r.ok || !r.body) return null;
+  return { body: r.body as ReadableStream, httpEtag: r.headers.get("etag") ?? `"${Date.now()}"`, size: 0, text: () => r.text() };
+}
+
 export function bucketTerminal(): BucketR2 | null {
   try {
     const env = getCloudflareContext().env as unknown as Record<string, unknown>;
-    return (env.TERMINAL as BucketR2) ?? null;
+    const bucket = (env.TERMINAL as BucketR2) ?? null;
+    if (!bucket || env.VISTA_PREVIA !== "si") return bucket;
+    const leer = async (clave: string) =>
+      (CODIGO.test(clave) ? await codigoDePrueba(env, clave) : null) ?? (await bucket.get(clave));
+    return { get: leer, head: async (clave) => (CODIGO.test(clave) ? null : bucket.head(clave)) };
   } catch {
     return null;
   }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-31 — Estilo visual 2027
+- La terminal toma la guía visual 2027: negro, vidrio cálido y dorado como único acento, sin verde, rojo ni azul. Lo que sube va lleno, lo que baja va hueco y lo neutral es una raya. Los tokens están en `lib/terminal-capa.ts`.
+- El régimen se dibuja como una cápsula de cinco niveles con el anillo en el puntaje de hoy (`renderSummary`, `renderHoy`).
+- Sectores, Índices FX y otras comparaciones usan `TONO` y `TRAZO` (tonos de dorado, blanco y gris; línea continua, punteada o de guiones). Los textos que nombraban colores se cambiaron.
+- En celular, los módulos de cada grupo se deslizan dentro de su barra y la página ya no se ensancha.
+- La vista previa (ramas `prueba/**`) muestra el código de la terminal de la rama con los datos del bucket.
+
 ## 2026-12-28 — Una sola vista: se quita Simple / Pro
 - Sin interruptor: todos ven el detalle que antes estaba en Pro, junto con la lectura en lenguaje claro de Simple. Se ajustaron los textos de la bienvenida, la cuenta, los planes y el inicio que hablaban de los modos.
 

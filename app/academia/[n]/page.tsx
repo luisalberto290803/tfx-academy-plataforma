@@ -1,3 +1,4 @@
+import Rayo from "@/components/Rayo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Tema from "@/components/Tema";
@@ -59,9 +60,7 @@ export default async function Leccion({ params }: Props) {
             {t("Academia", "Academy")}
           </a>
           <span className={s.ruta}>
-            <svg width="20" height="24" viewBox="0 0 30 34" aria-hidden="true">
-              <path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinejoin="round" />
-            </svg>
+            <Rayo ancho={20} />
             <span>{PROGRAMA.nombre}</span>
             <i>/</i>
             <b>

@@ -1,12 +1,14 @@
 import { textos } from "@/lib/idioma-servidor";
 import type { T } from "@/lib/idioma";
+import Cab from "./Cab";
 import s from "./landing.module.css";
 
 // Secciones "El método" y "Curva de aprendizaje", con el temario 2026-2027 de Gustavo.
 
 const pasos = (t: T) => [
   {
-    n: "01",
+    n: "1",
+    objeto: "banco",
     modulo: t("Módulo 1 · 15 clases", "Module 1 · 15 lessons"),
     verbo: t("Leer la economía", "Read the economy"),
     titulo: t("Marco macroeconómico", "Macroeconomic framework"),
@@ -15,7 +17,8 @@ const pasos = (t: T) => [
     aprendes: t("Comprensión, análisis y exploración", "Understanding, analysis and exploration"),
   },
   {
-    n: "02",
+    n: "2",
+    objeto: "lupa",
     modulo: t("Módulo 2 · 6 clases", "Module 2 · 6 lessons"),
     verbo: t("Medir el mercado", "Measure the market"),
     titulo: t("Régimen de volatilidad y riesgo", "Volatility and risk regime"),
@@ -24,7 +27,8 @@ const pasos = (t: T) => [
     aprendes: t("Interpretación, criterio y posicionamiento", "Interpretation, judgment and positioning"),
   },
   {
-    n: "03",
+    n: "3",
+    objeto: "velasOro",
     modulo: t("Módulo 3 · 9 clases", "Module 3 · 9 lessons"),
     verbo: t("Ejecutar con estructura", "Execute with structure"),
     titulo: t("Fundación técnica y ejecución", "Technical foundation and execution"),
@@ -67,8 +71,8 @@ export default async function Metodo() {
     <>
       <section id="metodo" className={s.seccion}>
         <div className={s.dentro}>
+          <Cab tema={t("El método", "The method")} sub={t("Programa profesional", "Professional Program")} tipo={t("30 clases", "30 lessons")} />
           <div className={s.cabSec}>
-            <span className={s.ceja}>{t("El método", "The method")}</span>
             <h2 className={s.h2}>
               {t("Tres pasos, siempre en el", "Three steps, always in the")} <span style={{ color: "var(--gold)" }}>{t("mismo orden", "same order")}</span>
             </h2>
@@ -77,13 +81,13 @@ export default async function Metodo() {
           <div className={s.pasos}>
             {pasos(t).map((p) => (
               <article key={p.n} className={s.paso}>
-                <div className={s.pasoCab}>
-                  <span className={s.pasoN}>{p.n}</span>
-                  <span className={s.pasoMod}>{p.modulo}</span>
-                </div>
+                <div className={`${s.objeto} ${s[p.objeto]}`} aria-hidden="true" />
                 <div className={s.pasoTit}>
-                  <span>{p.verbo}</span>
-                  <h3>{p.titulo}</h3>
+                  <h3>
+                    {p.n}&ensp;{p.verbo}
+                  </h3>
+                  <b>{p.titulo}</b>
+                  <span>{p.modulo}</span>
                 </div>
                 <p>{p.texto}</p>
                 <dl className={s.pasoPie}>
@@ -98,12 +102,11 @@ export default async function Metodo() {
         </div>
       </section>
 
-      <section id="curva" className={s.banda}>
+      <section id="curva" className={s.seccion}>
         <div className={s.dentro}>
           <div className={s.cabSec}>
-            <span className={s.ceja}>{t("Curva de aprendizaje", "Learning curve")}</span>
             <h2 className={s.h2}>
-              {t("Lo que vas a", "What you'll")} <span style={{ color: "var(--gold)" }}>{t("poder hacer", "be able to do")}</span> {t("al terminar", "by the end")}
+              {t("Lo que vas a", "What you'll")} <span style={{ color: "var(--gold)" }}>{t("poder hacer", "be able to do")}</span> <span className={s.gris}>{t("al terminar", "by the end")}</span>
             </h2>
             <p className={s.intro}>{t("Nueve objetivos, uno detrás de otro. Cada uno se apoya en el anterior, igual que el orden de las 30 clases.", "Nine goals, one after another. Each one builds on the last, just like the order of the 30 lessons.")}</p>
           </div>

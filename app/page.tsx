@@ -1,10 +1,13 @@
+import Rayo from "@/components/Rayo";
 import { meta, textos } from "@/lib/idioma-servidor";
 import SelectorIdioma from "@/components/Idioma";
 import { riesgo } from "@/lib/publicaciones";
 import type { T } from "@/lib/idioma";
 import Tema from "@/components/Tema";
-import { cinta } from "@/lib/datos-terminal";
+import { cinta, velasDe } from "@/lib/datos-terminal";
 import { apertura, cuandoAbre, diaApertura } from "@/lib/apertura";
+import Velas from "@/components/Velas";
+import Cab from "./_landing/Cab";
 import Precios from "./_landing/Precios";
 import Preregistro from "./_landing/Preregistro";
 import MarketDesk from "./_landing/MarketDesk";
@@ -16,10 +19,10 @@ export const generateMetadata = () => meta(["TFX Academy · Terminal macro, acad
 export const dynamic = "force-dynamic";
 
 const pilares = (t: T) => [
-  ["01", t("Terminal macro", "Macro terminal"), t("Régimen de la economía, próximos datos con escenarios, posicionamiento de los fondos, carry, volatilidad y estacionalidad, actualizados solos cada día.", "Economic regime, upcoming releases with scenarios, fund positioning, carry, volatility and seasonality, updated automatically every day.")],
-  ["02", t("Academia", "Academy"), t("El Programa profesional: 30 clases con indicadores macro, FRED, volatilidad, sentimiento, COT, análisis técnico y operativa profesional.", "The Professional Program: 30 lessons on macro indicators, FRED, volatility, sentiment, COT, technical analysis and professional trading practice.")],
-  ["03", t("Ideas de trading", "Trading ideas"), t("Reportes diarios y semanales con las ideas que estamos viendo y el porqué detrás de cada una.", "Daily and weekly reports with the ideas we're watching and the reasoning behind each one.")],
-  ["04", t("Comunidad", "Community"), t("Un espacio para preguntar, compartir operaciones y seguir el mercado con otros traders de la sala.", "A place to ask questions, share trades and follow the market with other traders in the room.")],
+  [t("Terminal macro", "Macro terminal"), t("Régimen de la economía, próximos datos con escenarios, posicionamiento de los fondos, carry, volatilidad y estacionalidad, actualizados solos cada día.", "Economic regime, upcoming releases with scenarios, fund positioning, carry, volatility and seasonality, updated automatically every day.")],
+  [t("Academia", "Academy"), t("El Programa profesional: 30 clases con indicadores macro, FRED, volatilidad, sentimiento, COT, análisis técnico y operativa profesional.", "The Professional Program: 30 lessons on macro indicators, FRED, volatility, sentiment, COT, technical analysis and professional trading practice.")],
+  [t("Ideas de trading", "Trading ideas"), t("Reportes diarios y semanales con las ideas que estamos viendo y el porqué detrás de cada una.", "Daily and weekly reports with the ideas we're watching and the reasoning behind each one.")],
+  [t("Comunidad", "Community"), t("Un espacio para preguntar, compartir operaciones y seguir el mercado con otros traders de la sala.", "A place to ask questions, share trades and follow the market with other traders in the room.")],
 ];
 
 const faq = (t: T) => [
@@ -41,21 +44,18 @@ const faqPreregistro = (t: T, dia: string | null, antes: string | null) => [
 
 export default async function Landing() {
   const { t, idioma } = await textos();
-  const precios = await cinta(SIMBOLOS);
+  const [precios, oro] = await Promise.all([cinta(SIMBOLOS), velasDe("XAUUSD")]);
+  const [terminal, academia, ideas, comunidad] = pilares(t);
+  const niveles = [t("Alivio claro", "Clear easing"), t("Alivio", "Easing"), "Neutral", t("Restrictivo", "Restrictive"), t("Restrictivo fuerte", "Strongly restrictive")];
   const { cerrada, fecha, anticipo } = apertura();
   const antes = cerrada && anticipo ? diaApertura(anticipo, idioma) : null;
   const dia = cerrada && fecha ? diaApertura(fecha, idioma) : null;
   return (
     <div className={s.pagina}>
-      <div className={s.piso} aria-hidden="true" />
-      <div className={s.halo} aria-hidden="true" />
-
       <header className={s.cabeza}>
         <div className={s.barra}>
           <a href="/" className={s.logo}>
-            <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true">
-              <path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinejoin="round" />
-            </svg>
+            <Rayo ancho={24} />
             TFX Academy
           </a>
           <nav className={s.nav} aria-label={t("Principal", "Main")}>
@@ -95,15 +95,11 @@ export default async function Landing() {
       </header>
 
       <section id="inicio" className={s.hero}>
-        <div className={s.agua} aria-hidden="true">
-          Macro
-        </div>
         <div className={s.heroTxt}>
-          <span className={s.ceja}>{cerrada ? cuandoAbre(fecha, idioma) : t("Criterio propio, con contexto y sin atajos", "Your own judgment, with context and no shortcuts")}</span>
+          <span className={s.aviso}>{cerrada ? cuandoAbre(fecha, idioma) : t("Criterio propio, con contexto y sin atajos", "Your own judgment, with context and no shortcuts")}</span>
           <h1 className={s.h1}>
-            {t("Opera con el", "Trade with the")} <span style={{ color: "var(--gold)" }}>{t("contexto", "context")}</span> {t("de la economía", "of the economy")}
+            {t("Opera con el", "Trade with the")} <span style={{ color: "var(--gold)" }}>{t("contexto", "context")}</span> <span className={s.gris}>{t("de la economía", "of the economy")}</span>
           </h1>
-          <span className={s.raya} />
           <p className={s.lead}>
             {t("Siete años estudiando el mercado, puestos en una sola plataforma: la terminal macro, la academia completa y la comunidad donde se comparten las ideas de cada semana.", "Seven years of studying the market, brought together in one platform: the macro terminal, the full academy and the community where each week's ideas are shared.")}
           </p>
@@ -118,28 +114,68 @@ export default async function Landing() {
         </div>
         <figure className={s.figura}>
           <div className={s.marcoImg}>
-            <img src={t("/terminal-contexto-es.jpg", "/terminal-contexto-en.jpg")} alt={t("Pantalla Resumen de la terminal TFX con el sesgo macro, indicadores líderes, inflación, empleo y Fed", "Summary screen of the TFX terminal with the macro bias, leading indicators, inflation, employment and the Fed")} />
+            {(["noche", "dia"] as const).map((k) => (
+              <img key={k} className={`de-${k}`} src={`/estilo/terminal-${t("es", "en")}-${k}.webp`} width={1440} height={900} loading="lazy" alt={t("Sección Contexto de la terminal TFX, con el sesgo macro y la escala del régimen", "Context section of the TFX terminal, with the macro bias and the regime scale")} />
+            ))}
           </div>
-          <figcaption>{t("Captura real de la terminal TFX, pantalla Resumen", "Actual screenshot of the TFX terminal, Summary screen")}</figcaption>
+          <figcaption>{t("La terminal TFX, sección Contexto", "The TFX terminal, Context section")}</figcaption>
         </figure>
       </section>
 
       <section id="sala" className={s.banda}>
         <div className={s.dentro}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <span className={s.ceja}>{t("La sala", "The room")}</span>
-            <h2 className={s.h2}>
-              {t("Todo para operar,", "Everything you need to trade,")} <span style={{ color: "var(--gold)" }}>{t("un solo acceso", "one login")}</span>
-            </h2>
-          </div>
+          <Cab tema={t("La sala", "The room")} sub={t("Lo que incluye", "What's included")} tipo={t("Terminal, academia, ideas y comunidad", "Terminal, academy, ideas and community")} />
+          <h2 className={s.h2}>
+            {t("Todo para operar,", "Everything you need to trade,")} <span style={{ color: "var(--gold)" }}>{t("un solo acceso", "one login")}</span>
+          </h2>
           <div className={s.pilares}>
-            {pilares(t).map(([n, nombre, d]) => (
-              <div key={n} className={s.pilar}>
-                <span>{n}</span>
-                <h3>{nombre}</h3>
-                <p>{d}</p>
+            <div className={`${s.pilar} ${s.pilarA}`}>
+              <h3>{terminal[0]}</h3>
+              <p>{terminal[1]}</p>
+              <div className={s.pilarPie}>
+                <div role="img" aria-label={t("Escala del régimen de la economía, de alivio claro a restrictivo fuerte", "Scale of the economic regime, from clear easing to strongly restrictive")}>
+                  <div className={s.capsula}>
+                    {niveles.map((x, i) => (
+                      <i key={x} className={i === 3 ? s.nivelOn : undefined} />
+                    ))}
+                  </div>
+                  <div className={s.niveles}>
+                    {niveles.map((x, i) => (
+                      <span key={x} className={i === 3 ? s.nivelTxt : i === 0 ? undefined : s.nivelX}>
+                        {x}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
-            ))}
+            </div>
+            <div className={s.pilar}>
+              <h3>{academia[0]}</h3>
+              <p>{academia[1]}</p>
+              <div className={s.pilarPie}>
+                <div className={s.cuadros} role="img" aria-label={t("30 clases en tres módulos: 15, 6 y 9", "30 lessons in three modules: 15, 6 and 9")}>
+                  {Array.from({ length: 30 }, (_, i) => (
+                    <i key={i} className={i < 15 ? s.mod1 : i < 21 ? s.mod2 : undefined} />
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className={s.pilar}>
+              <h3>{comunidad[0]}</h3>
+              <p>{comunidad[1]}</p>
+              <div className={`${s.pilarPie} ${s.canales}`}>
+                {["chat-miembros", "resultados", "investigacion", "indicadores-economicos", "conceptos", "recursos"].map((c) => (
+                  <span key={c}>{c}</span>
+                ))}
+              </div>
+            </div>
+            <div className={`${s.pilar} ${s.pilarA}`}>
+              <h3>{ideas[0]}</h3>
+              <p>{ideas[1]}</p>
+              <div className={s.pilarPie}>
+                <Velas filas={oro} idioma={idioma} alt={t("Velas diarias del oro (XAUUSD), últimas semanas", "Daily candles for gold (XAUUSD), recent weeks")} />
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -148,9 +184,10 @@ export default async function Landing() {
       <Metodo />
       <Resultados />
 
-      <section id="mentoria" className={s.mentoria}>
+      <section id="mentoria" className={s.dentro}>
+        <Cab tema={t("Mentoría", "Mentoring")} sub={t("1 a 1", "1-on-1")} tipo={t("Solo por aplicación", "By application only")} />
+        <div className={s.mentoria}>
         <div className={s.mentoriaTxt}>
-          <span className={s.ceja}>{t("Mentoría 1 a 1", "1-on-1 mentoring")}</span>
           <h2 className={s.h2}>
             {t("Tres meses sobre tu", "Three months focused on your")} <span style={{ color: "var(--gold)" }}>{t("operativa", "trading")}</span>
           </h2>
@@ -159,20 +196,22 @@ export default async function Landing() {
           </p>
         </div>
         <div className={s.mentoriaCaja}>
-          <small>{t("Solo por aplicación · cupo limitado", "By application only · limited spots")}</small>
+          <small>{t("Cupo limitado", "Limited spots")}</small>
           <b>{t("Primero una llamada de diagnóstico", "First, an assessment call")}</b>
           <p>{t("Revisamos dónde estás y qué quieres lograr. Si el programa es para ti, en la llamada te explicamos cómo funciona y la inversión.", "We look at where you are and what you want to achieve. If the program is right for you, we explain how it works and what it costs on the call.")}</p>
           <a className={s.cta} style={{ textAlign: "center" }} href="/mentoria">
             {t("Aplicar y agendar llamada", "Apply and schedule a call")}
           </a>
         </div>
+        </div>
       </section>
 
       {cerrada ? (
-        <section id="preregistro" className={s.banda}>
-          <div className={`${s.dentro} ${s.pre}`} style={{ flexDirection: "row" }}>
+        <section id="preregistro" className={s.horizonte}>
+          <div className={s.dentro}>
+          <Cab tema={t("Preregistro", "Pre-registration")} sub={t("La sala", "The room")} tipo={t("Sin pago ni tarjeta", "No payment or card")} />
+          <div className={s.pre}>
             <div className={s.preTxt}>
-              <span className={s.ceja}>{t("Preregistro", "Pre-registration")}</span>
               <h2 className={s.h2}>
                 {dia ? t("La sala abre", "The room opens") : t("La sala abre muy", "The room opens very")} <span style={{ color: "var(--gold)" }}>{dia ? t(`el ${dia}`, `on ${dia}`) : t("pronto", "soon")}</span>
               </h2>
@@ -188,10 +227,12 @@ export default async function Landing() {
             </div>
             <Preregistro dia={dia} antes={antes} />
           </div>
+          </div>
         </section>
       ) : (
         <section id="precios" className={s.banda}>
-          <div className={s.dentro} style={{ gap: 32 }}>
+          <div className={s.dentro}>
+            <Cab tema={t("Precios", "Pricing")} sub={t("La sala", "The room")} tipo={t("Mensual o anual", "Monthly or annual")} />
             <h2 className={s.h2}>
               {t("Elige cómo", "Choose how to")} <span style={{ color: "var(--gold)" }}>{t("entrar", "join")}</span>
             </h2>
@@ -201,9 +242,7 @@ export default async function Landing() {
       )}
 
       <section id="faq" className={s.faq}>
-        <h2 className={s.h2} style={{ marginBottom: 16 }}>
-          {t("Preguntas", "FAQ")}
-        </h2>
+        <Cab tema={t("Preguntas", "FAQ")} sub={t("Antes de entrar", "Before you join")} tipo={t("La sala y la mentoría", "The room and mentoring")} />
         {[...(cerrada ? faqPreregistro(t, dia, antes) : []), ...faq(t)].map(([q, a]) => (
           <details key={q}>
             <summary>{q}</summary>
@@ -214,6 +253,9 @@ export default async function Landing() {
 
       <footer className={s.pie}>
         <div className={s.pieIn}>
+          <p className={s.lema}>
+            {t("Aprende a", "Learn to")} <span style={{ color: "var(--gold)" }}>{t("ver más allá", "see beyond")}</span> {t("del gráfico", "the chart")}
+          </p>
           <span>
             {riesgo(idioma)}
           </span>

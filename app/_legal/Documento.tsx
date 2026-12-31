@@ -1,3 +1,4 @@
+import Rayo from "@/components/Rayo";
 import Tema from "@/components/Tema";
 import SelectorIdioma from "@/components/Idioma";
 import { textos } from "@/lib/idioma-servidor";
@@ -19,9 +20,7 @@ export default async function Documento({ ruta, titulo, fecha, secciones, borrad
       <header className={s.cabeza}>
         <div className={s.barra}>
           <a href="/" className={s.logo}>
-            <svg width="24" height="28" viewBox="0 0 30 34" aria-hidden="true">
-              <path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinejoin="round" />
-            </svg>
+            <Rayo ancho={20} />
             TFX Academy
           </a>
           <nav className={s.tabs} aria-label={t("Documentos legales", "Legal documents")}>

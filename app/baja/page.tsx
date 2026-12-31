@@ -1,5 +1,5 @@
 import { meta, textos } from "@/lib/idioma-servidor";
-import { Rayo } from "../acceso/Marca";
+import Rayo from "@/components/Rayo";
 import s from "../planes/planes.module.css";
 
 export const generateMetadata = async () => ({ ...(await meta(["Salir de la lista · TFX Academy", "Leave the list · TFX Academy"])), robots: { index: false } });
@@ -10,7 +10,7 @@ export default async function Baja({ searchParams }: { searchParams: Promise<{ c
   return (
     <main className={s.pagina} style={{ maxWidth: 640 }}>
       <a href="/" className={s.logo}>
-        <Rayo size={22} />
+        <Rayo ancho={20} />
         TFX Academy
       </a>
       {listo ? (

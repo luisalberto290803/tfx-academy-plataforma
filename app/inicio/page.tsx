@@ -2,11 +2,12 @@ import { meta, textos } from "@/lib/idioma-servidor";
 import { redirect } from "next/navigation";
 import Marco from "@/components/sala/Marco";
 import { miembro } from "@/lib/miembro";
-import { fechaHoraCdmx, proximoDato } from "@/lib/datos-terminal";
+import Velas from "@/components/Velas";
+import { fechaHoraCdmx, proximoDato, velasDe } from "@/lib/datos-terminal";
 import type { Onboarding } from "@/lib/rutas";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { fechaCorta, riesgo, ultimaIdea } from "@/lib/publicaciones";
-import { pct, programa, temario } from "@/lib/academia";
+import { programa, temario } from "@/lib/academia";
 import { reloj } from "@/lib/stream";
 import { sesionesVivo } from "@/lib/vivo";
 import { youtubeId } from "@/lib/comunidad";
@@ -35,6 +36,10 @@ export default async function Inicio() {
     sesionesVivo(supabase),
     supabase.from("hilos").select("id, canal, titulo, autor, respuestas, ultima_actividad").order("ultima_actividad", { ascending: false }).limit(3),
   ]);
+  const par = idea?.pares[0];
+  const velas = par ? await velasDe(par) : [];
+  // Módulos del programa: 15, 6 y 9 clases. Solo se dibujan con el temario completo.
+  const modulos = curso.lecciones.length === 30 ? [curso.lecciones.slice(0, 15), curso.lecciones.slice(15, 21), curso.lecciones.slice(21)] : [];
   const sig = curso.siguiente;
   const sesionAviso = sesiones.vivo ?? sesiones.proxima;
   const enYoutube = !!sesiones.vivo && !!youtubeId(sesiones.vivo.enlace);
@@ -47,9 +52,8 @@ export default async function Inicio() {
       m={m}
       activo="Inicio"
       ceja={t("Inicio", "Home")}
-      cuadricula
       titulo={<>{t("Hola,", "Hi,")} <span style={{ color: "var(--gold)" }}>{nombre || t("de nuevo", "welcome back")}</span></>}
-      acciones={<a className="btn" href="/terminal" style={{ padding: "13px 22px", fontSize: 15 }}>{t("Abrir la terminal", "Open the terminal")}</a>}
+      acciones={<a className="btn" href="/terminal">{t("Abrir la terminal", "Open the terminal")}</a>}
     >
       {sesiones.vivo ? (
         <section className={s.vivo} aria-label={t("Sesión en vivo", "Live session")}>
@@ -87,7 +91,8 @@ export default async function Inicio() {
             <>
               <h2>{idea.titulo}</h2>
               {idea.resumen && <p>{idea.resumen}</p>}
-              <a href={`/ideas?p=p-${idea.id}`} style={{ color: "#FFD249", fontWeight: 700, textDecoration: "none" }}>
+              {velas.length > 0 && <Velas filas={velas} w={820} h={320} idioma={idioma} alt={t(`Velas diarias de ${par}, últimas semanas`, `Daily candles for ${par}, recent weeks`)} />}
+              <a href={`/ideas?p=p-${idea.id}`}>
                 {t("Leer la idea", "Read the idea")}{idea.pares.length ? ` · ${idea.pares.join(" · ")}` : ""}
               </a>
             </>
@@ -129,13 +134,40 @@ export default async function Inicio() {
             {t("Estamos subiendo el programa. Cuando abras tu primera lección, aquí verás en qué clase te quedaste y cuánto llevas.", "We're uploading the program. Once you open your first lesson, you'll see here where you left off and how far along you are.")}
           </div>
         ) : sig ? (
-          <a className={s.vacio} href={`/academia/${sig.orden}`} style={{ textDecoration: "none", borderStyle: "solid", display: "block" }}>
-            <b>
-              {sig.codigo} · {sig.titulo}
-            </b>
-            {PROGRAMA.nombre} · {t(`${curso.vistas} de ${curso.lecciones.length} lecciones vistas`, `${curso.vistas} of ${curso.lecciones.length} lessons watched`)} ({pct(curso.vistas, curso.lecciones.length)}%)
-            {enSig && enSig.segundos > 30 ? ` · ${t("Te quedaste en", "You left off at")} ${reloj(enSig.segundos)}` : curso.vistas === 0 ? t(" · Empieza por aquí", " · Start here") : ""}
-          </a>
+          <div className={s.avance}>
+            <span className={s.k}>{PROGRAMA.nombre}</span>
+            <h3>
+              {t("Llevas", "You've watched")} <span style={{ color: "var(--gold)" }}>{t(`${curso.vistas} de ${curso.lecciones.length} clases`, `${curso.vistas} of ${curso.lecciones.length} lessons`)}</span>
+            </h3>
+            {modulos.length > 0 && (
+              <div className={s.modulos}>
+                {modulos.map((ls, i) => {
+                  const v = ls.filter((l) => curso.avance.get(l.id)?.vista).length;
+                  return (
+                    <div key={i} style={{ flex: `${ls.length} 1 ${ls.length * 17 + 20}px` }}>
+                      <div className={s.clases} role="img" aria-label={t(`${v} de ${ls.length} clases vistas`, `${v} of ${ls.length} lessons watched`)}>
+                        {ls.map((l) => (
+                          <i key={l.id} className={curso.avance.get(l.id)?.vista ? s.vista : undefined} />
+                        ))}
+                      </div>
+                      <span>
+                        <b>{t("Módulo", "Module")} {i + 1}</b> {v} {t("de", "of")} {ls.length}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            <a href={`/academia/${sig.orden}`}>
+              <span>
+                <b>
+                  {sig.codigo} · {sig.titulo}
+                </b>{" "}
+                {enSig && enSig.segundos > 30 ? `${t("Te quedaste en", "You left off at")} ${reloj(enSig.segundos)}` : ""}
+              </span>
+              <b>{curso.vistas === 0 && !(enSig && enSig.segundos > 30) ? t("Empezar", "Start") : t("Continuar la clase", "Continue the lesson")}</b>
+            </a>
+          </div>
         ) : (
           <div className={s.vacio}>
             <b>{t("Terminaste el", "You finished the")} {PROGRAMA.nombre}</b>
@@ -150,11 +182,16 @@ export default async function Inicio() {
           <a href="/comunidad">{t("Ir a la comunidad", "Go to the community")}</a>
         </div>
         {temas && temas.length > 0 ? (
-          temas.map((x) => (
-            <a key={x.id} className={s.vacio} href={`/comunidad?c=${x.canal}&h=${x.id}`} style={{ textDecoration: "none", borderStyle: "solid", display: "block" }}>
-              <b>{x.titulo}</b># {nombreCanal.get(x.canal) ?? x.canal} · {x.autor} · {x.respuestas} {x.respuestas === 1 ? t("respuesta", "reply") : t("respuestas", "replies")} · {hace(x.ultima_actividad, idioma)}
-            </a>
-          ))
+          <div className={s.temas}>
+            {temas.map((x) => (
+              <a key={x.id} href={`/comunidad?c=${x.canal}&h=${x.id}`}>
+                <b>{x.titulo}</b>
+                <span>
+                  {nombreCanal.get(x.canal) ?? x.canal} · {x.autor} · {x.respuestas} {x.respuestas === 1 ? t("respuesta", "reply") : t("respuestas", "replies")} · {hace(x.ultima_actividad, idioma)}
+                </span>
+              </a>
+            ))}
+          </div>
         ) : (
           <div className={s.vacio}>
             <b>{t("Todavía no hay temas", "No topics yet")}</b>

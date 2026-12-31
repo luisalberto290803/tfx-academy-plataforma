@@ -49,9 +49,9 @@ export default function Precios() {
           <div className={s.barraC}>
             <span>
               <span>{t("Anual", "Annual")}</span>
-              <b style={{ color: "var(--gold)" }}>$24,000</b>
+              <b>$24,000</b>
             </span>
-            <i style={{ width: "83.3%", background: "var(--gold)" }} />
+            <i style={{ width: "83.3%", background: "var(--sel)" }} />
           </div>
         </div>
       </div>

@@ -59,7 +59,7 @@ export default function Elegir({ inicial, pase }: { inicial: "mensual" | "anual"
             {incluye(t).map((x) => (
               <li key={x}>
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none", marginTop: 3 }}>
-                  <path d="M5 12l4 4 10-10" fill="none" stroke="var(--gold)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 {x}
               </li>

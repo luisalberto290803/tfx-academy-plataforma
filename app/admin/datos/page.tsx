@@ -108,7 +108,7 @@ export default async function DatosManuales({ searchParams }: Props) {
                     <td>{c.antes}</td>
                     <td>
                       <b>{c.despues}</b>
-                      {c.aviso && <small style={{ display: "block", color: "var(--cool, #8EA9FF)" }}>{c.aviso}</small>}
+                      {c.aviso && <small style={{ display: "block", color: "var(--text-2)" }}>{c.aviso}</small>}
                     </td>
                   </tr>
                 ))}

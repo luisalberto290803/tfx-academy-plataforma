@@ -1,7 +1,7 @@
 import { meta, textos } from "@/lib/idioma-servidor";
 import Elegir from "./Elegir";
 import s from "./planes.module.css";
-import { Rayo } from "../acceso/Marca";
+import Rayo from "@/components/Rayo";
 import SelectorIdioma from "@/components/Idioma";
 import { riesgo } from "@/lib/publicaciones";
 import { supabaseServidor } from "@/lib/supabase/server";
@@ -28,7 +28,7 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
     <main className={s.pagina}>
       <div className={s.barra}>
         <a href="/" className={s.logo}>
-          <Rayo size={22} />
+          <Rayo ancho={20} />
           TFX Academy
         </a>
         <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -44,7 +44,7 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
         </div>
       )}
       {corte && (
-        <div role="status" className={s.alerta} style={{ borderColor: "var(--gold)", background: "var(--gold-wash)", color: "var(--ink)" }}>
+        <div role="status" className={s.alerta} style={{ borderColor: "var(--line-strong)", background: "var(--soft)", color: "var(--ink)" }}>
           {diferido
             ? t(
                 `Tu acceso actual llega hasta el ${fechaLarga(corte)}. Si agregas tu tarjeta ahora, no se te cobra nada hoy: el primer cobro es ese día y la sala sigue sin cortes.`,

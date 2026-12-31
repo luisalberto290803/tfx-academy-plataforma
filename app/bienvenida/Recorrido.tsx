@@ -1,5 +1,6 @@
 "use client";
 
+import Rayo from "@/components/Rayo";
 import { useState } from "react";
 import { useTextos } from "@/components/Idioma";
 import SelectorIdioma from "@/components/Idioma";
@@ -12,9 +13,9 @@ import s from "./bienvenida.module.css";
 
 // Paradas del recorrido sobre la captura de la terminal (posiciones en % de la imagen).
 const paradas = (t: T) => [
-  { t: t("El sesgo de la economía", "The economy's bias"), d: t("Aquí ves en qué régimen está la economía de EE. UU. y hacia dónde se mueve. Es lo primero que conviene revisar antes de pensar en una operación.", "Here you see which regime the US economy is in and where it's heading. It's the first thing to check before thinking about a trade."), x: "18.1%", y: "33%", w: "44.9%", h: "64.8%" },
-  { t: t("El próximo dato fuerte", "The next big release"), d: t("La cuenta regresiva te avisa cuándo sale el siguiente dato que mueve el mercado. En Catalizador ves el consenso y los escenarios.", "The countdown tells you when the next market-moving release comes out. In Catalyst you can see the consensus and the scenarios."), x: "18.1%", y: "0.9%", w: "15%", h: "5%" },
-  { t: t("Los indicadores por bloque", "The indicators by block"), d: t("Líderes, inflación, empleo y Fed, cada uno con su lectura: expansión, contracción o neutral. Así entiendes por qué el sesgo está donde está.", "Leading, inflation, employment and Fed, each with its own reading: expansion, contraction or neutral. That's how you understand why the bias is where it is."), x: "63.1%", y: "33%", w: "36.1%", h: "64.8%" },
+  { t: t("El sesgo de la economía", "The economy's bias"), d: t("Aquí ves en qué régimen está la economía de EE. UU. y hacia dónde se mueve. Es lo primero que conviene revisar antes de pensar en una operación.", "Here you see which regime the US economy is in and where it's heading. It's the first thing to check before thinking about a trade."), x: "16.4%", y: "27.5%", w: "45.8%", h: "51%" },
+  { t: t("El próximo dato fuerte", "The next big release"), d: t("La cuenta regresiva te avisa cuándo sale el siguiente dato que mueve el mercado. En Catalizador ves el consenso y los escenarios.", "The countdown tells you when the next market-moving release comes out. In Catalyst you can see the consensus and the scenarios."), x: "16.4%", y: "0.6%", w: "13%", h: "3.8%" },
+  { t: t("Los indicadores por bloque", "The indicators by block"), d: t("Líderes, inflación, empleo y Fed, cada uno con su lectura: expansión, contracción o neutral. Así entiendes por qué el sesgo está donde está.", "Leading, inflation, employment and Fed, each with its own reading: expansion, contraction or neutral. That's how you understand why the bias is where it is."), x: "62.4%", y: "27.5%", w: "36.9%", h: "51%" },
 ];
 
 const etapas = (t: T) => t(["Bienvenida", "Diagnóstico", "Tu ruta", "Terminal", "Avisos", "Listo"], ["Welcome", "Assessment", "Your path", "Terminal", "Notices", "Done"]);
@@ -77,9 +78,7 @@ export default function Recorrido({ nombre, previas, avisosPrevios }: Props) {
       <header>
         <div className={s.barra}>
           <span className={s.logo}>
-            <svg width="24" height="28" viewBox="0 0 30 34" aria-hidden="true">
-              <path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinejoin="round" />
-            </svg>
+            <Rayo ancho={20} />
             TFX Academy
           </span>
           <ol className={s.etapas} aria-label={t("Pasos de la bienvenida", "Welcome steps")}>
@@ -119,7 +118,9 @@ export default function Recorrido({ nombre, previas, avisosPrevios }: Props) {
               </button>
             </div>
             <figure className={s.captura}>
-              <img src={t("/terminal-contexto-es.jpg", "/terminal-contexto-en.jpg")} alt={t("Pantalla Resumen de la terminal TFX", "Summary screen of the TFX terminal")} />
+              {["noche", "dia"].map((k) => (
+                <img key={k} className={`de-${k}`} src={`/estilo/terminal-${idioma}-${k}.webp`} width={2000} height={1250} alt={t("Pantalla Resumen de la terminal TFX", "Summary screen of the TFX terminal")} />
+              ))}
             </figure>
           </section>
         )}
@@ -188,7 +189,9 @@ export default function Recorrido({ nombre, previas, avisosPrevios }: Props) {
         {paso === 6 && (
           <section className={s.tour}>
             <div className={s.tourImg}>
-              <img src={t("/terminal-contexto-es.jpg", "/terminal-contexto-en.jpg")} alt={t("Pantalla Resumen de la terminal TFX", "Summary screen of the TFX terminal")} />
+              {["noche", "dia"].map((k) => (
+                <img key={k} className={`de-${k}`} src={`/estilo/terminal-${idioma}-${k}.webp`} width={2000} height={1250} alt={t("Pantalla Resumen de la terminal TFX", "Summary screen of the TFX terminal")} />
+              ))}
               <div className={s.foco} aria-hidden="true" style={{ left: PARADAS[parada].x, top: PARADAS[parada].y, width: PARADAS[parada].w, height: PARADAS[parada].h }} />
             </div>
             <div className={s.tourTxt}>

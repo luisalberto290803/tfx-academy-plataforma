@@ -1,3 +1,4 @@
+import Rayo from "@/components/Rayo";
 import type { Metadata } from "next";
 import { exigirEquipo } from "@/lib/admin";
 import Enlaces from "./Enlaces";
@@ -12,9 +13,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
     <div className={s.marco}>
       <aside className={s.lado}>
         <a className={s.marca} href="/admin">
-          <svg width="24" height="28" viewBox="0 0 30 34" aria-hidden="true">
-            <path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinejoin="round" />
-          </svg>
+          <Rayo ancho={20} />
           <span>
             <b>TFX Academy</b>
             <small>Administración</small>

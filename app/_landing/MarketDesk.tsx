@@ -1,5 +1,6 @@
 import { textos } from "@/lib/idioma-servidor";
 import type { T } from "@/lib/idioma";
+import Cab from "./Cab";
 import s from "./landing.module.css";
 
 // Programa en vivo de lunes a viernes. Textos aprobados el 23 dic 2026; Gustavo confirma lo que se ve cada día.
@@ -17,8 +18,8 @@ export default async function MarketDesk({ cerrada, dia }: { cerrada: boolean; d
   return (
     <section id="market-desk" className={s.seccion}>
       <div className={s.dentro}>
+        <Cab tema="TFX Market Desk" sub={t("En vivo", "Live")} tipo={t("De lunes a viernes", "Monday to Friday")} />
         <div className={s.cabSec}>
-          <span className={s.ceja}>{t("En vivo", "Live")}</span>
           <h2 className={s.h2}>
             {t("Cinco días para construir tu", "Five days to build your")} <span style={{ color: "var(--gold)" }}>{t("proceso", "process")}</span>
           </h2>

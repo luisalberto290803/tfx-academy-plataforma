@@ -105,7 +105,7 @@ export default async function Sesiones({ searchParams }: { searchParams: Promise
             );
           })}
           {!esperando && (
-            <a href={siguiente === "/inicio" ? "/cuenta" : siguiente} style={{ color: "var(--gold)", fontWeight: 600, fontSize: 15 }}>
+            <a href={siguiente === "/inicio" ? "/cuenta" : siguiente} style={{ color: "var(--ink)", fontWeight: 600, fontSize: 15 }}>
               {t("← Volver", "← Back")}
             </a>
           )}

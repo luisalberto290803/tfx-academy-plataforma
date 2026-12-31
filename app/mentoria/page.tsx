@@ -1,3 +1,4 @@
+import Rayo from "@/components/Rayo";
 import { meta, textos } from "@/lib/idioma-servidor";
 import Tema from "@/components/Tema";
 import SelectorIdioma from "@/components/Idioma";
@@ -41,9 +42,7 @@ export default async function Mentoria() {
       <header className={s.cabeza}>
         <div className={s.barra}>
           <a href="/" className={s.logo}>
-            <svg width="24" height="28" viewBox="0 0 30 34" aria-hidden="true">
-              <path d="M24 2 6 18h9l-9 14 18-17h-9z" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinejoin="round" />
-            </svg>
+            <Rayo ancho={20} />
             TFX Academy
           </a>
           <div className={s.acciones}>

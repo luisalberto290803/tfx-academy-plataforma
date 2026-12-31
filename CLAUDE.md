@@ -1,8 +1,11 @@
 # Reglas del repositorio tfx-academy-plataforma
 
 - Repositorio público. Nunca subir llaves, tokens, `.env`, `.dev.vars`, datos de alumnos, reportes ni videos.
-- Diseño: seguir el lienzo "Plataforma TFX Academy" (tablero Sistema de diseño). Solo Schibsted Grotesk. Nada de IBM Plex Mono ni etiquetas en mayúsculas con espaciado, nada de puntos que parpadean o laten, nada de tarjetas decorativas con datos inventados.
-- Verde y rojo solo en la línea de precios. En el resto, sube = dorado, baja = azul frío.
+- Diseño: seguir la guía visual 2027 de TFX Academy. Solo Schibsted Grotesk. Nada de IBM Plex Mono ni etiquetas en mayúsculas con espaciado, nada de puntos que parpadean o laten, nada de tarjetas decorativas con datos inventados.
+- Guía visual 2027: noche en negro (#000, vidrio cálido) y día en blanco cálido. Un solo protagonista dorado (#FFD248) por pantalla; sobre fondo claro la letra dorada es #684E00. Sin verde, rojo ni azul.
+- Lo que sube va lleno y lo que baja va hueco (velas, etiquetas); lo neutral es una raya. El signo y la flecha siempre acompañan.
+- Los colores salen de los tokens de `app/globals.css` (y de `lib/terminal-capa.ts` en la terminal). `--sel` es para botones de acción; lo activo o elegido usa `--act`.
+- El rayo es el oficial: `components/Rayo.tsx`. Las imágenes del estilo (luz de fondo, objetos en oro, capturas de la terminal) están en `public/estilo/`.
 - Títulos en oración normal con una sola frase en dorado.
 - El aviso de riesgo va completo en terminal, ideas, reportes y correos de ideas.
 - No nombrar a nadie del equipo en textos para clientes. La mentoría no muestra precio.

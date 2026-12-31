@@ -24,6 +24,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Llevar el código de la terminal de esta rama
+        run: |
+          mkdir -p public/_terminal-prueba
+          cp -r terminal/assets public/_terminal-prueba/assets
+          cp terminal/index.html public/_terminal-prueba/index.html.txt
+          cp terminal/sentimiento.html public/_terminal-prueba/sentimiento.html.txt
       - name: Construir y publicar la vista previa
         run: npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy --env prueba
         env:

@@ -86,7 +86,6 @@ export default async function Ideas({ searchParams }: { searchParams: Promise<{ 
       m={m}
       activo="Ideas y reportes"
       ceja={t("Ideas y reportes", "Ideas and reports")}
-      cuadricula
       titulo={<>{t("Lo que estamos", "What we're")} <span style={{ color: "var(--gold)" }}>{t("vigilando", "watching")}</span></>}
       acciones={<a className="btn" href="/terminal" style={{ padding: "13px 22px", fontSize: 15 }}>{t("Abrir la terminal", "Open the terminal")}</a>}
     >

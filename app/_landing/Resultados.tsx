@@ -7,6 +7,7 @@ import {
 } from "@/lib/testimonios";
 import { textos } from "@/lib/idioma-servidor";
 import { riesgo } from "@/lib/publicaciones";
+import Cab from "./Cab";
 import s from "./landing.module.css";
 
 // "Resultados de la comunidad": videos, resultados destacados y capturas (Administración → Testimonios).
@@ -37,9 +38,9 @@ export default async function Resultados() {
   return (
     <section id="resultados" className={s.seccion}>
       <div className={s.dentro}>
+        <Cab tema={tr("Resultados", "Results")} sub={tr("De la comunidad", "From the community")} tipo={tr("Publicados con permiso", "Shared with permission")} />
         <div className={s.resCab}>
           <div className={s.cabSec}>
-            <span className={s.ceja}>{tr("Resultados de la comunidad", "Community results")}</span>
             <h2 className={s.h2}>
               {tr("Lo que comparten los", "What")}{" "}
               <span style={{ color: "var(--gold)" }}>{tr("miembros de la sala", "members of the room share")}</span>

@@ -146,7 +146,7 @@ export default async function AdminEnVivo({ searchParams }: Props) {
       {q.error && !["banner", "repeticion", "columna"].includes(q.error) && <p className={s.malo}>Revisa el título, el enlace (debe empezar con https://) y la fecha.</p>}
 
       {vivo && (
-        <div className={s.caja2} style={{ borderColor: "var(--gold)" }}>
+        <div className={s.caja2} style={{ borderColor: "var(--ink)" }}>
           <h2>En vivo ahora: {vivo.titulo}</h2>
           <span style={{ color: "var(--muted)", fontSize: 14 }}>
             Desde {fechaHoraCdmx(vivo.inicia)} · {vivo.enlace}
