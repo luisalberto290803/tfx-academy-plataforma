@@ -20,12 +20,9 @@ function Dibujo({ filas, w, h, alt, idioma, clase, nivel }: { filas: number[][];
   return (
     <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={alt} className={clase} style={{ display: "block", width: "100%", height: "auto" }}>
       {marcas.filter((v) => !nivel || Math.abs(Y(v) - yc) > 20).map((v) => (
-        <g key={v}>
-          <path d={`M4 ${Y(v).toFixed(1)}H${w - 68}`} stroke="var(--line)" />
-          <text x={w - 60} y={Y(v) + 5} fontSize="14" fill="var(--muted)">
-            {cifra(v, dec)}
-          </text>
-        </g>
+        <text key={v} x={w - 60} y={Y(v) + 5} fontSize="14" fill="var(--muted)">
+          {cifra(v, dec)}
+        </text>
       ))}
       {filas.map(([d, a, b, c, e], i) => {
         const x = 8 + q * i + q / 2;

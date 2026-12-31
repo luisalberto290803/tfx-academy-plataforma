@@ -4,7 +4,7 @@
 - Diseño: seguir la guía visual 2027 de TFX Academy. Solo Schibsted Grotesk. Nada de IBM Plex Mono ni etiquetas en mayúsculas con espaciado, nada de puntos que parpadean o laten, nada de tarjetas decorativas con datos inventados.
 - Guía visual 2027: noche en negro (#000, vidrio cálido) y día en blanco cálido. Un solo protagonista dorado (#FFD248) por pantalla; sobre fondo claro la letra dorada es #684E00. Sin verde, rojo ni azul.
 - Lo que sube va lleno y lo que baja va hueco (velas, etiquetas); lo neutral es una raya. El signo y la flecha siempre acompañan.
-- Los colores salen de los tokens de `app/globals.css` (y de `lib/terminal-capa.ts` en la terminal). `--sel` (dorado) es para botones de acción y para la opción elegida en filtros y selectores; `--act` queda para el menú lateral y las listas. La cuadrícula del fondo se dibuja en CSS (`--rejilla`), nunca dentro de una imagen. La terminal no lleva cuadrícula de fondo (decisión del 30-dic-2026).
+- Los colores salen de los tokens de `app/globals.css` (y de `lib/terminal-capa.ts` en la terminal). `--sel` (dorado) es para botones de acción y para la opción elegida en filtros y selectores; `--act` queda para el menú lateral y las listas. El fondo va sin cuadrícula en toda la plataforma, y la gráfica de velas (`components/Velas.tsx`) sin líneas de guía (decisión del 30-dic-2026).
 - El rayo es el oficial: `components/Rayo.tsx`. Las imágenes del estilo (luz de fondo, objetos en oro, capturas de la terminal) están en `public/estilo/`.
 - Títulos en oración normal con una sola frase en dorado.
 - El aviso de riesgo va completo en terminal, ideas, reportes y correos de ideas.
