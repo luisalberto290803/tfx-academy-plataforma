@@ -25,6 +25,29 @@ const pilares = (t: T) => [
   [t("Comunidad", "Community"), t("Un espacio para preguntar, compartir operaciones y seguir el mercado con otros traders de la sala.", "A place to ask questions, share trades and follow the market with other traders in the room.")],
 ];
 
+// Los mismos grupos del menú de la terminal.
+const modulos = (t: T) => [
+  [t("Contexto", "Context"), t("En qué régimen está la economía y hacia dónde va", "Which regime the economy is in and where it's heading")],
+  [t("Catalizadores", "Catalysts"), t("El próximo dato, con consenso y escenarios", "The next release, with consensus and scenarios")],
+  [t("Mercado", "Market"), t("Posicionamiento, carry, volatilidad, sectores", "Positioning, carry, volatility, sectors")],
+  [t("Sentimiento", "Sentiment"), t("Si el mercado busca riesgo o refugio", "Whether the market is seeking risk or safety")],
+];
+
+const temario = (t: T): [string, number][] => [
+  [t("Marco macroeconómico", "Macroeconomic framework"), 15],
+  [t("Volatilidad y riesgo", "Volatility and risk"), 6],
+  [t("Técnica y ejecución", "Technicals and execution"), 9],
+];
+
+const canalesMuestra = (t: T) => [
+  ["chat-miembros", t("La conversación de cada día", "The daily conversation")],
+  ["resultados", t("Trades ganadores y perdedores", "Winning and losing trades")],
+  ["investigacion", t("Lo que cada quien está estudiando", "What each member is studying")],
+  ["indicadores-economicos", t("Los datos que mueven el mercado", "The releases that move the market")],
+  ["conceptos", t("Dudas y definiciones", "Questions and definitions")],
+  ["recursos", t("Material para seguir aprendiendo", "Material to keep learning")],
+];
+
 const faq = (t: T) => [
   [t("¿Necesito experiencia previa?", "Do I need previous experience?"), t("No. La academia arranca desde lo básico y la terminal abre con un resumen del día en lenguaje claro para quien está aprendiendo a leer el contexto.", "No. The academy starts with the basics, and the terminal opens with a plain-language summary of the day for people who are still learning to read the context.")],
   [t("¿Cómo cancelo?", "How do I cancel?"), t("Desde tu cuenta, en cualquier momento. Mantienes el acceso hasta que termina el periodo que ya pagaste.", "From your account, at any time. You keep access until the end of the period you already paid for.")],
@@ -46,7 +69,6 @@ export default async function Landing() {
   const { t, idioma } = await textos();
   const [precios, oro] = await Promise.all([cinta(SIMBOLOS), velasDe("XAUUSD")]);
   const [terminal, academia, ideas, comunidad] = pilares(t);
-  const niveles = [t("Alivio claro", "Clear easing"), t("Alivio", "Easing"), "Neutral", t("Restrictivo", "Restrictive"), t("Restrictivo fuerte", "Strongly restrictive")];
   const { cerrada, fecha, anticipo } = apertura();
   const antes = cerrada && anticipo ? diaApertura(anticipo, idioma) : null;
   const dia = cerrada && fecha ? diaApertura(fecha, idioma) : null;
@@ -129,52 +151,69 @@ export default async function Landing() {
             {t("Todo para operar,", "Everything you need to trade,")} <span style={{ color: "var(--gold)" }}>{t("un solo acceso", "one login")}</span>
           </h2>
           <div className={s.pilares}>
-            <div className={`${s.pilar} ${s.pilarA}`}>
-              <h3>{terminal[0]}</h3>
-              <p>{terminal[1]}</p>
-              <div className={s.pilarPie}>
-                <div role="img" aria-label={t("Escala del régimen de la economía, de alivio claro a restrictivo fuerte", "Scale of the economic regime, from clear easing to strongly restrictive")}>
-                  <div className={s.capsula}>
-                    {niveles.map((x, i) => (
-                      <i key={x} className={i === 3 ? s.nivelOn : undefined} />
-                    ))}
-                  </div>
-                  <div className={s.niveles}>
-                    {niveles.map((x, i) => (
-                      <span key={x} className={i === 3 ? s.nivelTxt : i === 0 ? undefined : s.nivelX}>
-                        {x}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className={s.pilar}>
-              <h3>{academia[0]}</h3>
-              <p>{academia[1]}</p>
-              <div className={s.pilarPie}>
-                <div className={s.cuadros} role="img" aria-label={t("30 clases en tres módulos: 15, 6 y 9", "30 lessons in three modules: 15, 6 and 9")}>
-                  {Array.from({ length: 30 }, (_, i) => (
-                    <i key={i} className={i < 15 ? s.mod1 : i < 21 ? s.mod2 : undefined} />
+            <div className={`${s.pilar} ${s.pilarT}`}>
+              <div className={s.pilarTxt}>
+                <h3>{terminal[0]}</h3>
+                <p>{terminal[1]}</p>
+                <dl className={s.filas}>
+                  {modulos(t).map(([a, b]) => (
+                    <div key={a}>
+                      <dt>{a}</dt>
+                      <dd>{b}</dd>
+                    </div>
                   ))}
-                </div>
+                </dl>
               </div>
-            </div>
-            <div className={s.pilar}>
-              <h3>{comunidad[0]}</h3>
-              <p>{comunidad[1]}</p>
-              <div className={`${s.pilarPie} ${s.canales}`}>
-                {["chat-miembros", "resultados", "investigacion", "indicadores-economicos", "conceptos", "recursos"].map((c) => (
-                  <span key={c}>{c}</span>
+              <div className={s.pilarImg}>
+                {["noche", "dia"].map((k) => (
+                  <img key={k} className={`de-${k}`} src={`/estilo/cot-${k}.webp`} width={1500} height={1223} loading="lazy" alt={t("Posición de los fondos en el euro contra el precio, en la sección Posicionamiento de la terminal TFX", "Fund positioning in the euro against price, in the Positioning section of the TFX terminal")} />
                 ))}
               </div>
             </div>
-            <div className={`${s.pilar} ${s.pilarA}`}>
+            <div className={`${s.pilar} ${s.pilarAc}`}>
+              <h3>{academia[0]}</h3>
+              <p>{academia[1]}</p>
+              <ol className={s.temario}>
+                {temario(t).map(([nombre, n]) => (
+                  <li key={nombre}>
+                    <span>
+                      <b>{nombre}</b>
+                      {t(`${n} clases`, `${n} lessons`)}
+                    </span>
+                    <span className={s.clases} aria-hidden="true">
+                      {Array.from({ length: n }, (_, i) => (
+                        <i key={i} />
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className={`${s.pilar} ${s.pilarId}`}>
               <h3>{ideas[0]}</h3>
               <p>{ideas[1]}</p>
               <div className={s.pilarPie}>
-                <Velas filas={oro} idioma={idioma} alt={t("Velas diarias del oro (XAUUSD), últimas semanas", "Daily candles for gold (XAUUSD), recent weeks")} />
+                {oro.length > 5 && (
+                  <span className={s.velasCab}>
+                    <b>XAUUSD</b> {t("Oro, velas diarias", "Gold, daily candles")}
+                  </span>
+                )}
+                <Velas filas={oro} idioma={idioma} nivel alt={t("Velas diarias del oro (XAUUSD) de las últimas semanas, con el último cierre marcado", "Daily candles for gold (XAUUSD) in recent weeks, with the last close marked")} />
               </div>
+            </div>
+            <div className={`${s.pilar} ${s.pilarCo}`}>
+              <div className={s.pilarTxt}>
+                <h3>{comunidad[0]}</h3>
+                <p>{comunidad[1]}</p>
+              </div>
+              <ul className={s.canales}>
+                {canalesMuestra(t).map(([c, d]) => (
+                  <li key={c}>
+                    <b># {c}</b>
+                    {d}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>

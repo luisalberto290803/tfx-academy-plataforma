@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { textos } from "@/lib/idioma-servidor";
 import type { T } from "@/lib/idioma";
 import Cab from "./Cab";
@@ -111,18 +112,28 @@ export default async function Metodo() {
             <p className={s.intro}>{t("Nueve objetivos, uno detrás de otro. Cada uno se apoya en el anterior, igual que el orden de las 30 clases.", "Nine goals, one after another. Each one builds on the last, just like the order of the 30 lessons.")}</p>
           </div>
           <div className={s.curva}>
-            {curva(t).map(([pilar, items]) => (
+            {curva(t).map(([pilar, items], m) => (
               <div key={pilar} className={s.curvaCol}>
-                <span className={s.curvaPilar}>{pilar}</span>
-                {items.map(([n, nombre, d]) => (
-                  <div key={n} className={s.objetivo}>
-                    <div>
-                      <span>{n}</span>
-                      <b>{nombre}</b>
-                    </div>
-                    <p>{d}</p>
-                  </div>
-                ))}
+                <div className={s.escalera} aria-hidden="true">
+                  {items.map(([n]) => (
+                    <i key={n} className={n === "9" ? s.cima : undefined} style={{ "--n": n } as CSSProperties}>
+                      {n}
+                    </i>
+                  ))}
+                </div>
+                <h3>{pilar}</h3>
+                <span className={s.curvaMod}>{t(`Módulo ${m + 1}`, `Module ${m + 1}`)}</span>
+                <ol start={m * 3 + 1}>
+                  {items.map(([n, nombre, d]) => (
+                    <li key={n}>
+                      <span aria-hidden="true">{n}</span>
+                      <div>
+                        <b>{nombre}</b>
+                        <p>{d}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </div>
             ))}
           </div>
