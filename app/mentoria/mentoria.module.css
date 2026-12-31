@@ -38,7 +38,7 @@
 .dias button, .horas button { padding: 12px 8px; border-radius: 12px; cursor: pointer; border: 1px solid var(--line); background: var(--campo); color: var(--ink); font: 600 15px var(--font-schibsted), Arial, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .dias button span:first-child { font-size: 13px; color: var(--muted); font-weight: 600; }
 .dias button span:last-child { font-size: 20px; font-weight: 700; }
-.dias button[aria-pressed="true"], .horas button[aria-pressed="true"] { border-color: var(--ink); background: var(--act); color: var(--ink); }
+.dias button[aria-pressed="true"], .horas button[aria-pressed="true"] { border-color: var(--sel); background: var(--sel); color: var(--on-sel); }
 .dias button[aria-pressed="true"] span:first-child { color: var(--ink); }
 .ayuda { margin: 0; color: var(--text-2); line-height: 1.6; }
 .botonera { display: flex; justify-content: space-between; gap: 12px; }

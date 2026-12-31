@@ -7,7 +7,7 @@
 .sub { margin: 0; font-size: 17px; line-height: 1.6; color: var(--text-2); }
 .selector { align-self: flex-start; display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 999px; }
 .opcion { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 999px; font: 600 15px var(--font-schibsted), Arial, sans-serif; background: transparent; color: var(--text-2); }
-.opcionOn { background: var(--act); color: var(--ink); }
+.opcionOn { background: var(--sel); color: var(--on-sel); }
 .tarjeta { border: 1px solid var(--ink); border-radius: 20px; background: var(--surface); padding: 28px; display: flex; flex-direction: column; gap: 14px; }
 .fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .etiqueta { font-weight: 600; color: var(--text-2); }

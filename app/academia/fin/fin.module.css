@@ -19,7 +19,7 @@
 .califica { border: 1px solid var(--line); border-radius: 20px; background: var(--surface); padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
 .notas { display: flex; gap: 8px; flex-wrap: wrap; }
 .num { width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: 700 17px var(--font-schibsted), Arial, sans-serif; cursor: pointer; }
-.numOn { background: var(--act); border-color: var(--ink); color: var(--ink); }
+.numOn { background: var(--sel); border-color: var(--sel); color: var(--on-sel); }
 .area { background: var(--campo); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 12px; padding: 12px 14px; font: 400 16px var(--font-schibsted), Arial, sans-serif; resize: vertical; }
 .fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .estado { font-size: 14px; color: var(--muted); }

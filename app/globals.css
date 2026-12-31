@@ -41,6 +41,7 @@
   --r5: #987700;
   --rb: #a89c7c;
   --anillo: #000;
+  --rejilla: rgba(255, 226, 160, 0.05);
   --fondo1: url(/estilo/noche1.webp);
   --fondo2: url(/estilo/noche2.webp);
   --fondo3: url(/estilo/noche3.webp);
@@ -80,6 +81,7 @@
   --r4: #c5a545;
   --rb: #140c00;
   --anillo: #140c00;
+  --rejilla: rgba(104, 78, 0, 0.055);
   --fondo1: url(/estilo/dia1.webp);
   --fondo2: url(/estilo/dia2.webp);
   --fondo3: url(/estilo/dia3.webp);
@@ -96,6 +98,8 @@ html {
 
 body {
   margin: 0;
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   background: linear-gradient(180deg, transparent 900px, var(--bg) 1490px) 0 0 / 100% 1500px no-repeat, var(--fondo1) 0 0 / 100% 1500px no-repeat, var(--bg);
   color: var(--ink);
@@ -103,6 +107,20 @@ body {
   transition:
     background 0.32s cubic-bezier(0.65, 0, 0.35, 1),
     color 0.32s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Cuadrícula de línea fina sobre la luz de fondo. Se dibuja aquí para que salga nítida en cualquier pantalla. */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1300px;
+  max-height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(var(--rejilla) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, var(--rejilla) 1px, transparent 1px) 0 0 / 48px 48px, url(/estilo/grano.png);
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  mask-image: linear-gradient(#000 45%, transparent);
 }
 
 a {

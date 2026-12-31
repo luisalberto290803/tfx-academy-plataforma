@@ -1,4 +1,6 @@
 .pagina { position: relative; overflow-x: clip; min-height: 100vh; font-size: 17px; background: linear-gradient(var(--bg) 0, transparent 500px, transparent 900px, var(--bg) 1490px) 0 1900px / 100% 1500px no-repeat, var(--fondo2) 0 1900px / 100% 1500px no-repeat, linear-gradient(var(--bg) 0, transparent 500px, transparent 900px, var(--bg) 1490px) 0 3900px / 100% 1500px no-repeat, var(--fondo3) 0 3900px / 100% 1500px no-repeat, linear-gradient(var(--bg) 0, transparent 500px, transparent 900px, var(--bg) 1490px) 0 5900px / 100% 1500px no-repeat, var(--fondo1) 0 5900px / 100% 1500px no-repeat; }
+.pagina { isolation: isolate; }
+.pagina::before { content: ""; position: absolute; inset: 1900px 0 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--rejilla) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, var(--rejilla) 1px, transparent 1px) 0 0 / 48px 48px, url(/estilo/grano.png); -webkit-mask-image: linear-gradient(transparent, #000 700px, #000 calc(100% - 900px), transparent); mask-image: linear-gradient(transparent, #000 700px, #000 calc(100% - 900px), transparent); }
 .gris { color: var(--gris); }
 .cabeza { position: relative; z-index: 2; }
 .barra { max-width: 1240px; margin: 0 auto; padding: 14px clamp(16px, 4vw, 48px); box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -116,7 +118,7 @@
 /* precios */
 .selector { align-self: flex-start; display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--campo); }
 .selector button { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 999px; font: 600 15px var(--font-schibsted), Arial, sans-serif; color: var(--text-2); background: transparent; }
-.selector button[aria-checked="true"] { color: var(--ink); background: var(--act); }
+.selector button[aria-checked="true"] { color: var(--on-sel); background: var(--sel); }
 .precios { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
 .tarjeta { flex: 3 1 460px; min-width: 0; background: var(--campo); border: 1px solid var(--ink); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
 .tarjetaCab { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; font-size: 14px; color: var(--text-2); }

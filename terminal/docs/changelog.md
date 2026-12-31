@@ -5,6 +5,9 @@
 - El régimen se dibuja como una cápsula de cinco niveles con el anillo en el puntaje de hoy (`renderSummary`, `renderHoy`).
 - Sectores, Índices FX y otras comparaciones usan `TONO` y `TRAZO` (tonos de dorado, blanco y gris; línea continua, punteada o de guiones). Los textos que nombraban colores se cambiaron.
 - En celular, los módulos de cada grupo se deslizan dentro de su barra y la página ya no se ensancha.
+- La cuadrícula del fondo se dibuja en CSS, nítida en cualquier pantalla; las imágenes de luz ya no la llevan.
+- La franja superior se vuelve sólida al bajar (`html.tfx-baja`), para que el contenido no se lea por debajo.
+- Los filtros elegidos van llenos en dorado y los botones de acción en contorno dorado.
 - La vista previa (ramas `prueba/**`) muestra el código de la terminal de la rama con los datos del bucket.
 
 ## 2026-12-28 — Una sola vista: se quita Simple / Pro

@@ -20,7 +20,7 @@ html.tfx-int[data-theme="dark"]{
   --gain:#FFD248;--loss:#8F846A;--gain-soft:rgba(255,255,255,.12);--loss-soft:rgba(168,156,124,.14);--navy:#111111;--sel-bg:#FFD248;--sel-ink:#140C00;
   --i-surface-2:transparent;--i-text-2:#DDD7C8;--i-wash:rgba(255,255,255,.15);--i-on-gold:#140C00;--i-act:rgba(255,255,255,.15);--i-gris:#8E8B85;
   --i-card:rgba(255,240,205,.075);--i-cb:rgba(255,236,190,.22);--i-lado:rgba(12,10,6,.72);--i-hueca:#2A2417;--i-hueca-b:#A89C7C;--i-banda:rgba(255,240,205,.075);--i-anillo:#000;--i-rb:#A89C7C;
-  --r1:#262320;--r2:#3A3222;--r3:#54461F;--r4:#745C12;--r5:#987700;--i-fondo:url(/estilo/noche2.webp);
+  --r1:#262320;--r2:#3A3222;--r3:#54461F;--r4:#745C12;--r5:#987700;--i-fondo:url(/estilo/noche2.webp);--i-rejilla:rgba(255,226,160,.05);--i-boton:rgba(255,210,72,.07);--i-boton-b:rgba(255,210,72,.5);
   --s1:#FFD248;--s2:#FFFFFF;--s3:#A89C7C;--s4:#CBA30B;--s5:#8E8B85;--s6:#E8DDBE;--s7:#987700;--s8:#6E685A;color-scheme:dark}
 html.tfx-int[data-theme="light"]{
   --bg:#F9F8F6;--panel:#FFFFFF;--ink:#140C00;--muted:#666158;--line:rgba(20,12,0,.18);--soft:rgba(20,12,0,.045);
@@ -29,12 +29,16 @@ html.tfx-int[data-theme="light"]{
   --gain:#987700;--loss:#A39E94;--gain-soft:rgba(20,12,0,.1);--loss-soft:rgba(20,12,0,.05);--navy:#111111;--sel-bg:#FFD248;--sel-ink:#140C00;
   --i-surface-2:transparent;--i-text-2:#3B3527;--i-wash:rgba(20,12,0,.1);--i-on-gold:#140C00;--i-act:rgba(20,12,0,.1);--i-gris:#757067;
   --i-card:rgba(255,255,255,.78);--i-cb:rgba(20,12,0,.16);--i-lado:rgba(255,255,255,.7);--i-hueca:#FFFFFF;--i-hueca-b:#140C00;--i-banda:rgba(255,255,255,.78);--i-anillo:#140C00;--i-rb:#140C00;
-  --r1:#EBE4D2;--r2:#E3D6AC;--r3:#DAC47E;--r4:#C5A545;--r5:#987700;--i-fondo:url(/estilo/dia2.webp);
+  --r1:#EBE4D2;--r2:#E3D6AC;--r3:#DAC47E;--r4:#C5A545;--r5:#987700;--i-fondo:url(/estilo/dia2.webp);--i-rejilla:rgba(104,78,0,.055);--i-boton:rgba(255,210,72,.22);--i-boton-b:rgba(104,78,0,.45);
   --s1:#684E00;--s2:#140C00;--s3:#987700;--s4:#807C73;--s5:#CBA30B;--s6:#3B3527;--s7:#A08B4E;--s8:#A39E94;color-scheme:light}
 
 /* Reglas del sistema: nada en mayúsculas espaciadas, nada que lata, sin grano ni adornos de fondo */
 html.tfx-int body *{text-transform:none!important;letter-spacing:normal!important}
 html.tfx-int body{font-family:var(--f-body);margin:0;background:linear-gradient(180deg,transparent 900px,var(--bg) 1490px) 0 0/100% 1500px no-repeat,var(--i-fondo) 0 0/100% 1500px no-repeat,var(--bg)}
+html.tfx-int body{position:relative;isolation:isolate}
+html.tfx-int body::before{content:"";position:absolute;inset:0 0 auto;height:1300px;max-height:100%;z-index:-1;opacity:1;animation:none;pointer-events:none;
+  background:linear-gradient(var(--i-rejilla) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--i-rejilla) 1px,transparent 1px) 0 0/48px 48px,url(/estilo/grano.png);
+  -webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
 html.tfx-int h1 em,html.tfx-int h2 em{color:var(--gold);-webkit-text-stroke:0}
 html.tfx-int svg text{font-family:var(--f-num)}
 /* Sin cifras de ancho fijo: en Schibsted Grotesk separan los puntos y las comas y parecen de otra letra */
@@ -102,8 +106,6 @@ html.tfx-int .ck.warn .ic,html.tfx-int .ck.warn em{color:var(--ink)}
 html.tfx-int .hoy-reg .hoy-p,html.tfx-int .hoy-reg .hoy-small{opacity:1}
 /* Botones, filtros y tablas */
 html.tfx-int .chip,html.tfx-int .gsel{border-radius:999px;border-color:var(--i-cb);color:var(--ink);background-color:transparent}
-:root.tfx-int[data-theme] .chip[aria-pressed="true"],:root.tfx-int[data-theme] .chip.on{background:var(--i-act);border-color:var(--ink);color:var(--ink)}
-:root.tfx-int[data-theme] .chip.primary{background:#FFD248;border-color:#FFD248;color:#140C00}
 html.tfx-int .gsel option{background:var(--panel);color:var(--ink)}
 html.tfx-int tbody tr:hover{background:var(--soft);box-shadow:none}
 html.tfx-int tr.here td,html.tfx-int tr.sel td{background:var(--i-act)!important}
@@ -125,6 +127,13 @@ html.tfx-int .fresh,html.tfx-int .stamp{border-radius:999px;border-color:var(--i
 html.tfx-int .fresh.ok{color:var(--ink)}
 html.tfx-int .legend .sw.se-off{box-shadow:inset 0 0 0 1px var(--i-hueca-b)}
 html.tfx-int .sx-chip{border-radius:999px}
+
+/* Botones en dorado: lo elegido va lleno; las acciones llevan contorno y letra dorados */
+:root.tfx-int[data-theme] .chip[aria-pressed="true"],:root.tfx-int[data-theme] .chip.on,:root.tfx-int[data-theme] #menu a.on,:root.tfx-int[data-theme] .chip.primary{background:linear-gradient(180deg,#FFDD73,#FFD248 45%,#F2BE2B);border-color:#FFD248;color:#140C00;font-weight:600;box-shadow:0 0 20px rgba(255,200,60,.28)}
+:root.tfx-int[data-theme] :is(.po-ib,.tvwbtn,.rep-up,.cmdbtn,.themebtn,.totop,.po-zoom){background:var(--i-boton);border:1px solid var(--i-boton-b);color:var(--gold);box-shadow:none}
+:root.tfx-int[data-theme] .po-zoom button{color:var(--gold);background:transparent;border-color:var(--i-boton-b)}
+:root.tfx-int[data-theme] :is(.po-ib,.tvwbtn,.rep-up,.cmdbtn,.themebtn,.totop):hover,:root.tfx-int[data-theme] .po-zoom button:hover{background:#FFD248;border-color:#FFD248;color:#140C00}
+html.tfx-int .chip:hover{border-color:var(--gold)}
 
 /* Menú lateral de la sala */
 #tfxLado{position:fixed;left:0;top:0;bottom:0;width:var(--lado);z-index:40;box-sizing:border-box;padding:22px 14px;display:flex;flex-direction:column;gap:24px;
@@ -171,7 +180,9 @@ html.tfx-corto #tfxLado .idioma,html.tfx-corto #tfxLado .nota{display:none}
 
 /* La barra de la terminal queda como franja arriba del contenido */
 html.tfx-int body{padding-left:var(--lado)}
-html.tfx-int .top{background:var(--i-surface-2);border-bottom:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+html.tfx-int .top{background:transparent;border-bottom:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .2s}
+/* Al bajar, la franja se vuelve sólida para que el contenido no se lea por debajo. Sin backdrop-filter: movería el botón flotante de TradingView */
+html.tfx-int.tfx-baja .top{background:var(--panel);box-shadow:0 12px 30px -18px rgba(0,0,0,.6)}
 html.tfx-int .top .brand,html.tfx-int #groups{display:none!important}
 html.tfx-int .top-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:10px;max-width:none}
 html.tfx-int .tools{display:flex;align-items:center;gap:10px;flex:1;min-width:0;order:2}
@@ -181,7 +192,6 @@ html.tfx-int .tvwbtn{order:2}
 html.tfx-int #menu{display:flex;justify-content:flex-start;background:none;border:0;border-top:1px solid var(--line);border-radius:0;gap:6px;padding:10px 24px;max-width:none;zoom:var(--ui)}
 html.tfx-int #menu.solo{display:none}
 html.tfx-int #menu a{font:500 15px var(--f-body);color:var(--ink);border:1px solid var(--i-cb);border-radius:999px;padding:8px 15px}
-:root.tfx-int[data-theme] nav.menu a.on{background:var(--i-act);color:var(--ink);border-color:var(--ink)}
 html.tfx-int .tk b{font-size:14px}
 html.tfx-int main{max-width:none}
 
@@ -218,7 +228,7 @@ html.tfx-int main{max-width:none}
   html.tfx-int #menu a{flex:none}
   html.tfx-corto #tfxLado .idioma{display:inline-flex}
 }
-@media (max-width:560px){html.tfx-int .lvl5.lab,html.tfx-int .gscale{font-size:12px;gap:2px;letter-spacing:-.01em!important}}
+@media (max-width:560px){html.tfx-int .lvl5.lab,html.tfx-int .gscale{font-size:11px;gap:4px;letter-spacing:-.02em!important}}
 `;
 
 // Corre antes que la terminal. Sincroniza el modo día/noche con el de la plataforma y conecta el menú lateral
@@ -233,6 +243,8 @@ export const capaJs = (idioma: Idioma) => {
   try{if(localStorage.getItem('tfx-lado')==='corto')d.classList.add('tfx-corto');}catch(e){}
   d.setAttribute('data-theme',t);try{localStorage.setItem('tfx-theme',t);localStorage.setItem('tfx-tema',t);sessionStorage.setItem('tfx-intro','1');}catch(e){}
   new MutationObserver(function(){var v=d.getAttribute('data-theme');if(v==='light'||v==='dark')try{localStorage.setItem('tfx-tema',v);}catch(e){}}).observe(d,{attributes:true,attributeFilter:['data-theme']});
+  function baja(){d.classList.toggle('tfx-baja',window.scrollY>6);}
+  window.addEventListener('scroll',baja,{passive:true});baja();
   function listo(){
     var lado=document.getElementById('tfxLado');if(!lado)return;
     var pl=document.getElementById('tfxPlegar');

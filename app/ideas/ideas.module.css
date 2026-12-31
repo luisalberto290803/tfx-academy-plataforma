@@ -1,6 +1,6 @@
 .filtros { display: flex; flex-wrap: wrap; gap: 8px; }
 .filtro { border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 14px; border: 1px solid var(--line-strong); color: var(--text-2); text-decoration: none; }
-.filtroOn { border-color: var(--ink); background: var(--act); color: var(--ink); }
+.filtroOn { border-color: var(--sel); background: var(--sel); color: var(--on-sel); }
 .cuerpo { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
 .lista { flex: 1 1 300px; max-width: 400px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .item { text-align: left; padding: 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; display: flex; flex-direction: column; gap: 6px; }
