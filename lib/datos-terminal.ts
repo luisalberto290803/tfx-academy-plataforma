@@ -65,7 +65,9 @@ export async function cinta(simbolos: string[]): Promise<Cotizacion[]> {
 // Velas diarias [fecha AAAAMMDD, apertura, máximo, mínimo, cierre] de un instrumento, para las gráficas de Inicio y la landing.
 export async function velasDe(simbolo: string): Promise<number[][]> {
   const datos = await leer<{ live: Record<string, number[][]> }>("data/mkt-live.json");
-  const v = datos?.live?.[simbolo.replace(/[^A-Za-z0-9]/g, "").toUpperCase()];
+  const v = datos?.live?.[simbolo.replace(/[^A-Za-z0-9]/g, "").toUpperCase()]
+    // La vela de hoy puede llegar a medias, con apertura o mínimo en cero: se omite hasta que esté completa.
+    ?.filter((f) => f.slice(1, 5).every((x) => x > 0));
   return v && v.length > 5 ? v.slice(-32) : [];
 }
 
